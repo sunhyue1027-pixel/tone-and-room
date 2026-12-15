@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import RoomScene from '../components/RoomScene.jsx';
 import HeroCollage from '../components/HeroCollage.jsx';
+import ReviewCard from '../components/ReviewCard.jsx';
 import CategoryStrip from '../components/CategoryStrip.jsx';
 import Carousel from '../components/Carousel.jsx';
 import ProductCard from '../components/ProductCard.jsx';
@@ -168,13 +169,7 @@ export default function Home() {
             <Link to="/review" className="link-more">전체 후기 →</Link>
           </div>
           <div className="grid-3">
-            {REVIEWS.slice(0, 3).map((r) => (
-              <blockquote key={r.name} className="review-card">
-                <p className="stars" aria-label={`별점 ${r.rating}점`}>{'★'.repeat(r.rating)}{'☆'.repeat(5 - r.rating)}</p>
-                <p>{r.text}</p>
-                <footer className="muted small">{r.name} · {r.product}</footer>
-              </blockquote>
-            ))}
+            {REVIEWS.slice(0, 3).map((r) => <ReviewCard key={r.id} review={r} />)}
           </div>
         </div>
       </section>

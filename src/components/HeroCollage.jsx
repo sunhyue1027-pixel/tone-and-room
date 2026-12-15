@@ -7,7 +7,7 @@ const VB_W = 1440;
 const VB_H = 820;
 
 // 소재 무늬 정의
-function Patterns() {
+export function Patterns() {
   // 부클레(동글동글한 털실) 점 무늬
   const dots = (seed, n) => {
     const out = [];
@@ -85,7 +85,7 @@ function Patterns() {
 }
 
 // ─── 실루엣들 (각자의 좌표계에서 그림) ───
-const ModularSofa = () => (
+export const ModularSofa = () => (
   <g filter="url(#hc-shadow)">
     <rect x="0" y="0" width="190" height="120" rx="34" fill="url(#hc-linen)" />
     <rect x="182" y="0" width="190" height="120" rx="34" fill="url(#hc-linen)" />
@@ -95,7 +95,7 @@ const ModularSofa = () => (
   </g>
 );
 
-const FrameArmchair = () => (
+export const FrameArmchair = () => (
   <g filter="url(#hc-shadow)">
     <rect x="18" y="0" width="236" height="78" rx="34" fill="url(#hc-stripe)" />
     <rect x="0" y="78" width="26" height="246" rx="4" fill="url(#hc-sheesham)" />
@@ -106,7 +106,7 @@ const FrameArmchair = () => (
   </g>
 );
 
-const LoungeChair = () => (
+export const LoungeChair = () => (
   <g filter="url(#hc-shadow)">
     <path d="M30 0 h150 q40 0 40 40 v140 h40 q30 0 30 30 v80 q0 30 -30 30 h-240 q-30 0 -30 -30 v-80 q0 -30 30 -30 h10 v-140 q0 -40 40 -40z" fill="url(#hc-boucle-olive)" />
     <rect x="20" y="318" width="12" height="20" rx="3" fill="#3A2A1F" />
@@ -114,7 +114,7 @@ const LoungeChair = () => (
   </g>
 );
 
-const Sideboard = () => (
+export const Sideboard = () => (
   <g filter="url(#hc-shadow)">
     <rect x="0" y="0" width="420" height="200" rx="6" fill="url(#hc-herringbone)" />
     <rect x="0" y="0" width="420" height="200" rx="6" fill="none" stroke="#6E4428" strokeWidth="3" />
@@ -124,7 +124,7 @@ const Sideboard = () => (
   </g>
 );
 
-const WavyTable = () => (
+export const WavyTable = () => (
   <g filter="url(#hc-shadow)">
     <path d="M0 10 q60 -14 120 0 t120 0 t120 0 l18 10 v24 h-396 v-24z" fill="url(#hc-oak)" />
     <path d="M24 44 l-6 200 h18 l8 -200z M356 44 l8 200 h18 l-6 -200z" fill="url(#hc-oak)" />
@@ -132,14 +132,14 @@ const WavyTable = () => (
   </g>
 );
 
-const TubChair = () => (
+export const TubChair = () => (
   <g filter="url(#hc-shadow)">
     <path d="M40 0 h180 q60 0 60 70 v150 q0 50 -50 50 h-200 q-50 0 -50 -50 v-150 q0 -70 60 -70z" fill="url(#hc-boucle-cream)" />
     <path d="M60 150 h160" stroke="#BDB4A6" strokeWidth="4" strokeLinecap="round" />
   </g>
 );
 
-const ArchChair = () => (
+export const ArchChair = () => (
   <g filter="url(#hc-shadow)">
     <path d="M10 120 a90 90 0 0 1 180 0 v80 h-180z" fill="url(#hc-felt)" />
     <rect x="0" y="196" width="200" height="40" rx="16" fill="url(#hc-felt)" />
@@ -148,7 +148,7 @@ const ArchChair = () => (
   </g>
 );
 
-const Stool = () => (
+export const Stool = () => (
   <g filter="url(#hc-shadow)">
     <ellipse cx="80" cy="22" rx="80" ry="22" fill="url(#hc-velvet)" />
     <rect x="0" y="22" width="160" height="30" fill="url(#hc-velvet)" />

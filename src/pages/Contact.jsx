@@ -1,11 +1,16 @@
 import { useState } from 'react';
-import { FAQ } from '../data/content.js';
+import PageHero from '../components/PageHero.jsx';
+import { FAQ, PROCESS, SERVICES } from '../data/content.js';
+
+const TOPICS = ['치수 상담', '컬러 · 원단 상담', '샘플칩 신청', '주문 · 배송 문의', '쇼룸 방문 예약'];
+const FAQ_CATS = ['전체', ...new Set(FAQ.map((f) => f.cat))];
 
 export default function Contact() {
-  const [form, setForm] = useState({ name: '', contact: '', message: '' });
+  const [form, setForm] = useState({ topic: TOPICS[0], name: '', contact: '', message: '', agree: false });
   const [sent, setSent] = useState(false);
   const [error, setError] = useState('');
-  const update = (k) => (e) => setForm((f) => ({ ...f, [k]: e.target.value }));
+  const [faqCat, setFaqCat] = useState('전체');
+  const update = (k) => (e) => setForm((f) => ({ ...f, [k]: e.target.type === 'checkbox' ? e.target.checked : e.target.value }));
 
   // 포트폴리오에서는 화면에서만 접수 처리합니다. 실제 운영 시 EmailJS 등으로 전송하도록 연결하세요.
   const submit = (e) => {
@@ -14,46 +19,118 @@ export default function Contact() {
       setError('이름, 연락처, 문의 내용을 모두 입력해 주세요.');
       return;
     }
+    if (!form.agree) {
+      setError('개인정보 수집·이용에 동의해 주세요.');
+      return;
+    }
     setError('');
     setSent(true);
   };
 
+  const faqs = FAQ.filter((f) => faqCat === '전체' || f.cat === faqCat);
+
   return (
-    <div className="container page">
-      <p className="eyebrow">Contact</p>
-      <h1>상담 · 문의</h1>
-      <div className="contact-grid">
-        <section className="panel">
-          <h2>상담 문의</h2>
-          {sent ? (
-            <p className="lead">문의가 접수됐어요. 운영 시간 안에 {form.contact}로 연락드릴게요.</p>
-          ) : (
-            <form onSubmit={submit} className="form-grid" noValidate>
-              <label>이름<input value={form.name} onChange={update('name')} /></label>
-              <label>연락처<input value={form.contact} onChange={update('contact')} placeholder="휴대폰 또는 이메일" /></label>
-              <label className="full">문의 내용<textarea rows={5} value={form.message} onChange={update('message')} placeholder="원하는 가구와 놓을 공간의 크기를 알려 주시면 더 정확히 안내해 드려요." /></label>
-              {error && <p className="error-text full">{error}</p>}
-              <button className="btn primary full" type="submit">문의 보내기</button>
-            </form>
-          )}
-          <div className="contact-info">
-            <p><b>카카오톡 채널</b> @toneandroom</p>
-            <p><b>운영 시간</b> 평일 10:00 – 18:00 (주말·공휴일 휴무)</p>
-            <p><b>쇼룸</b> 방문 상담은 예약제로 운영해요</p>
+    <>
+      <PageHero eyebrow="SERVICE" title="고르는 순간부터 놓이는 순간까지" lead="치수 재는 법부터 컬러 샘플, 배송과 설치까지 함께해요." art={['Sideboard', 'Stool']} />
+
+      <section className="section">
+        <div className="container">
+          <div className="grid-4">
+            {SERVICES.map((s, i) => (
+              <div key={s.id} className="service-card">
+                <span className="value-num">0{i + 1}</span>
+                <h3>{s.t}</h3>
+                <p className="muted small">{s.d}</p>
+                <p className="service-note small">{s.note}</p>
+              </div>
+            ))}
           </div>
-        </section>
-        <section>
-          <h2>자주 묻는 질문</h2>
+        </div>
+      </section>
+
+      <section className="section alt">
+        <div className="container">
+          <h2 className="section-title">이렇게 진행돼요</h2>
+          <ol className="process">
+            {PROCESS.map((p) => (
+              <li key={p.n}>
+                <b>{p.n}</b>
+                <h3>{p.t}</h3>
+                <p className="muted small">{p.d}</p>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </section>
+
+      <section className="section" id="consult">
+        <div className="container contact-grid">
+          <div className="panel">
+            <h2>상담 신청</h2>
+            {sent ? (
+              <div className="sent">
+                <p className="lead">{form.topic} 신청이 접수됐어요.</p>
+                <p className="muted">운영 시간 안에 {form.contact}로 연락드릴게요.</p>
+                <button className="btn" onClick={() => { setSent(false); setForm((f) => ({ ...f, message: '' })); }}>다른 문의 남기기</button>
+              </div>
+            ) : (
+              <form onSubmit={submit} className="form-grid" noValidate>
+                <div className="full">
+                  <span className="form-label">문의 종류</span>
+                  <div className="chips small">
+                    {TOPICS.map((t) => (
+                      <button type="button" key={t} className={`chip ${form.topic === t ? 'on' : ''}`} onClick={() => setForm((f) => ({ ...f, topic: t }))}>{t}</button>
+                    ))}
+                  </div>
+                </div>
+                <label>이름<input value={form.name} onChange={update('name')} autoComplete="name" /></label>
+                <label>연락처<input value={form.contact} onChange={update('contact')} placeholder="휴대폰 또는 이메일" /></label>
+                <label className="full">
+                  문의 내용
+                  <textarea rows={5} value={form.message} onChange={update('message')} placeholder={form.topic === '샘플칩 신청' ? '받고 싶은 컬러·원단과 받으실 주소를 적어 주세요. (최대 6가지)' : '원하는 가구와 놓을 공간의 크기를 알려 주시면 더 정확히 안내해 드려요.'} />
+                </label>
+                <label className="check full">
+                  <input type="checkbox" checked={form.agree} onChange={update('agree')} />
+                  상담을 위해 이름과 연락처를 수집·이용하는 데 동의해요. (상담 후 6개월 보관)
+                </label>
+                {error && <p className="error-text full" role="alert">{error}</p>}
+                <button className="btn primary full" type="submit">신청하기</button>
+              </form>
+            )}
+          </div>
+
+          <div>
+            <div className="contact-info panel">
+              <h2>연락처</h2>
+              <dl>
+                <div><dt>카카오톡</dt><dd>@toneandroom</dd></div>
+                <div><dt>운영 시간</dt><dd>평일 10:00 – 18:00 · 점심 12:30 – 13:30</dd></div>
+                <div><dt>쇼룸</dt><dd>방문 상담은 예약제로 운영해요</dd></div>
+                <div><dt>휴무</dt><dd>주말 · 공휴일</dd></div>
+              </dl>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section className="section alt">
+        <div className="container faq-wrap">
+          <h2 className="section-title">자주 묻는 질문</h2>
+          <div className="chips small" role="group" aria-label="질문 분류">
+            {FAQ_CATS.map((c) => (
+              <button key={c} className={`chip ${faqCat === c ? 'on' : ''}`} onClick={() => setFaqCat(c)}>{c}</button>
+            ))}
+          </div>
           <div className="faq">
-            {FAQ.map((f) => (
+            {faqs.map((f) => (
               <details key={f.q}>
-                <summary>{f.q}</summary>
+                <summary><span className="faq-cat">{f.cat}</span>{f.q}</summary>
                 <p className="muted">{f.a}</p>
               </details>
             ))}
           </div>
-        </section>
-      </div>
-    </div>
+        </div>
+      </section>
+    </>
   );
 }
