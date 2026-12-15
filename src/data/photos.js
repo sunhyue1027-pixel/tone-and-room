@@ -4,14 +4,16 @@
 
 export const photo = (name) => `${import.meta.env.BASE_URL}photos/${name}.jpg`;
 
-export const productPhoto = (productId) => photo(`product-${productId}`);
+// 제품 사진은 배경을 지운(투명) 같은 크기·같은 바닥선의 누끼 사진(webp)이에요
+export const productPhoto = (productId) => `${import.meta.env.BASE_URL}photos/product-${productId}.webp`;
 export const workPhoto = (work) => photo(`work-${work.id}`);
 
 export const PHOTO_SOURCES = {
+  // 제품 사진: 아래 원본에서 배경을 지워 만들었어요
   'product-chair': 'https://unsplash.com/photos/a-light-colored-armchair-with-a-cushion-on-wooden-floor-7mmmEkyk0aQ',
-  'product-sofa': 'https://unsplash.com/photos/a-light-grey-sofa-in-a-modern-living-room-upT3v0yLnvk',
-  'product-drawer': 'https://unsplash.com/photos/a-room-with-a-dresser-and-a-picture-on-the-wall-QCbywevHtaI',
-  'product-table': 'https://unsplash.com/photos/dining-table-with-four-chairs-in-a-well-lit-room-GjGrTfKf_dE',
+  'product-sofa': 'https://unsplash.com/photos/a-brown-leather-couch-sitting-on-top-of-a-white-floor-4Co4l84sJWg',
+  'product-drawer': 'https://unsplash.com/photos/wooden-chest-of-drawers-furniture-TRf7IC-APQ8',
+  'product-table': 'https://unsplash.com/photos/a-minimalist-wooden-table-is-bathed-in-sunlight-EbhP_1yWIgk',
   'combo-white': 'https://unsplash.com/photos/green-and-white-wooden-dining-table-and-chairs-AAy5l4-oFuw',
   'combo-wood': 'https://unsplash.com/photos/brown-wooden-chair-beside-brown-wooden-drawer-Fr62lAJFnII',
   'combo-grey': 'https://unsplash.com/photos/light-candle-on-round-white-coffee-table-and-sectional-sofa-GZ5cKOgeIB0',

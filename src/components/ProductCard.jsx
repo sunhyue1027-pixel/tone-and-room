@@ -11,7 +11,7 @@ export default function ProductCard({ product }) {
       <Link to={`/shop/${product.id}`} className="card-link" aria-label={`${product.name} 컬러 조합하기`}>
         <div className="card-media">
           <span className="tag">{product.sizeMode === 'custom' ? '맞춤 사이즈' : '컬러 조합'}</span>
-          <Photo src={productPhoto(product.id)} alt={product.name} />
+          <Photo src={productPhoto(product.id)} alt={product.name} className="cutout" />
         </div>
         <div className="card-body">
           <h3>{product.name}</h3>

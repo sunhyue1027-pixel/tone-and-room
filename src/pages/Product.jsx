@@ -320,7 +320,7 @@ function Configurator({ product }) {
         <h2 className="section-title">실물 사진</h2>
         <div className="photo-grid">
           <figure className="photo-tile main">
-            <Photo src={productPhoto(product.id)} alt={product.name} />
+            <Photo src={productPhoto(product.id)} alt={product.name} className="cutout" />
             <figcaption>{product.name}</figcaption>
           </figure>
           {WORKS.filter((w) => w.productId === product.id).map((w) => (

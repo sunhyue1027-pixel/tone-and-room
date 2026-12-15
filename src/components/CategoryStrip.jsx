@@ -14,7 +14,7 @@ export default function CategoryStrip({ active }) {
       {PRODUCTS.map((p) => (
         <Link key={p.id} to={`/shop?cat=${encodeURIComponent(p.category)}`} className={`cat-tile ${active === p.category ? 'on' : ''}`}>
           <span className="cat-thumb">
-            <Photo src={productPhoto(p.id)} alt="" />
+            <Photo src={productPhoto(p.id)} alt="" className="cutout" />
           </span>
           <span>{p.category}</span>
         </Link>

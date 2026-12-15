@@ -1,4 +1,4 @@
-// 3D 미리보기 무대: 조명·바닥·그림자·회전 조작. 컨피규레이터(가구 상세)에서만 불러옵니다.
+// 3D 미리보기 무대: 조명·그림자·회전 조작. 배경은 투명이라 가구와 바닥 그림자만 보여요. 컨피규레이터(가구 상세)에서만 불러옵니다.
 import { useEffect, useRef } from 'react';
 import { Canvas, useThree } from '@react-three/fiber';
 import { ContactShadows, Environment, Html, Lightformer, OrbitControls } from '@react-three/drei';
@@ -46,8 +46,6 @@ export default function Stage3D({ productId, size, colors, active, onPart, wall,
   const camPos = [dist * 0.5, (max.h / 100) * 0.42 + dist * 0.45, dist * 0.95];
   const target = [0, (max.h / 100) * 0.42, 0];
   const controls = useRef(null);
-  const bg = '#FFFFFF';
-  const floor = '#F2F1EF';
 
   // "정면으로" 버튼
   useEffect(() => {
@@ -62,11 +60,9 @@ export default function Stage3D({ productId, size, colors, active, onPart, wall,
       dpr={[1, 2]}
       frameloop="demand"
       camera={{ position: camPos, fov: 34, near: 0.05, far: 50 }}
-      gl={{ antialias: true, preserveDrawingBuffer: true }}
+      gl={{ antialias: true, alpha: true, preserveDrawingBuffer: true }}
       onPointerMissed={() => (document.body.style.cursor = '')}
     >
-      <color attach="background" args={[bg]} />
-      <fog attach="fog" args={[bg, dist * 1.6, dist * 3.2]} />
       <hemisphereLight intensity={0.55} color="#ffffff" groundColor="#b9a58f" />
       <directionalLight position={[2.5, 4.5, 3.2]} intensity={1.7} castShadow shadow-mapSize={[2048, 2048]} shadow-bias={-0.0004}>
         <orthographicCamera attach="shadow-camera" args={[-3, 3, 3, -3, 0.1, 15]} />
@@ -84,7 +80,8 @@ export default function Stage3D({ productId, size, colors, active, onPart, wall,
 
       <mesh rotation-x={-Math.PI / 2} receiveShadow>
         <planeGeometry args={[30, 30]} />
-        <meshStandardMaterial color={floor} roughness={0.95} />
+        {/* 바닥은 보이지 않고 가구 그림자만 받아요 */}
+        <shadowMaterial transparent opacity={0.13} />
       </mesh>
       <ContactShadows position={[0, 0.002, 0]} opacity={0.5} scale={span * 3 + 2} blur={2.4} far={1.5} resolution={512} frames={1} key={`${size.w}-${size.d}-${size.h}`} />
 
