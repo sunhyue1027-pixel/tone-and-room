@@ -23,7 +23,7 @@ export default function Review() {
 
   return (
     <>
-      <PageHero eyebrow="REVIEW" title="직접 써 본 분들의 이야기" lead="맞춤으로 만든 가구를 받아 본 고객들의 후기예요." art={['WavyTable', 'TubChair']} />
+      <PageHero eyebrow="REVIEW" title="직접 써 본 분들의 이야기" lead="맞춤으로 만든 가구를 받아 본 고객들의 후기예요. 사진을 누르면 그 고객의 집에 놓인 가구를 볼 수 있어요." art={['WavyTable', 'TubChair']} />
 
       <div className="container page">
         <section className="rating-summary">

@@ -20,8 +20,22 @@ import Room from './pages/Room.jsx';
 import Wishlist from './pages/Wishlist.jsx';
 
 function ScrollToTop() {
-  const { pathname } = useLocation();
-  useEffect(() => window.scrollTo(0, 0), [pathname]);
+  const { pathname, hash } = useLocation();
+  useEffect(() => {
+    if (!hash) {
+      window.scrollTo(0, 0);
+      return undefined;
+    }
+    // 사례(#w3)·후기(#r5)로 바로 이동해서 잠깐 강조
+    const t = setTimeout(() => {
+      const el = document.getElementById(hash.slice(1));
+      if (!el) return;
+      el.scrollIntoView({ behavior: "smooth", block: "center" });
+      el.classList.add("flash");
+      setTimeout(() => el.classList.remove("flash"), 2200);
+    }, 120);
+    return () => clearTimeout(t);
+  }, [pathname, hash]);
   return null;
 }
 

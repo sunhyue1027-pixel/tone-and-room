@@ -4,6 +4,7 @@ import Carousel from '../components/Carousel.jsx';
 import ProductCard from '../components/ProductCard.jsx';
 import FurniturePreview from '../components/FurniturePreview.jsx';
 import NotFound from './NotFound.jsx';
+import WorkCard from '../components/WorkCard.jsx';
 import { ROOMS, getRoom, itemLink, lookColors } from '../data/rooms.js';
 import { getProduct } from '../data/products.js';
 import { getColor } from '../data/colors.js';
@@ -17,7 +18,7 @@ export default function Room() {
   if (!room) return <NotFound />;
 
   const productIds = [...new Set(room.items.map((i) => i.productId))];
-  const works = WORKS.filter((w) => productIds.includes(w.productId));
+  const works = WORKS.filter((w) => w.room === room.id);
 
   return (
     <div className="page room-page">
@@ -75,21 +76,11 @@ export default function Room() {
         <section className="section alt">
           <div className="container">
             <div className="section-head">
-              <h2 className="section-title">{room.name} 완성 사례</h2>
+              <h2 className="section-title">{room.name}에 가구를 들인 고객들</h2>
               <Link to="/works" className="link-more">더 보기 →</Link>
             </div>
             <Carousel label="완성 사례">
-              {works.map((w) => (
-                <Link key={w.id} to={itemLink(w)} className="card idea-card">
-                  <div className="card-media">
-                    <LookPreview look={w} />
-                  </div>
-                  <div className="card-body">
-                    <h3>{w.title}</h3>
-                    <p className="muted small">{w.place}</p>
-                  </div>
-                </Link>
-              ))}
+              {works.map((w) => <WorkCard key={w.id} work={w} />)}
             </Carousel>
           </div>
         </section>

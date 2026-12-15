@@ -2,7 +2,8 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import RoomScene from '../components/RoomScene.jsx';
 import HeroCollage from '../components/HeroCollage.jsx';
-import ReviewCard from '../components/ReviewCard.jsx';
+import WorkCard from '../components/WorkCard.jsx';
+import { Stars } from '../components/ReviewCard.jsx';
 import CategoryStrip from '../components/CategoryStrip.jsx';
 import Carousel from '../components/Carousel.jsx';
 import ProductCard from '../components/ProductCard.jsx';
@@ -21,6 +22,8 @@ const SERVICES = [
   { t: '배송 · 설치', d: '제작이 끝나면 원하는 자리에 놓아 드리고 포장재도 가져가요.' },
   { t: '하자 보증 2년', d: '제작 하자가 생기면 무상으로 고치거나 교환해 드려요.' },
 ];
+
+const avgRating = REVIEWS.reduce((t, r) => t + r.rating, 0) / REVIEWS.length;
 
 export default function Home() {
   const [slide, setSlide] = useState(0);
@@ -123,25 +126,23 @@ export default function Home() {
         </div>
       </section>
 
-      {/* 6. 완성 사례 */}
+      {/* 6. 고객 집에 놓인 가구 + 그 고객의 후기 */}
       <section className="section">
         <div className="container">
           <div className="section-head">
-            <h2 className="section-title">고객 집에 놓인 가구</h2>
-            <Link to="/works" className="link-more">완성 사례 더 보기 →</Link>
+            <div>
+              <h2 className="section-title">고객 집에 놓인 가구와 후기</h2>
+              <p className="muted small rating-inline">
+                <Stars n={Math.round(avgRating)} /> {avgRating.toFixed(1)} · 후기 {REVIEWS.length}개
+              </p>
+            </div>
+            <div className="row-gap">
+              <Link to="/works" className="link-more">고객 집 더 보기 →</Link>
+              <Link to="/review" className="link-more">후기 전체 보기 →</Link>
+            </div>
           </div>
-          <div className="grid-3">
-            {WORKS.slice(0, 3).map((w) => (
-              <Link key={w.id} to={itemLink(w)} className="card">
-                <div className="card-media">
-                  <LookPreview look={w} />
-                </div>
-                <div className="card-body">
-                  <h3>{w.title}</h3>
-                  <p className="muted small">{w.place}</p>
-                </div>
-              </Link>
-            ))}
+          <div className="works-grid">
+            {WORKS.slice(0, 3).map((w) => <WorkCard key={w.id} work={w} />)}
           </div>
         </div>
       </section>
@@ -157,19 +158,6 @@ export default function Home() {
                 <p className="muted small">{s.d}</p>
               </div>
             ))}
-          </div>
-        </div>
-      </section>
-
-      {/* 8. 후기 */}
-      <section className="section">
-        <div className="container">
-          <div className="section-head">
-            <h2 className="section-title">고객 후기</h2>
-            <Link to="/review" className="link-more">전체 후기 →</Link>
-          </div>
-          <div className="grid-3">
-            {REVIEWS.slice(0, 3).map((r) => <ReviewCard key={r.id} review={r} />)}
           </div>
         </div>
       </section>

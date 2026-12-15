@@ -632,3 +632,29 @@ textarea:focus { outline: 0; border-color: var(--ink); }
 .cfg-stage .stage-frame { height: clamp(250px, 38vh, 520px); }
 .cfg-price .summary-spec { font-size: 0.85rem; }
 .cfg-price .muted.small { margin: 0; }
+
+/* ───── 사례 ↔ 후기 이어짐 ───── */
+.work-review { background: var(--cream); border-radius: 12px; padding: 12px 14px; margin: 4px 0 12px; display: flex; flex-direction: column; gap: 6px; }
+.work-review .review-top { gap: 10px; justify-content: flex-start; }
+.work-review-text { margin: 0; font-size: 0.92rem; line-height: 1.55; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.review-link { color: var(--terracotta); font-weight: 600; }
+.btn.small-btn { min-height: 38px; padding: 0 16px; font-size: 0.9rem; align-self: flex-start; }
+.work-card .card-body { flex: 1; }
+.review-card.with-home { flex-direction: row; gap: 16px; align-items: stretch; }
+.review-home { flex: none; width: 150px; display: flex; flex-direction: column; gap: 6px; font-size: 0.75rem; color: var(--muted); }
+.review-home .preview-svg { border-radius: 10px; overflow: hidden; border: 1px solid var(--line); transition: transform 0.2s; }
+.review-home:hover .preview-svg { transform: scale(1.03); }
+.review-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 10px; }
+.review-links { display: flex; gap: 14px; flex-wrap: wrap; margin-top: 4px; }
+.review-links a { color: var(--terracotta); font-weight: 600; }
+.rating-inline { display: flex; align-items: center; gap: 6px; margin: 4px 0 0; }
+.flash { animation: card-flash 2.2s ease; }
+@keyframes card-flash { 0%, 60% { box-shadow: 0 0 0 3px var(--terracotta), var(--shadow); } 100% { box-shadow: 0 0 0 0 transparent; } }
+.carousel .work-card { height: 100%; }
+@media (max-width: 760px) {
+  .review-card.with-home { flex-direction: column; }
+  .review-home { width: 100%; flex-direction: row; align-items: center; gap: 12px; }
+  .review-home .preview-svg { width: 120px; }
+}
+.review-home .preview-svg { height: auto; aspect-ratio: 11 / 8; }
+.review-card.with-home { align-items: flex-start; }

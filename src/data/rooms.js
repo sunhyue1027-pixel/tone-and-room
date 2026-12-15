@@ -52,5 +52,5 @@ export const ROOMS = [
 export const getRoom = (id) => ROOMS.find((r) => r.id === id);
 
 // 공간·사례에 쓰인 가구의 부분별 색과 구성 링크 (color = 주 색, leg = 다리·손잡이)
-export const lookColors = (it) => defaultColors(it.productId, it.size, it.color, it.leg);
+export const lookColors = (it) => ({ ...defaultColors(it.productId, it.size, it.color, it.leg), ...(it.colors || {}) });
 export const itemLink = (it) => configLink(it.productId, it.size, lookColors(it));
