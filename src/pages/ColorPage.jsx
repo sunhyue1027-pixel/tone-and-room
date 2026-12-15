@@ -3,13 +3,13 @@ import { Link } from 'react-router-dom';
 import PageHero from '../components/PageHero.jsx';
 import LookPreview from '../components/LookPreview.jsx';
 import FurniturePreview from '../components/FurniturePreview.jsx';
-import { COLORS, COMBOS, STRIPES, TONES, WOODS, getColor, swatchBg } from '../data/colors.js';
+import { COLORS, COMBOS, FABRICS, STRIPES, TONES, WOODS, getColor, isFabricOnly, swatchBg } from '../data/colors.js';
 import { PRODUCTS, baseSize, getProduct } from '../data/products.js';
 import { itemLink } from '../data/rooms.js';
 import { comboLook, configLink, defaultColors } from '../lib/parts.js';
 
 // 고른 색을 입힐 수 있는 가구 (스트라이프는 천 부분이 있는 의자·소파만)
-const productsFor = (c) => PRODUCTS.filter((p) => !c.base || p.id === 'chair' || p.id === 'sofa');
+const productsFor = (c) => PRODUCTS.filter((p) => !isFabricOnly(c.id) || p.id === 'chair' || p.id === 'sofa');
 
 export default function ColorPage() {
   const [tone, setTone] = useState('전체');
@@ -19,7 +19,7 @@ export default function ColorPage() {
 
   return (
     <>
-      <PageHero eyebrow="COLOR" title="색을 고르면, 방이 달라져요" lead={`도장 컬러 ${COLORS.length}가지, 스트라이프 원단 ${STRIPES.length}가지, 원목 마감 ${WOODS.length}가지를 부분마다 자유롭게 조합할 수 있어요.`} art={['ArchChair', 'Stool']} />
+      <PageHero eyebrow="COLOR" title="색을 고르면, 방이 달라져요" lead={`가구 매장에서 많이 쓰는 컬러 ${COLORS.length}가지, 패브릭·가죽 ${FABRICS.length}가지, 스트라이프 ${STRIPES.length}가지, 원목·금속 ${WOODS.length}가지를 부분마다 조합할 수 있어요.`} art={['ArchChair', 'Stool']} />
 
       <section className="section">
         <div className="container color-lab">
@@ -39,6 +39,17 @@ export default function ColorPage() {
               ))}
             </div>
 
+            <h2 className="sub-title">패브릭 · 가죽 <span className="muted small">쿠션·소파 전용 · 부클레·벨벳·가죽은 추가 금액</span></h2>
+            <div className="palette">
+              {FABRICS.map((c) => (
+                <button key={c.id} className={`palette-chip ${picked === c.id ? 'on' : ''}`} onClick={() => setPicked(c.id)} aria-pressed={picked === c.id}>
+                  <span style={{ background: swatchBg(c) }} />
+                  <b>{c.name}</b>
+                  <em>{c.hex}</em>
+                </button>
+              ))}
+            </div>
+
             <h2 className="sub-title">스트라이프 원단 <span className="muted small">쿠션·소파 몸통 전용</span></h2>
             <div className="palette">
               {STRIPES.map((c) => (
@@ -54,7 +65,7 @@ export default function ColorPage() {
             <div className="wood-row">
               {WOODS.map((w) => (
                 <div key={w.id} className="wood-chip">
-                  <span style={{ background: w.hex }} />
+                  <span style={{ background: swatchBg(w) }} />
                   <b>{w.name}</b>
                 </div>
               ))}

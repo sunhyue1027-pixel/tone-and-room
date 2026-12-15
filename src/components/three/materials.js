@@ -110,7 +110,56 @@ function stripeTexture(st) {
   });
 }
 
-const WOOD_IDS = new Set(['oak', 'walnut', 'sheesham']);
+const WOOD_IDS = new Set(['whiteoak', 'oak', 'teak', 'sheesham', 'walnut', 'ebony']);
+
+// 부클레: 동글동글한 털실 뭉치 질감 (밝기 지도, 색은 material.color)
+function boucleTexture() {
+  return memo('boucle', () => {
+    const size = 256;
+    const c = document.createElement('canvas');
+    c.width = c.height = size;
+    const g = c.getContext('2d');
+    g.fillStyle = '#d8d8d8';
+    g.fillRect(0, 0, size, size);
+    const rand = rng(21);
+    for (let i = 0; i < 1400; i++) {
+      const x = rand() * size, y = rand() * size, r = 2 + rand() * 4;
+      const v = 200 + Math.floor(rand() * 55);
+      g.fillStyle = `rgb(${v},${v},${v})`;
+      g.beginPath();
+      g.arc(x, y, r, 0, Math.PI * 2);
+      g.fill();
+    }
+    const t = new THREE.CanvasTexture(c);
+    t.colorSpace = THREE.SRGBColorSpace;
+    t.wrapS = t.wrapT = THREE.RepeatWrapping;
+    t.repeat.set(4, 4);
+    return t;
+  });
+}
+
+// 가죽: 잔주름 결
+function leatherTexture() {
+  return memo('leather', () => {
+    const size = 256;
+    const c = document.createElement('canvas');
+    c.width = c.height = size;
+    const g = c.getContext('2d');
+    g.fillStyle = '#f2f2f2';
+    g.fillRect(0, 0, size, size);
+    const rand = rng(33);
+    for (let i = 0; i < 900; i++) {
+      const v = 215 + Math.floor(rand() * 35);
+      g.fillStyle = `rgba(${v},${v},${v},0.8)`;
+      g.fillRect(rand() * size, rand() * size, 1 + rand() * 3, 1 + rand() * 2);
+    }
+    const t = new THREE.CanvasTexture(c);
+    t.colorSpace = THREE.SRGBColorSpace;
+    t.wrapS = t.wrapT = THREE.RepeatWrapping;
+    t.repeat.set(3, 3);
+    return t;
+  });
+}
 
 /**
  * 재질 만들기
@@ -129,6 +178,21 @@ export function makeMaterial(color, kind, active) {
     if (color.base) {
       // 스트라이프 원단
       return new THREE.MeshPhysicalMaterial({ map: stripeTexture(color), roughness: 0.9, sheen: 0.5, sheenRoughness: 0.8, sheenColor: new THREE.Color('#ffffff'), emissive, emissiveIntensity });
+    }
+    if (color.mat === 'boucle') {
+      return new THREE.MeshPhysicalMaterial({ color: color.hex, map: boucleTexture(), bumpMap: boucleTexture(), bumpScale: 2.5, roughness: 1, sheen: 0.4, sheenRoughness: 1, sheenColor: new THREE.Color('#ffffff'), emissive, emissiveIntensity });
+    }
+    if (color.mat === 'velvet') {
+      return new THREE.MeshPhysicalMaterial({ color: color.hex, roughness: 0.75, sheen: 1, sheenRoughness: 0.35, sheenColor: new THREE.Color(color.hex).lerp(new THREE.Color('#ffffff'), 0.55), emissive, emissiveIntensity });
+    }
+    if (color.mat === 'leather') {
+      return new THREE.MeshPhysicalMaterial({ color: color.hex, map: leatherTexture(), roughness: 0.42, clearcoat: 0.35, clearcoatRoughness: 0.45, emissive, emissiveIntensity });
+    }
+    if (color.mat === 'linen') {
+      return new THREE.MeshPhysicalMaterial({ color: color.hex, map: fabricTexture(), roughness: 0.95, sheen: 0.3, sheenRoughness: 0.9, sheenColor: new THREE.Color('#ffffff'), emissive, emissiveIntensity });
+    }
+    if (color.id === 'gold') {
+      return new THREE.MeshStandardMaterial({ color: color.hex, roughness: 0.32, metalness: 0.95, emissive, emissiveIntensity });
     }
     if (color.id === 'black') {
       return new THREE.MeshStandardMaterial({ color: color.hex, roughness: 0.38, metalness: 0.75, emissive, emissiveIntensity });

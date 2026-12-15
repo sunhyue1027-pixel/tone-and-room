@@ -4,12 +4,12 @@ import Carousel from '../components/Carousel.jsx';
 import ProductCard from '../components/ProductCard.jsx';
 import FurniturePreview from '../components/FurniturePreview.jsx';
 import NotFound from './NotFound.jsx';
-import { ROOMS, getRoom, itemLink } from '../data/rooms.js';
+import { ROOMS, getRoom, itemLink, lookColors } from '../data/rooms.js';
 import { getProduct } from '../data/products.js';
 import { getColor } from '../data/colors.js';
 import LookPreview from '../components/LookPreview.jsx';
 import { WORKS } from '../data/content.js';
-import { calcPrice, won } from '../lib/price.js';
+import { priceOf, won } from '../lib/price.js';
 
 export default function Room() {
   const { id } = useParams();
@@ -51,7 +51,7 @@ export default function Room() {
                       <span>
                         <b>{p.name}</b>
                         <span className="muted small">{it.size.w}×{it.size.d}×{it.size.h}cm · {getColor(it.color).name}</span>
-                        <span className="price">{won(calcPrice(p, it.size))}</span>
+                        <span className="price">{won(priceOf(p, it.size, lookColors(it)))}</span>
                       </span>
                     </Link>
                   </li>

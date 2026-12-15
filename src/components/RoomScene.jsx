@@ -5,7 +5,7 @@ import { FurnitureBody, StripeDefs, shade } from './FurniturePreview.jsx';
 import { ROOM_SCALE, itemLink, lookColors } from '../data/rooms.js';
 import { getProduct } from '../data/products.js';
 import { getColor } from '../data/colors.js';
-import { calcPrice, won } from '../lib/price.js';
+import { priceOf, won } from '../lib/price.js';
 
 const W = 1200;
 const H = 600;
@@ -105,7 +105,7 @@ export default function RoomScene({ room, interactive = true }) {
                   <span className="eyebrow">{p.category}</span>
                   <b>{p.name}</b>
                   <span className="muted small">{it.size.w}×{it.size.d}×{it.size.h}cm · {color.name}</span>
-                  <span className="price">{won(calcPrice(p, it.size))}</span>
+                  <span className="price">{won(priceOf(p, it.size, lookColors(it)))}</span>
                   <span className="link-more small">이 구성으로 만들기 →</span>
                 </Link>
               )}

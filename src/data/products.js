@@ -12,6 +12,8 @@ export const PRODUCTS = [
       { label: '와이드', w: 62, d: 55, h: 80, price: 210000 },
     ],
     leadTime: '3~4주',
+    // 프리미엄 원단을 고르면 추가되는 금액 (쿠션 중 가장 비싼 소재 기준)
+    premium: { boucle: 20000, velvet: 20000, leather: 60000 },
     main: 'stripe-green',
     wood: 'sheesham',
   },
@@ -26,6 +28,7 @@ export const PRODUCTS = [
       { label: '3인', w: 210, d: 92, h: 80, price: 1290000 },
     ],
     leadTime: '5~6주',
+    premium: { boucle: 150000, velvet: 120000, leather: 400000 },
     main: 'dustyblue',
     wood: 'oak',
   },

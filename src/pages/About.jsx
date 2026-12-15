@@ -1,13 +1,13 @@
 import { Link } from 'react-router-dom';
 import PageHero from '../components/PageHero.jsx';
 import FurniturePreview from '../components/FurniturePreview.jsx';
-import { COLORS, STRIPES, WOODS, swatchBg } from '../data/colors.js';
+import { COLORS, FABRICS, STRIPES, WOODS, swatchBg } from '../data/colors.js';
 import { PROCESS } from '../data/content.js';
 import { defaultColors } from '../lib/parts.js';
 
 const STATS = [
   { n: '1cm', t: '단위로 맞추는 사이즈' },
-  { n: `${COLORS.length + STRIPES.length}가지`, t: '컬러와 원단' },
+  { n: `${COLORS.length + FABRICS.length + STRIPES.length}가지`, t: '컬러와 원단' },
   { n: '3~6주', t: '한 점씩 만드는 기간' },
   { n: '2년', t: '제작 하자 무상 보증' },
 ];
@@ -19,7 +19,8 @@ const VALUES = [
 ];
 
 const MATERIALS = [
-  { t: '원목', d: '오크·시샴·월넛 원목을 쓰고, 다리와 프레임은 굵은 각재로 만들어요.', list: WOODS.filter((w) => w.id !== 'black') },
+  { t: '원목', d: '화이트 오크부터 다크 에보니까지 원목을 쓰고, 다리와 프레임은 굵은 각재로 만들어요.', list: WOODS.filter((w) => !w.metal) },
+  { t: '패브릭 · 가죽', d: '부클레, 린넨, 벨벳, 천연 가죽 중에서 쿠션과 소파 원단을 골라요.', list: FABRICS.slice(0, 8) },
   { t: '스트라이프 원단', d: '도톰한 면 혼방 원단이에요. 쿠션과 소파 몸통에 쓸 수 있어요.', list: STRIPES },
   { t: '도장 컬러', d: '반무광 친환경 도료로 칠해 손때가 덜 타고 색이 오래가요.', list: COLORS.slice(4, 10) },
 ];
@@ -81,7 +82,7 @@ export default function About() {
       <section className="section alt">
         <div className="container">
           <h2 className="section-title">소재</h2>
-          <div className="grid-3">
+          <div className="grid-4">
             {MATERIALS.map((m) => (
               <div key={m.t} className="material-card">
                 <div className="material-swatches">

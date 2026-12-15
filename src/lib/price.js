@@ -3,7 +3,7 @@
 // - 직접 입력 사이즈: 첫 번째 기본 사이즈 가격 × max(1, 입력 부피 ÷ 기본 부피), 1,000원 단위 반올림
 // 브라우저와 결제 승인 서버가 같은 파일을 써서 금액이 항상 일치합니다.
 import { getProduct } from '../data/products.js';
-import { getColor, isStripe } from '../data/colors.js';
+import { MAT_NAME, getColor, isFabricOnly, isWood } from '../data/colors.js';
 import { partsFor } from './parts.js';
 
 const DIMS = ['w', 'd', 'h'];
@@ -37,8 +37,23 @@ export function validateSize(product, size) {
   return errors;
 }
 
+// 프리미엄 원단(부클레·벨벳·가죽) 추가 금액: 고른 소재 중 가장 비싼 것 하나만 더해요
+export function materialExtra(product, colors = {}) {
+  const prem = product.premium || {};
+  let best = { amount: 0, mat: null, label: "" };
+  for (const id of Object.values(colors)) {
+    const c = getColor(id);
+    const add = c?.mat ? prem[c.mat] || 0 : 0;
+    if (add > best.amount) best = { amount: add, mat: c.mat, label: MAT_NAME[c.mat] };
+  }
+  return best;
+}
+
+// 사이즈 가격 + 원단 추가 금액
+export const priceOf = (product, size, colors) => calcPrice(product, size) + materialExtra(product, colors).amount;
+
 export function itemPrice(item) {
-  return calcPrice(getProduct(item.productId), item.size) * item.qty;
+  return priceOf(getProduct(item.productId), item.size, item.colors) * item.qty;
 }
 
 // 장바구니 항목이 실제로 주문 가능한 구성인지 검사 (서버에서도 사용)
@@ -55,9 +70,9 @@ export function validateItems(items) {
     if (Object.keys(colors).length !== parts.length || parts.some((p) => !getColor(colors[p.id]))) {
       return { ok: false, message: '컬러 구성이 올바르지 않아요.' };
     }
-    // 스트라이프 원단은 천을 씌우는 부분에만
-    if (parts.some((p) => !p.fabric && isStripe(colors[p.id]))) {
-      return { ok: false, message: '스트라이프 원단은 쿠션·소파 몸통에만 쓸 수 있어요.' };
+    // 패브릭·가죽·스트라이프는 천 부분에만, 원목·금속은 천 부분에는 쓸 수 없어요
+    if (parts.some((p) => (p.fabric ? isWood(colors[p.id]) : isFabricOnly(colors[p.id])))) {
+      return { ok: false, message: '고른 소재를 쓸 수 없는 부분이 있어요.' };
     }
   }
   return { ok: true };
