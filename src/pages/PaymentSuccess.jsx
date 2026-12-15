@@ -2,7 +2,8 @@ import { useEffect, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import ItemSummary from '../components/ItemSummary.jsx';
 import { useCart } from '../lib/cart.jsx';
-import { won } from '../lib/price.js';
+import { cartTotal, validateItems, won } from '../lib/price.js';
+import { BASE, DEMO_PAYMENT } from '../lib/site.js';
 import { getProduct } from '../data/products.js';
 import { PENDING_KEY } from './Checkout.jsx';
 
@@ -31,7 +32,21 @@ export default function PaymentSuccess() {
       return;
     }
 
-    fetch('/api/confirm', {
+    // 데모 모드(GitHub Pages): 승인 서버가 없어 브라우저에서 금액만 다시 확인하고 완료 화면을 보여 줍니다.
+    // 토스페이먼츠 테스트 결제는 승인 요청이 없으면 확정되지 않고 자동으로 취소돼요.
+    if (DEMO_PAYMENT) {
+      const check = validateItems(pending.items);
+      if (!check.ok || cartTotal(pending.items) !== amount) {
+        setState({ status: 'error', message: check.ok ? '결제 금액이 주문 금액과 달라요.' : check.message });
+        return;
+      }
+      sessionStorage.removeItem(PENDING_KEY);
+      clear();
+      setState({ status: 'done', demo: true, payment: { orderId, totalAmount: amount, method: '테스트 결제' }, order: pending });
+      return;
+    }
+
+    fetch(`${BASE}/api/confirm`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ paymentKey, orderId, amount, items: pending.items }),
@@ -80,6 +95,9 @@ export default function PaymentSuccess() {
           입력하신 치수로 제작을 준비할게요. 1일 안에 {order.customer.phone}로 치수 확인 연락을 드려요.
         </p>
       </div>
+      {state.demo && (
+        <p className="test-banner">포트폴리오 데모 사이트라 결제 승인 단계는 생략했어요. 실제로 청구된 금액은 없어요.</p>
+      )}
       <section className="panel">
         <dl className="receipt">
           <div><dt>주문번호</dt><dd>{payment.orderId}</dd></div>

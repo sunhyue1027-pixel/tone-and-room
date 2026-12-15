@@ -35,6 +35,8 @@ function devApi(env) {
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), '');
   return {
+    // GitHub Pages 주소는 https://<아이디>.github.io/tone-and-room/ 이라 배포 빌드에서만 앞에 /tone-and-room/ 을 붙입니다
+    base: env.BASE_PATH || '/',
     plugins: [react(), devApi(env)],
   };
 });

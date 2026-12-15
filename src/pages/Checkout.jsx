@@ -5,6 +5,7 @@ import ItemSummary from '../components/ItemSummary.jsx';
 import { useCart } from '../lib/cart.jsx';
 import { itemPrice, won } from '../lib/price.js';
 import { getProduct } from '../data/products.js';
+import { absUrl } from '../lib/site.js';
 
 // 토스페이먼츠 공식 문서에 공개된 테스트용 결제위젯 클라이언트 키 (실제 결제 안 됨)
 const CLIENT_KEY = import.meta.env.VITE_TOSS_CLIENT_KEY || 'test_gck_docs_Ovk5rk1EwkEbP0W43n07xlzm';
@@ -88,8 +89,8 @@ export default function Checkout() {
       await widgetsRef.current.requestPayment({
         orderId,
         orderName,
-        successUrl: `${window.location.origin}/payment/success`,
-        failUrl: `${window.location.origin}/payment/fail`,
+        successUrl: absUrl('/payment/success'),
+        failUrl: absUrl('/payment/fail'),
         customerName: form.name.trim(),
         customerEmail: form.email.trim() || undefined,
         customerMobilePhone: form.phone.replace(/-/g, ''),

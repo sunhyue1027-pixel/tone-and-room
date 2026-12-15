@@ -8,6 +8,7 @@ import { COLORS, TONES, WOODS, getColor } from '../data/colors.js';
 import { DIM_LABEL, calcPrice, findPreset, validateSize, won } from '../lib/price.js';
 import { configLink, decodeColors, drawerLayout, normalizeColors, partsFor } from '../lib/parts.js';
 import { useCart } from '../lib/cart.jsx';
+import { absUrl } from '../lib/site.js';
 
 const WALLS = [
   { id: 'white', name: '화이트 벽', hex: '#F6F3EE' },
@@ -76,7 +77,7 @@ function Configurator({ product }) {
   };
 
   const unitPrice = calcPrice(product, size);
-  const shareUrl = `${window.location.origin}${configLink(product.id, size, colors)}`;
+  const shareUrl = absUrl(configLink(product.id, size, colors));
 
   function flash(msg) {
     setToast(msg);
