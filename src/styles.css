@@ -658,3 +658,9 @@ textarea:focus { outline: 0; border-color: var(--ink); }
 }
 .review-home .preview-svg { height: auto; aspect-ratio: 11 / 8; }
 .review-card.with-home { align-items: flex-start; }
+
+/* 가구 뒤 배경은 모두 흰색 */
+.card-media, .stage-frame, .cfg-stage .stage-frame, .cat-thumb, .look-thumb, .item-thumb, .try-item .preview-svg, .review-home .preview-svg { background: #fff; }
+.card-media { border-bottom: 1px solid var(--line); }
+
+.card-media .tag { background: var(--cream); border: 1px solid var(--line); }

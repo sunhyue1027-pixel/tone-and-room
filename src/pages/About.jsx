@@ -48,7 +48,7 @@ export default function About() {
             </p>
           </div>
           <div className="stage-frame">
-            <FurniturePreview productId="drawer" size={SHOWCASE} colors={showcaseColors} wall="#EDE3D6" showDims={false} numbers />
+            <FurniturePreview productId="drawer" size={SHOWCASE} colors={showcaseColors} showDims={false} numbers />
           </div>
         </div>
       </section>

@@ -209,7 +209,11 @@ export function FurnitureBody({ productId, x, floor, scale, size, colors, onPart
   );
 }
 
-export default function FurniturePreview({ productId, size, colors, wall = '#F4EFE7', showDims = true, numbers = false, onPart, active, title }) {
+// 가구 뒤 배경은 모두 흰색 (wall 값은 예전 호환용으로만 받고 쓰지 않아요)
+const BG = '#FFFFFF';
+const FLOOR_BG = '#F3F2F0';
+
+export default function FurniturePreview({ productId, size, colors, showDims = true, numbers = false, onPart, active, title }) {
   const product = getProduct(productId);
   const max = maxDims(product);
   // 제품별 최대 치수가 화면에 들어오는 고정 배율 → 치수를 바꾸면 실제 비율대로 커지고 작아집니다
@@ -223,8 +227,8 @@ export default function FurniturePreview({ productId, size, colors, wall = '#F4E
   return (
     <svg className={`preview-svg ${onPart ? 'pickable' : ''}`} viewBox={`0 0 ${VB_W} ${VB_H}`} role="img" aria-label={label}>
       <StripeDefs />
-      <rect width={VB_W} height={VB_H} fill={wall} />
-      <rect y={FLOOR} width={VB_W} height={VB_H - FLOOR} fill={shade(wall, -0.07)} />
+      <rect width={VB_W} height={VB_H} fill={BG} />
+      <rect y={FLOOR} width={VB_W} height={VB_H - FLOOR} fill={FLOOR_BG} />
       <ellipse cx={x} cy={FLOOR + 3} rx={W / 2 + 14} ry="7" fill="#000" opacity="0.08" />
       <FurnitureBody productId={productId} x={x} floor={FLOOR} scale={scale} size={size} colors={colors} onPart={onPart} active={active} numbers={numbers} />
       {showDims && (

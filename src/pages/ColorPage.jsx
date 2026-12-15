@@ -102,7 +102,7 @@ export default function ColorPage() {
               return (
                 <Link key={combo.title} to={itemLink(comboLook(combo))} className="card">
                   <div className="card-media">
-                    <LookPreview look={comboLook(combo)} wall={combo.wall} />
+                    <LookPreview look={comboLook(combo)} />
                   </div>
                   <div className="card-body">
                     <h3>{combo.title}</h3>

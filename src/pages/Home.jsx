@@ -100,7 +100,7 @@ export default function Home() {
             {COMBOS.map((c) => (
               <Link key={c.title} to={itemLink(comboLook(c))} className="card idea-card">
                 <div className="card-media">
-                  <LookPreview look={comboLook(c)} wall={c.wall} />
+                  <LookPreview look={comboLook(c)} />
                 </div>
                 <div className="card-body">
                   <h3>{c.title}</h3>

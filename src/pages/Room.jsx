@@ -47,7 +47,7 @@ export default function Room() {
                   <li key={i}>
                     <Link to={itemLink(it)} className="look-item">
                       <span className="look-thumb">
-                        <LookPreview look={it} wall={room.wall} />
+                        <LookPreview look={it} />
                       </span>
                       <span>
                         <b>{p.name}</b>

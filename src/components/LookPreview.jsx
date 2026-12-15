@@ -2,6 +2,6 @@
 import FurniturePreview from './FurniturePreview.jsx';
 import { lookColors } from '../data/rooms.js';
 
-export default function LookPreview({ look, wall }) {
-  return <FurniturePreview productId={look.productId} size={look.size} colors={lookColors(look)} wall={wall || look.wall} showDims={false} />;
+export default function LookPreview({ look }) {
+  return <FurniturePreview productId={look.productId} size={look.size} colors={lookColors(look)} showDims={false} />;
 }

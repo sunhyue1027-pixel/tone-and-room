@@ -61,6 +61,9 @@ function Decor({ type, wall, floor }) {
   }
 }
 
+const WALL = '#FFFFFF';
+const FLOOR_BG = '#F1EFEC';
+
 export default function RoomScene({ room, interactive = true }) {
   const [open, setOpen] = useState(null);
   const navigate = useNavigate();
@@ -69,10 +72,10 @@ export default function RoomScene({ room, interactive = true }) {
     <div className="room-scene" onMouseLeave={() => setOpen(null)}>
       <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`${room.name} 공간 연출`}>
         <StripeDefs />
-        <rect width={W} height={H} fill={room.wall} />
-        <rect y={FLOOR} width={W} height={H - FLOOR} fill={room.floor} />
-        <rect y={FLOOR - 8} width={W} height="8" fill={shade(room.wall, 0.4)} />
-        {room.decor.map((d) => <Decor key={d} type={d} wall={room.wall} floor={room.floor} />)}
+        <rect width={W} height={H} fill={WALL} />
+        <rect y={FLOOR} width={W} height={H - FLOOR} fill={FLOOR_BG} />
+        <rect y={FLOOR - 8} width={W} height="8" fill="#E8E5E0" />
+        {room.decor.map((d) => <Decor key={d} type={d} wall="#ECE9E4" floor={FLOOR_BG} />)}
         {room.items.map((it, i) => {
           const wpx = it.size.w * ROOM_SCALE;
           return (

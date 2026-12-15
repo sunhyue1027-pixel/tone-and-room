@@ -46,7 +46,8 @@ export default function Stage3D({ productId, size, colors, active, onPart, wall,
   const camPos = [dist * 0.5, (max.h / 100) * 0.42 + dist * 0.45, dist * 0.95];
   const target = [0, (max.h / 100) * 0.42, 0];
   const controls = useRef(null);
-  const floor = new THREE.Color(wall).lerp(new THREE.Color('#cdb79c'), 0.45).getStyle();
+  const bg = '#FFFFFF';
+  const floor = '#F2F1EF';
 
   // "정면으로" 버튼
   useEffect(() => {
@@ -64,8 +65,8 @@ export default function Stage3D({ productId, size, colors, active, onPart, wall,
       gl={{ antialias: true, preserveDrawingBuffer: true }}
       onPointerMissed={() => (document.body.style.cursor = '')}
     >
-      <color attach="background" args={[wall]} />
-      <fog attach="fog" args={[wall, dist * 1.6, dist * 3.2]} />
+      <color attach="background" args={[bg]} />
+      <fog attach="fog" args={[bg, dist * 1.6, dist * 3.2]} />
       <hemisphereLight intensity={0.55} color="#ffffff" groundColor="#b9a58f" />
       <directionalLight position={[2.5, 4.5, 3.2]} intensity={1.7} castShadow shadow-mapSize={[2048, 2048]} shadow-bias={-0.0004}>
         <orthographicCamera attach="shadow-camera" args={[-3, 3, 3, -3, 0.1, 15]} />

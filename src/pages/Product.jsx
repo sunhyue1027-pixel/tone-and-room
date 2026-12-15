@@ -24,11 +24,6 @@ function hasWebGL() {
   }
 }
 
-const WALLS = [
-  { id: 'white', name: '화이트 벽', hex: '#F6F3EE' },
-  { id: 'beige', name: '베이지 벽', hex: '#EDE3D6' },
-  { id: 'gray', name: '그레이 벽', hex: '#E2E1DF' },
-];
 
 export default function Product() {
   const { id } = useParams();
@@ -59,7 +54,6 @@ function Configurator({ product }) {
   const [input, setInput] = useState(initInput);
   const [rawColors, setRawColors] = useState(() => decodeColors(params.get('c')));
   const [activePart, setActivePart] = useState(null);
-  const [wall, setWall] = useState(WALLS[0].hex);
   const [memo, setMemo] = useState('');
   const [qty, setQty] = useState(1);
   const [toast, setToast] = useState('');
@@ -160,19 +154,12 @@ function Configurator({ product }) {
         <div className={`stage-frame ${use3D ? 'stage-3d' : ''}`}>
           {use3D ? (
             <Suspense fallback={<div className="stage-loading">3D 가구를 불러오는 중…</div>}>
-              <Stage3D productId={product.id} size={size} colors={colors} wall={wall} onPart={setActivePart} active={active.id} resetKey={resetKey} />
+              <Stage3D productId={product.id} size={size} colors={colors} onPart={setActivePart} active={active.id} resetKey={resetKey} />
             </Suspense>
           ) : (
-            <FurniturePreview productId={product.id} size={size} colors={colors} wall={wall} numbers={isDrawer} onPart={setActivePart} active={active.id} />
+            <FurniturePreview productId={product.id} size={size} colors={colors} numbers={isDrawer} onPart={setActivePart} active={active.id} />
           )}
           {use3D && <button className="stage-reset" onClick={() => setResetKey((k) => k + 1)}>처음 각도로</button>}
-          <div className="stage-walls chips small" role="group" aria-label="벽 색으로 미리보기">
-            {WALLS.map((wl) => (
-              <button key={wl.id} className={`chip ${wall === wl.hex ? 'on' : ''}`} onClick={() => setWall(wl.hex)} title={wl.name}>
-                <i style={{ background: wl.hex }} /> {wl.name}
-              </button>
-            ))}
-          </div>
           <p className="stage-hint-overlay">
             {use3D ? '드래그해서 돌려 보고, ' : ''}바꾸고 싶은 부분을 눌러 고르세요
           </p>
