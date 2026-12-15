@@ -168,9 +168,9 @@ const ITEMS = [
   // 위쪽 띠: 소파는 위로 걸치고, 스툴은 헤드라인 위에
   { C: ModularSofa, x: 260, y: 0, r: 0, s: 0.9, depth: 12, dur: 9, to: '/shop/sofa', label: '소파' },
   { C: Stool, x: 810, y: 70, r: 6, s: 0.75, depth: 26, dur: 7, to: '/shop/chair', label: '스툴' },
-  // 오른쪽: 기울어진 암체어 아래 서랍장
+  // 오른쪽: 기울어진 암체어 아래 서랍장(오른쪽 끝에 살짝 잘리게)
   { C: FrameArmchair, x: 1110, y: 20, r: 10, s: 0.8, depth: 20, dur: 8, to: '/shop/chair', label: '암체어' },
-  { C: Sideboard, x: 1060, y: 345, r: -3, s: 0.78, depth: 12, dur: 11, to: '/shop/drawer', label: '서랍장' },
+  { C: Sideboard, x: 1185, y: 345, r: -3, s: 0.78, depth: 12, dur: 11, to: '/shop/drawer', label: '서랍장' },
   // 왼쪽: 라운지 체어는 왼쪽 끝에 걸치고, 옆에 아치 체어
   { C: LoungeChair, x: -60, y: 175, r: -6, s: 0.85, depth: 16, dur: 10, to: '/shop/chair', label: '라운지 체어' },
   { C: ArchChair, x: 250, y: 250, r: -8, s: 0.6, depth: 24, dur: 7.5, to: '/shop/chair', label: '아치 체어' },
