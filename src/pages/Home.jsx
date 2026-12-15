@@ -6,10 +6,9 @@ import WorkCard from '../components/WorkCard.jsx';
 import { Stars } from '../components/ReviewCard.jsx';
 import CategoryStrip from '../components/CategoryStrip.jsx';
 import Carousel from '../components/Carousel.jsx';
-import ProductCard from '../components/ProductCard.jsx';
 import FurniturePreview from '../components/FurniturePreview.jsx';
 import { ROOMS } from '../data/rooms.js';
-import { PRODUCTS, getProduct } from '../data/products.js';
+import { getProduct } from '../data/products.js';
 import { COMBOS } from '../data/colors.js';
 import LookPreview from '../components/LookPreview.jsx';
 import { itemLink } from '../data/rooms.js';
@@ -90,21 +89,8 @@ export default function Home() {
         </div>
       </section>
 
-      {/* 4. 제품 캐러셀 */}
-      <section className="section">
-        <div className="container">
-          <div className="section-head">
-            <h2 className="section-title">내 치수로 만드는 가구</h2>
-            <Link to="/shop" className="link-more">전체 보기 →</Link>
-          </div>
-          <Carousel label="가구 목록">
-            {PRODUCTS.map((p) => <ProductCard key={p.id} product={p} />)}
-          </Carousel>
-        </div>
-      </section>
-
       {/* 5. 컬러 아이디어 */}
-      <section className="section alt">
+      <section className="section">
         <div className="container">
           <div className="section-head">
             <h2 className="section-title">인테리어 톤별 컬러 아이디어</h2>
@@ -127,7 +113,7 @@ export default function Home() {
       </section>
 
       {/* 6. 고객 집에 놓인 가구 + 그 고객의 후기 */}
-      <section className="section">
+      <section className="section alt">
         <div className="container">
           <div className="section-head">
             <div>
@@ -148,7 +134,7 @@ export default function Home() {
       </section>
 
       {/* 7. 서비스 */}
-      <section className="section alt">
+      <section className="section">
         <div className="container">
           <h2 className="section-title">주문부터 설치까지 함께해요</h2>
           <div className="grid-4">
