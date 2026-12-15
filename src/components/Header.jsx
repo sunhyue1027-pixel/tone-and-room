@@ -1,0 +1,85 @@
+import { useEffect, useState } from 'react';
+import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
+import { useCart } from '../lib/cart.jsx';
+import { useWishlist } from '../lib/wishlist.jsx';
+import { ROOMS } from '../data/rooms.js';
+
+const NAV = [
+  { to: '/shop', label: '제품' },
+  { to: '/rooms/living', label: '공간', match: '/rooms' },
+  { to: '/color', label: '컬러' },
+  { to: '/works', label: '완성 사례' },
+  { to: '/contact', label: '서비스' },
+];
+
+export default function Header() {
+  const { count } = useCart();
+  const { ids } = useWishlist();
+  const [open, setOpen] = useState(false);
+  const [q, setQ] = useState('');
+  const { pathname } = useLocation();
+  const navigate = useNavigate();
+  useEffect(() => setOpen(false), [pathname]);
+
+  const search = (e) => {
+    e.preventDefault();
+    navigate(q.trim() ? `/shop?q=${encodeURIComponent(q.trim())}` : '/shop');
+  };
+
+  return (
+    <header className="header">
+      <div className="topbar">
+        <div className="container topbar-inner">
+          <span>전 제품 맞춤 제작 · 무료 배송</span>
+          <span className="hide-sm">컬러 샘플칩 무료 발송</span>
+          <Link to="/contact" className="hide-sm">쇼룸 방문 예약</Link>
+        </div>
+      </div>
+      <div className="container header-inner">
+        <Link to="/" className="logo" aria-label="TONE & ROOM 홈">
+          TONE <span>&amp;</span> ROOM
+        </Link>
+        <nav className={`nav ${open ? 'open' : ''}`} aria-label="주 메뉴">
+          {NAV.map((n) => (
+            <NavLink
+              key={n.to}
+              to={n.to}
+              className={({ isActive }) => (isActive || (n.match && pathname.startsWith(n.match)) ? 'active' : '')}
+            >
+              {n.label}
+            </NavLink>
+          ))}
+          <div className="nav-sub">
+            {ROOMS.map((r) => (
+              <Link key={r.id} to={`/rooms/${r.id}`}>{r.name}</Link>
+            ))}
+          </div>
+        </nav>
+        <form className="search" role="search" onSubmit={search}>
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+            <circle cx="11" cy="11" r="6.5" /><path d="m16 16 4 4" />
+          </svg>
+          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="무엇을 찾으세요?" aria-label="가구 검색" />
+        </form>
+        <div className="header-actions">
+          <Link to="/wishlist" className="icon-link" aria-label={`찜한 가구, ${ids.length}개`}>
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
+              <path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10Z" />
+            </svg>
+            {ids.length > 0 && <span className="badge">{ids.length}</span>}
+          </Link>
+          <Link to="/cart" className="icon-link" aria-label={`장바구니, ${count}개 담김`}>
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
+              <path d="M5 7h14l-1.2 11.2a2 2 0 0 1-2 1.8H8.2a2 2 0 0 1-2-1.8L5 7Z" />
+              <path d="M9 7V6a3 3 0 0 1 6 0v1" />
+            </svg>
+            {count > 0 && <span className="badge">{count}</span>}
+          </Link>
+          <button className="menu-btn" aria-label="메뉴 열기" aria-expanded={open} onClick={() => setOpen((v) => !v)}>
+            <span /><span /><span />
+          </button>
+        </div>
+      </div>
+    </header>
+  );
+}
