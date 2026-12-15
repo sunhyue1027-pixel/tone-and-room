@@ -421,3 +421,12 @@ textarea:focus { outline: 0; border-color: var(--ink); }
   .size-cards { grid-template-columns: 1fr 1fr; }
   .drawer-map { max-width: none; }
 }
+
+/* ───── 3D 무대 ───── */
+.stage-frame { position: relative; }
+.stage-3d { aspect-ratio: 11 / 8; touch-action: none; }
+.stage-3d canvas { display: block; }
+.stage-loading { position: absolute; inset: 0; display: grid; place-items: center; color: var(--muted); font-size: 0.95rem; }
+.stage-reset { position: absolute; right: 12px; top: 12px; border: 1px solid var(--line); background: rgba(255, 255, 255, 0.9); border-radius: 999px; padding: 6px 14px; font-size: 0.85rem; cursor: pointer; }
+.stage-reset:hover { border-color: var(--ink); }
+.dim-tag { background: rgba(255, 255, 255, 0.88); color: var(--ink); font-size: 12px; font-weight: 600; padding: 3px 9px; border-radius: 999px; white-space: nowrap; pointer-events: none; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08); }

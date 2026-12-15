@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { Suspense, lazy, useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import FurniturePreview from '../components/FurniturePreview.jsx';
 import HeartButton from '../components/HeartButton.jsx';
@@ -9,6 +9,20 @@ import { DIM_LABEL, calcPrice, findPreset, validateSize, won } from '../lib/pric
 import { configLink, decodeColors, drawerLayout, normalizeColors, partsFor } from '../lib/parts.js';
 import { useCart } from '../lib/cart.jsx';
 import { absUrl } from '../lib/site.js';
+
+// 3D는 무거워서 가구 상세 페이지에 들어올 때만 따로 불러옵니다
+const Stage3D = lazy(() => import('../components/three/Stage3D.jsx'));
+
+// 3D(WebGL)를 쓸 수 있는 기기인지 — 안 되면 2D 그림으로 보여 줍니다
+function hasWebGL() {
+  try {
+    if (typeof window === 'undefined') return false;
+    const c = document.createElement('canvas');
+    return !!(c.getContext('webgl2') || c.getContext('webgl'));
+  } catch {
+    return false;
+  }
+}
 
 const WALLS = [
   { id: 'white', name: '화이트 벽', hex: '#F6F3EE' },
@@ -49,6 +63,8 @@ function Configurator({ product }) {
   const [memo, setMemo] = useState('');
   const [qty, setQty] = useState(1);
   const [toast, setToast] = useState('');
+  const [use3D] = useState(hasWebGL);
+  const [resetKey, setResetKey] = useState(0);
 
   // 사이즈
   const custom = choice === 'custom';
@@ -123,18 +139,21 @@ function Configurator({ product }) {
 
       <div className="config-grid">
         <section className="config-stage" aria-label="미리보기">
-          <div className="stage-frame">
-            <FurniturePreview
-              productId={product.id}
-              size={size}
-              colors={colors}
-              wall={wall}
-              numbers={isDrawer}
-              onPart={setActivePart}
-              active={active.id}
-            />
+          <div className={`stage-frame ${use3D ? 'stage-3d' : ''}`}>
+            {use3D ? (
+              <Suspense fallback={<div className="stage-loading">3D 가구를 불러오는 중…</div>}>
+                <Stage3D productId={product.id} size={size} colors={colors} wall={wall} onPart={setActivePart} active={active.id} resetKey={resetKey} />
+              </Suspense>
+            ) : (
+              <FurniturePreview productId={product.id} size={size} colors={colors} wall={wall} numbers={isDrawer} onPart={setActivePart} active={active.id} />
+            )}
+            {use3D && (
+              <button className="stage-reset" onClick={() => setResetKey((k) => k + 1)}>처음 각도로</button>
+            )}
           </div>
-          <p className="stage-hint">그림에서 바꾸고 싶은 부분을 눌러도 골라져요 · 지금 고르는 곳 <b>{active.name}</b></p>
+          <p className="stage-hint">
+            {use3D ? '드래그해서 돌려 보고, 바꾸고 싶은 부분을 눌러 고르세요' : '그림에서 바꾸고 싶은 부분을 눌러도 골라져요'} · 지금 고르는 곳 <b>{active.name}</b>
+          </p>
           <div className="stage-tools">
             <div className="chips small" role="group" aria-label="벽 색으로 미리보기">
               {WALLS.map((wl) => (
