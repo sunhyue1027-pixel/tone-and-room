@@ -1,6 +1,6 @@
 // 홈 맨 위 히어로: 짙은 바탕 위에 여러 소재(부클레·원목·리넨·스트라이프)로 오려 낸 가구 실루엣이 흩어져 있고,
 // 가운데 큰 노란 헤드라인. 가구는 천천히 떠다니고 마우스를 따라 살짝 움직이며, 누르면 그 가구로 이동해요.
-// 바닥에는 사람이 밀어 보낸 바퀴 의자가 마우스를 따라 굴러가요(PushScene).
+// 바닥에는 바퀴 의자가 마우스를 따라 굴러가요(PushScene).
 import { useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import PushScene from './PushScene.jsx';
@@ -171,9 +171,8 @@ const ITEMS = [
   // 오른쪽: 기울어진 암체어 아래 서랍장(오른쪽 끝에 살짝 잘리게)
   { C: FrameArmchair, x: 1110, y: 20, r: 10, s: 0.8, depth: 20, dur: 8, to: '/shop/chair', label: '암체어' },
   { C: Sideboard, x: 1185, y: 345, r: -3, s: 0.78, depth: 12, dur: 11, to: '/shop/drawer', label: '서랍장' },
-  // 왼쪽: 라운지 체어는 왼쪽 끝에 걸치고, 옆에 아치 체어
-  { C: LoungeChair, x: -60, y: 175, r: -6, s: 0.85, depth: 16, dur: 10, to: '/shop/chair', label: '라운지 체어' },
-  { C: ArchChair, x: 250, y: 250, r: -8, s: 0.6, depth: 24, dur: 7.5, to: '/shop/chair', label: '아치 체어' },
+  // 왼쪽: 큰 라운지 체어 하나를 왼쪽 끝에 걸쳐서
+  { C: LoungeChair, x: -60, y: 150, r: -6, s: 1.05, depth: 16, dur: 10, to: '/shop/chair', label: '라운지 체어' },
 ];
 
 export default function HeroCollage() {

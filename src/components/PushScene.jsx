@@ -1,8 +1,8 @@
-// 홈 히어로 바닥의 작은 장면: 왼쪽 끝에 사람이 작게 가만히 서 있고(손은 몸 가까이),
-// 바퀴 달린 의자가 마우스를 따라 굴러가요. 사람이 밀어 보낸 것처럼 미끄러지다가 서고,
-// 마우스를 사람 쪽으로 가져가면 다시 손 앞으로 돌아와요. 바퀴는 굴러간 거리만큼 돌고, 의자는 출발·정지 때 살짝 기울어요.
+// 홈 히어로 바닥의 작은 장면: 바퀴 달린 의자가 마우스를 따라 굴러가요.
+// 밀어 보낸 것처럼 미끄러지다가 서고, 마우스를 왼쪽으로 가져가면 출발점으로 돌아와요.
+// 바퀴는 굴러간 거리만큼 돌고, 의자는 출발·정지 때 살짝 기울어요.
 // 마우스가 없거나(터치) 한동안 움직이지 않으면 혼자 천천히 왔다 갔다 합니다.
-// 장면은 히어로의 왼쪽 아래 모서리에 붙은 별도 레이어라, 화면 비율이 달라도 사람·바닥이 잘리지 않아요.
+// 장면은 히어로의 왼쪽 아래 모서리에 붙은 별도 레이어라, 화면 비율이 달라도 바닥이 잘리지 않아요.
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 
@@ -10,17 +10,10 @@ import { useNavigate } from 'react-router-dom';
 const BASE_H = 820;
 const MIN_W = 1100;
 const FLOOR_GAP = 46;
-// 주인공은 의자: 사람은 작게, 화면 왼쪽 끝에 살짝 걸치게 둡니다
-const PERSON_X = -14;
-const PERSON_S = 0.66;
 const CHAIR_S = 0.84;
-// 사람 손(사람 좌표계, 팔을 몸 쪽으로 당긴 자세)과 의자 등받이(의자 좌표계)
-const HAND = [184, 150];
-const GRIP = [-100, -200];
 const WHEEL_R = 15;
-
-const handX = PERSON_X + HAND[0] * PERSON_S;
-const CHAIR_REST = handX - GRIP[0] * CHAIR_S;
+// 의자가 쉬는 자리(가장 왼쪽)
+const CHAIR_REST = 190;
 
 function sizeFor(el) {
   const w = el?.clientWidth || 1440;
@@ -32,32 +25,6 @@ function sizeFor(el) {
     vh = (MIN_W * h) / w;
   }
   return { w: vw, h: vh, floor: vh - FLOOR_GAP, max: vw - 110 };
-}
-
-function Person() {
-  // 오른쪽을 보고 서서, 팔꿈치를 굽혀 손을 몸 가까이에 둔 사람 (발바닥이 y=380)
-  return (
-    <g filter="url(#hc-shadow)" opacity="0.88">
-      {/* 뒤쪽 팔 */}
-      <path d="M108 112 Q122 168 178 156" stroke="#B7AC99" strokeWidth="24" strokeLinecap="round" fill="none" />
-      <circle cx="180" cy="156" r="12" fill="#C99872" />
-      {/* 다리 */}
-      <path d="M84 206 L50 364" stroke="#2F3D55" strokeWidth="36" strokeLinecap="round" />
-      <path d="M96 206 L124 364" stroke="#2F3D55" strokeWidth="36" strokeLinecap="round" />
-      <rect x="22" y="356" width="56" height="24" rx="11" fill="#EDE7DC" />
-      <rect x="104" y="356" width="58" height="24" rx="11" fill="#EDE7DC" />
-      {/* 몸통 (니트) */}
-      <path d="M58 222 Q52 142 88 94 Q114 76 138 92 Q148 150 124 226 Z" fill="url(#hc-boucle-cream)" />
-      {/* 목·머리 */}
-      <rect x="116" y="70" width="18" height="24" rx="6" fill="#C99872" transform="rotate(14 125 82)" />
-      <circle cx="136" cy="54" r="30" fill="#D9A67F" />
-      <path d="M106 58 Q102 20 138 22 Q168 22 166 46 Q150 36 132 42 Q122 52 124 70 Q112 72 106 58 Z" fill="#8A4B2A" />
-      <circle cx="104" cy="40" r="14" fill="#8A4B2A" />
-      {/* 앞쪽 팔 */}
-      <path d="M118 108 Q132 160 182 150" stroke="#E9E1D4" strokeWidth="25" strokeLinecap="round" fill="none" />
-      <circle cx="185" cy="150" r="12.5" fill="#D9A67F" />
-    </g>
-  );
 }
 
 function Wheel({ x, wheelRef }) {
@@ -73,7 +40,7 @@ function Wheel({ x, wheelRef }) {
 }
 
 function RollingChair({ wheelRefs }) {
-  // 옆에서 본 바퀴 의자. 원점이 바닥 가운데, 등받이가 왼쪽(사람 쪽)
+  // 옆에서 본 바퀴 의자. 원점이 바닥 가운데, 등받이가 왼쪽
   return (
     <g filter="url(#hc-shadow)">
       {/* 다리(별 모양 받침) */}
@@ -163,7 +130,7 @@ export default function PushScene({ pointer }) {
       st.v += (target - st.x) * 0.012;
       st.v *= 0.9;
       st.x += st.v;
-      // 손 앞보다 더 뒤로는 못 가요(사람 손에 받쳐짐)
+      // 출발점보다 왼쪽으로는 가지 않아요
       if (st.x < CHAIR_REST) {
         st.x = CHAIR_REST;
         st.v = Math.max(0, st.v) * 0.3;
@@ -193,9 +160,6 @@ export default function PushScene({ pointer }) {
     <svg ref={svgRef} className="push-scene" viewBox={`0 0 ${w.toFixed(1)} ${h.toFixed(1)}`} preserveAspectRatio="xMinYMax meet" aria-hidden="true">
       <path d={`M0 ${floor} H${w}`} stroke="rgba(244, 236, 223, 0.14)" strokeWidth="2" />
       <ellipse ref={shadowRef} cx={CHAIR_REST} cy={floor + 2} rx="80" ry="7" fill="rgba(0, 0, 0, 0.28)" />
-      <g transform={`translate(${PERSON_X} ${floor - 380 * PERSON_S}) scale(${PERSON_S})`}>
-        <Person />
-      </g>
       <g ref={chairRef} transform={`translate(${CHAIR_REST} ${floor})`}>
         {/* 바퀴 축을 중심으로 기울어요 */}
         <g ref={tiltRef}>
