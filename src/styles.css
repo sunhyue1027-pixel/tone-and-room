@@ -632,7 +632,7 @@ textarea:focus { outline: 0; border-color: var(--ink); }
 .work-card .card-body { flex: 1; }
 .review-card.with-home { flex-direction: row; gap: 16px; align-items: stretch; }
 .review-home { flex: none; width: 150px; display: flex; flex-direction: column; gap: 6px; font-size: 0.75rem; color: var(--muted); }
-.review-home .preview-svg { border-radius: 10px; overflow: hidden; border: 1px solid var(--line); transition: transform 0.2s; }
+.review-home .photo { border-radius: 10px; overflow: hidden; border: 1px solid var(--line); transition: transform 0.2s; }
 .review-home:hover .preview-svg { transform: scale(1.03); }
 .review-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 10px; }
 .review-links { display: flex; gap: 14px; flex-wrap: wrap; margin-top: 4px; }
@@ -644,13 +644,32 @@ textarea:focus { outline: 0; border-color: var(--ink); }
 @media (max-width: 760px) {
   .review-card.with-home { flex-direction: column; }
   .review-home { width: 100%; flex-direction: row; align-items: center; gap: 12px; }
-  .review-home .preview-svg { width: 120px; }
+  .review-home .photo { width: 120px; }
 }
-.review-home .preview-svg { height: auto; aspect-ratio: 11 / 8; }
+.review-home .photo { height: auto; aspect-ratio: 11 / 8; }
 .review-card.with-home { align-items: flex-start; }
 
 /* 가구 뒤 배경은 모두 흰색 */
-.card-media, .stage-frame, .cfg-stage .stage-frame, .cat-thumb, .look-thumb, .item-thumb, .try-item .preview-svg, .review-home .preview-svg { background: #fff; }
+.card-media, .stage-frame, .cfg-stage .stage-frame, .cat-thumb, .look-thumb, .item-thumb, .try-item .preview-svg, .review-home .photo { background: #fff; }
 .card-media { border-bottom: 1px solid var(--line); }
 
 .card-media .tag { background: var(--cream); border: 1px solid var(--line); }
+
+/* ───── 실물 사진 ───── */
+.photo { display: block; width: 100%; height: 100%; object-fit: cover; background: var(--cream); }
+.card-media { overflow: hidden; }
+.card-media .photo { transition: transform 0.5s ease; }
+.card:hover .card-media .photo { transform: scale(1.04); }
+.card-media .tag { z-index: 1; }
+.cat-thumb .photo { border-radius: 10px; }
+.review-home .photo { height: auto; }
+.cfg-photos { margin-top: 56px; }
+.photo-grid { display: grid; grid-template-columns: repeat(4, 1fr); grid-auto-rows: 210px; gap: 16px; }
+.photo-grid .photo-tile.main { grid-column: span 2; grid-row: span 2; }
+.photo-tile { position: relative; margin: 0; border-radius: var(--radius); overflow: hidden; }
+.photo-tile figcaption, .photo-tile span { position: absolute; left: 12px; bottom: 12px; right: 12px; color: #fff; font-size: 0.85rem; font-weight: 600; text-shadow: 0 1px 8px rgba(0, 0, 0, 0.6); }
+.photo-tile .photo { transition: transform 0.5s ease; }
+a.photo-tile:hover .photo { transform: scale(1.04); }
+@media (max-width: 760px) {
+  .photo-grid { grid-template-columns: 1fr 1fr; grid-auto-rows: 130px; gap: 10px; }
+}

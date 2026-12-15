@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
-import LookPreview from './LookPreview.jsx';
+import Photo from './Photo.jsx';
+import { workPhoto } from '../data/photos.js';
 import { getProduct } from '../data/products.js';
 import { itemLink } from '../data/rooms.js';
 import { workOfReview } from '../data/content.js';
@@ -19,7 +20,7 @@ export default function ReviewCard({ review, highlight = false }) {
     <article id={`r${review.id}`} className={`review-card ${work ? 'with-home' : ''} ${highlight ? 'flash' : ''}`}>
       {work && (
         <Link to={`/works#w${work.id}`} className="review-home" aria-label={`${review.name} 님의 집 보기`}>
-          <LookPreview look={work} />
+          <Photo src={workPhoto(work)} alt={work.title} />
           <span>{work.place}</span>
         </Link>
       )}

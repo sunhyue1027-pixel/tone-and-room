@@ -1,8 +1,8 @@
 // 카테고리 타일 띠: 작은 그림 + 이름
 import { Link } from 'react-router-dom';
-import FurniturePreview from './FurniturePreview.jsx';
-import { PRODUCTS, baseSize } from '../data/products.js';
-import { defaultColors } from '../lib/parts.js';
+import Photo from './Photo.jsx';
+import { PRODUCTS } from '../data/products.js';
+import { productPhoto } from '../data/photos.js';
 
 export default function CategoryStrip({ active }) {
   return (
@@ -14,7 +14,7 @@ export default function CategoryStrip({ active }) {
       {PRODUCTS.map((p) => (
         <Link key={p.id} to={`/shop?cat=${encodeURIComponent(p.category)}`} className={`cat-tile ${active === p.category ? 'on' : ''}`}>
           <span className="cat-thumb">
-            <FurniturePreview productId={p.id} size={baseSize(p)} colors={defaultColors(p.id, baseSize(p))} showDims={false} />
+            <Photo src={productPhoto(p.id)} alt="" />
           </span>
           <span>{p.category}</span>
         </Link>

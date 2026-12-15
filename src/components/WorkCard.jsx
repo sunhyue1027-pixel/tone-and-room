@@ -1,6 +1,7 @@
 // 고객 집에 놓인 가구 + 그 고객이 남긴 후기 (한 카드로 이어서)
 import { Link } from 'react-router-dom';
-import LookPreview from './LookPreview.jsx';
+import Photo from './Photo.jsx';
+import { workPhoto } from '../data/photos.js';
 import { Stars } from './ReviewCard.jsx';
 import { getProduct } from '../data/products.js';
 import { getRoom, itemLink } from '../data/rooms.js';
@@ -13,7 +14,7 @@ export default function WorkCard({ work, highlight = false }) {
     <article id={`w${work.id}`} className={`card work-card ${highlight ? 'flash' : ''}`}>
       <div className="card-media">
         <span className="tag">{getRoom(work.room).name}</span>
-        <LookPreview look={work} />
+        <Photo src={workPhoto(work)} alt={work.title} />
       </div>
       <div className="card-body">
         <h3>{work.title}</h3>

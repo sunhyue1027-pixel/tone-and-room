@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import PageHero from '../components/PageHero.jsx';
-import LookPreview from '../components/LookPreview.jsx';
+import Photo from '../components/Photo.jsx';
+import { photo } from '../data/photos.js';
 import FurniturePreview from '../components/FurniturePreview.jsx';
 import { COLORS, COMBOS, FABRICS, STRIPES, TONES, WOODS, getColor, isFabricOnly, swatchBg } from '../data/colors.js';
 import { PRODUCTS, baseSize, getProduct } from '../data/products.js';
@@ -102,7 +103,7 @@ export default function ColorPage() {
               return (
                 <Link key={combo.title} to={itemLink(comboLook(combo))} className="card">
                   <div className="card-media">
-                    <LookPreview look={comboLook(combo)} />
+                    <Photo src={photo(combo.photo)} alt={combo.title} />
                   </div>
                   <div className="card-body">
                     <h3>{combo.title}</h3>

@@ -7,7 +7,8 @@ import Carousel from '../components/Carousel.jsx';
 import ProductCard from '../components/ProductCard.jsx';
 import { PRODUCTS } from '../data/products.js';
 import { COMBOS } from '../data/colors.js';
-import LookPreview from '../components/LookPreview.jsx';
+import Photo from '../components/Photo.jsx';
+import { photo } from '../data/photos.js';
 import { itemLink } from '../data/rooms.js';
 import { comboLook } from '../lib/parts.js';
 import { REVIEWS, WORKS } from '../data/content.js';
@@ -62,7 +63,7 @@ export default function Home() {
             {COMBOS.map((c) => (
               <Link key={c.title} to={itemLink(comboLook(c))} className="card idea-card">
                 <div className="card-media">
-                  <LookPreview look={comboLook(c)} />
+                  <Photo src={photo(c.photo)} alt={c.title} />
                 </div>
                 <div className="card-body">
                   <h3>{c.title}</h3>

@@ -64,12 +64,12 @@ export const MAT_NAME = { boucle: '부클레', velvet: '벨벳', leather: '가�
 
 // 인테리어 톤별 추천 조합 (main = 주 색, wood = 다리·손잡이)
 export const COMBOS = [
-  { title: '화이트톤 집', desc: '밝은 벽에 부드러운 초록으로 생기를', color: 'sage', leg: 'whiteoak', wall: '#F6F3EE', product: 'chair' },
-  { title: '우드톤 집', desc: '원목 바닥과 어울리는 따뜻한 흙빛', color: 'terracotta', leg: 'walnut', wall: '#EFE6DA', product: 'drawer' },
-  { title: '모던 그레이', desc: '차분한 회색 공간에 깊이를 더하는 짙은 색', color: 'fabric-charcoal', leg: 'black', wall: '#E4E3E1', product: 'sofa' },
-  { title: '빈티지 무드', desc: '코냑 가죽과 티크가 만드는 따뜻한 분위기', color: 'leather-cognac', leg: 'teak', wall: '#F0E7D8', product: 'chair' },
-  { title: '호텔 라운지', desc: '아이보리 부클레와 브러시드 골드 다리', color: 'boucle-ivory', leg: 'gold', wall: '#F3F1EC', product: 'sofa' },
-  { title: '클래식 다이닝', desc: '짙은 초록 식탁으로 묵직한 분위기', color: 'forest', leg: 'walnut', wall: '#EEE9E0', product: 'table' },
+  { title: '화이트톤 집', desc: '밝은 벽에 부드러운 초록으로 생기를', color: 'sage', leg: 'whiteoak', wall: '#F6F3EE', product: 'chair', photo: 'combo-white' },
+  { title: '우드톤 집', desc: '원목 바닥과 어울리는 따뜻한 흙빛', color: 'terracotta', leg: 'walnut', wall: '#EFE6DA', product: 'drawer', photo: 'combo-wood' },
+  { title: '모던 그레이', desc: '차분한 회색 공간에 깊이를 더하는 짙은 색', color: 'fabric-charcoal', leg: 'black', wall: '#E4E3E1', product: 'sofa', photo: 'combo-grey' },
+  { title: '빈티지 무드', desc: '코냑 가죽과 티크가 만드는 따뜻한 분위기', color: 'leather-cognac', leg: 'teak', wall: '#F0E7D8', product: 'chair', photo: 'combo-vintage' },
+  { title: '호텔 라운지', desc: '아이보리 부클레와 브러시드 골드 다리', color: 'boucle-ivory', leg: 'gold', wall: '#F3F1EC', product: 'sofa', photo: 'combo-lounge' },
+  { title: '클래식 다이닝', desc: '짙은 초록 식탁으로 묵직한 분위기', color: 'forest', leg: 'walnut', wall: '#EEE9E0', product: 'table', photo: 'combo-dining' },
 ];
 
 const ALL = [...COLORS, ...WOODS, ...FABRICS, ...STRIPES];
