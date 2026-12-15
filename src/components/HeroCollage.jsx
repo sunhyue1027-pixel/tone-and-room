@@ -161,18 +161,19 @@ export const Stool = () => (
 );
 
 // 위치(x,y), 회전, 크기, 깊이(마우스 따라 움직이는 정도), 떠다니는 속도, 이동할 가구
-// 배치 규칙: 가운데 헤드라인(x 400~1040)과 바닥의 굴러가는 의자 자리(y 560 아래)는 비우고,
-// 왼쪽·오른쪽 기둥에 세 개씩, 서로 겹치지 않게 작게 둡니다. 색은 모두 크림색(styles.css)이라
-// 테라코타색 굴러가는 의자 하나만 포인트가 돼요.
+// 배치 규칙: 큼직하게, 일부는 화면 끝에 걸치고 살짝 기울여 재미있게.
+// 단, 가구끼리는 겹치지 않게(회전까지 계산해 20~30 정도 간격), 가운데 헤드라인(x 430~1000, y 220~650)과
+// 바닥의 굴러가는 의자 자리(y 545 아래)는 비워 둡니다. 색은 모두 크림색(styles.css)이라 굴러가는 의자가 포인트예요.
 const ITEMS = [
-  // 왼쪽 기둥
-  { C: ModularSofa, x: 80, y: 150, r: 0, s: 0.46, depth: 10, dur: 9, to: '/shop/sofa', label: '소파' },
-  { C: LoungeChair, x: 80, y: 300, r: -3, s: 0.5, depth: 14, dur: 10, to: '/shop/chair', label: '라운지 체어' },
-  { C: Stool, x: 262, y: 350, r: 4, s: 0.62, depth: 18, dur: 7, to: '/shop/chair', label: '스툴' },
-  // 오른쪽 기둥
-  { C: FrameArmchair, x: 1100, y: 140, r: 3, s: 0.48, depth: 14, dur: 8, to: '/shop/chair', label: '암체어' },
-  { C: TubChair, x: 1262, y: 170, r: -4, s: 0.44, depth: 18, dur: 8.5, to: '/shop/chair', label: '라운드 체어' },
-  { C: Sideboard, x: 1120, y: 350, r: 0, s: 0.52, depth: 10, dur: 11, to: '/shop/drawer', label: '서랍장' },
+  // 위쪽 띠: 소파는 위로 걸치고, 스툴은 헤드라인 위에
+  { C: ModularSofa, x: 260, y: 0, r: 0, s: 0.9, depth: 12, dur: 9, to: '/shop/sofa', label: '소파' },
+  { C: Stool, x: 810, y: 70, r: 6, s: 0.75, depth: 26, dur: 7, to: '/shop/chair', label: '스툴' },
+  // 오른쪽: 기울어진 암체어 아래 서랍장
+  { C: FrameArmchair, x: 1110, y: 20, r: 10, s: 0.8, depth: 20, dur: 8, to: '/shop/chair', label: '암체어' },
+  { C: Sideboard, x: 1060, y: 345, r: -3, s: 0.78, depth: 12, dur: 11, to: '/shop/drawer', label: '서랍장' },
+  // 왼쪽: 라운지 체어는 왼쪽 끝에 걸치고, 옆에 아치 체어
+  { C: LoungeChair, x: -60, y: 175, r: -6, s: 0.85, depth: 16, dur: 10, to: '/shop/chair', label: '라운지 체어' },
+  { C: ArchChair, x: 250, y: 250, r: -8, s: 0.6, depth: 24, dur: 7.5, to: '/shop/chair', label: '아치 체어' },
 ];
 
 export default function HeroCollage() {
