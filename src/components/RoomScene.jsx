@@ -1,7 +1,7 @@
 // 공간 장면 + "이 공간의 가구" 핫스팟. 점을 누르면 가구 정보 카드가 열립니다.
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { FurnitureBody, shade } from './FurniturePreview.jsx';
+import { FurnitureBody, StripeDefs, shade } from './FurniturePreview.jsx';
 import { ROOM_SCALE, itemLink, lookColors } from '../data/rooms.js';
 import { getProduct } from '../data/products.js';
 import { getColor } from '../data/colors.js';
@@ -68,6 +68,7 @@ export default function RoomScene({ room, interactive = true }) {
   return (
     <div className="room-scene" onMouseLeave={() => setOpen(null)}>
       <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`${room.name} 공간 연출`}>
+        <StripeDefs />
         <rect width={W} height={H} fill={room.wall} />
         <rect y={FLOOR} width={W} height={H - FLOOR} fill={room.floor} />
         <rect y={FLOOR - 8} width={W} height="8" fill={shade(room.wall, 0.4)} />

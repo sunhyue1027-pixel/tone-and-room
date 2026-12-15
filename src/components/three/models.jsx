@@ -58,39 +58,45 @@ function Leg({ x, y = 0, z, len, rTop, rBottom, tiltX = 0, tiltZ = 0, material }
   );
 }
 
+// 원목 프레임 암체어: 굵은 사각 기둥이 팔걸이까지 올라오고, 팔걸이와 등받이 받침이 ㄷ자로 이어집니다.
+// 그 위에 도톰한 좌석 쿠션과 등받이 쿠션을 얹어요.
+// 각진 원목 부재 (모서리만 살짝 둥글게)
+function Beam({ size, pos, rot, material }) {
+  return <RoundedBox args={size} radius={Math.min(0.006, Math.min(...size) / 2.2)} smoothness={2} position={pos} rotation={rot} material={material} castShadow receiveShadow />;
+}
+
 export function Chair3D({ size, ctx }) {
   const W = size.w / 100, D = size.d / 100, H = size.h / 100;
-  const seatT = 0.05;
-  const seatTop = H * 0.56;
-  const legLen = seatTop - seatT;
-  const bw = W * 0.9;
-  const bh = H - seatTop + 0.03;
-  const backGeo = useMemo(() => {
-    const g = new THREE.ExtrudeGeometry(roundedShape(bw, bh, Math.min(bw / 2, bh * 0.95), 0.02), {
-      depth: 0.026,
-      bevelEnabled: true,
-      bevelThickness: 0.007,
-      bevelSize: 0.007,
-      bevelSegments: 4,
-      curveSegments: 32,
-    });
-    g.translate(0, 0, -0.013);
-    return g;
-  }, [bw, bh]);
-  const lx = W / 2 - 0.045, lz = D / 2 - 0.045;
-  const legM = mat(ctx, 'legs');
+  const s = 0.046; // 프레임 굵기
+  const armTop = H * 0.78;
+  const seatBase = H * 0.5;
+  const wood = mat(ctx, "legs");
+  const px = W / 2 - s / 2, pz = D / 2 - s / 2;
+  const cushT = 0.085;
+  const backH = H - armTop + 0.03;
   return (
     <group>
       <Part id="legs" ctx={ctx}>
-        {[[-lx, -lz], [lx, -lz], [-lx, lz], [lx, lz]].map(([x, z], i) => (
-          <Leg key={i} x={x} z={z} len={legLen} rTop={0.018} rBottom={0.013} tiltX={z > 0 ? -0.04 : 0.04} tiltZ={x > 0 ? 0.04 : -0.04} material={legM} />
+        {[[-px, -pz], [px, -pz], [-px, pz], [px, pz]].map(([x, z], i) => (
+          <Beam key={i} size={[s, armTop - s * 0.9, s]} pos={[x, (armTop - s * 0.9) / 2, z]} material={wood} />
+        ))}
+        {/* 팔걸이 (앞으로 살짝 나옴) + 등받이 받침 = ㄷ자 */}
+        {[-1, 1].map((k) => (
+          <Beam key={"arm" + k} size={[s * 1.08, s * 0.9, D + 0.03]} pos={[k * px, armTop - s * 0.45, 0.015]} material={wood} />
+        ))}
+        <Beam size={[W - s * 2, s * 0.9, s]} pos={[0, armTop - s * 0.45, -pz]} material={wood} />
+        {/* 좌석 받침과 옆 아래 가로대 */}
+        <Beam size={[W - s * 2, s * 0.8, s * 0.75]} pos={[0, seatBase - s * 0.4, pz]} material={wood} />
+        <Beam size={[W - s * 2, s * 0.8, s * 0.75]} pos={[0, seatBase - s * 0.4, -pz]} material={wood} />
+        {[-1, 1].map((k) => (
+          <Beam key={"rail" + k} size={[s * 0.7, s * 0.7, D - s * 2]} pos={[k * px, H * 0.2, 0]} material={wood} />
         ))}
       </Part>
       <Part id="seat" ctx={ctx}>
-        <RoundedBox args={[W, seatT, D]} radius={0.02} smoothness={4} position={[0, seatTop - seatT / 2, 0]} material={mat(ctx, 'seat')} castShadow receiveShadow />
+        <RoundedBox args={[W - s * 2 + 0.02, cushT, D - s * 0.6]} radius={0.03} smoothness={5} position={[0, seatBase + cushT / 2, s * 0.25]} material={mat(ctx, "seat", "fabric")} castShadow receiveShadow />
       </Part>
       <Part id="back" ctx={ctx}>
-        <mesh geometry={backGeo} position={[0, seatTop - 0.03, -D / 2 + 0.035]} rotation={[-0.12, 0, 0]} material={mat(ctx, 'back')} castShadow receiveShadow />
+        <RoundedBox args={[W + 0.01, backH, 0.075]} radius={0.034} smoothness={5} position={[0, armTop - 0.03 + backH / 2, -pz + 0.006]} rotation={[-0.07, 0, 0]} material={mat(ctx, "back", "fabric")} castShadow receiveShadow />
       </Part>
     </group>
   );
@@ -112,7 +118,7 @@ export function Sofa3D({ size, ctx }) {
     <group>
       <Part id="legs" ctx={ctx}>
         {[[-lx, -lz], [lx, -lz], [-lx, lz], [lx, lz]].map(([x, z], i) => (
-          <Leg key={i} x={x} z={z} len={legH} rTop={0.022} rBottom={0.015} material={mat(ctx, 'legs')} />
+          <Beam key={i} size={[0.05, legH, 0.05]} pos={[x, legH / 2, z]} material={mat(ctx, 'legs')} />
         ))}
       </Part>
       <Part id="frame" ctx={ctx}>
@@ -156,7 +162,14 @@ export function Table3D({ size, ctx }) {
     <group>
       <Part id="legs" ctx={ctx}>
         {[[-lx, -lz], [lx, -lz], [-lx, lz], [lx, lz]].map(([x, z], i) => (
-          <Leg key={i} x={x} z={z} len={legLen} rTop={0.03} rBottom={0.019} tiltX={z > 0 ? -0.07 : 0.07} tiltZ={x > 0 ? 0.07 : -0.07} material={mat(ctx, 'legs')} />
+          <Beam key={i} size={[0.056, legLen, 0.056]} pos={[x, legLen / 2, z]} material={mat(ctx, 'legs')} />
+        ))}
+        {/* 상판 아래 테두리(에이프런): 다리를 잡아 주는 굵은 원목 가로대 */}
+        {[-1, 1].map((k) => (
+          <Beam key={"ax" + k} size={[lx * 2, 0.075, 0.026]} pos={[0, legLen - 0.0375, k * lz]} material={mat(ctx, 'legs')} />
+        ))}
+        {[-1, 1].map((k) => (
+          <Beam key={"az" + k} size={[0.026, 0.075, lz * 2]} pos={[k * lx, legLen - 0.0375, 0]} material={mat(ctx, 'legs')} />
         ))}
       </Part>
       <Part id="top" ctx={ctx}>
@@ -211,7 +224,7 @@ export function Drawer3D({ size, ctx, numbers = true }) {
     <group>
       <Part id="handle" ctx={ctx}>
         {[[-lx, -lz], [lx, -lz], [-lx, lz], [lx, lz]].map(([x, z], i) => (
-          <Leg key={i} x={x} z={z} len={legH} rTop={0.02} rBottom={0.013} material={mat(ctx, 'handle')} />
+          <Beam key={i} size={[0.045, legH, 0.045]} pos={[x, legH / 2, z]} material={mat(ctx, 'handle')} />
         ))}
       </Part>
       <Part id="body" ctx={ctx}>

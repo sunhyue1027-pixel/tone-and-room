@@ -4,7 +4,7 @@ import FurniturePreview from '../components/FurniturePreview.jsx';
 import HeartButton from '../components/HeartButton.jsx';
 import NotFound from './NotFound.jsx';
 import { getProduct } from '../data/products.js';
-import { COLORS, TONES, WOODS, getColor } from '../data/colors.js';
+import { COLORS, STRIPES, TONES, WOODS, getColor, isStripe, swatchBg } from '../data/colors.js';
 import { DIM_LABEL, calcPrice, findPreset, validateSize, won } from '../lib/price.js';
 import { configLink, decodeColors, drawerLayout, normalizeColors, partsFor } from '../lib/parts.js';
 import { useCart } from '../lib/cart.jsx';
@@ -82,6 +82,8 @@ function Configurator({ product }) {
   const active = parts.find((p) => p.id === activePart) || parts[0];
   const activeColor = getColor(colors[active.id]);
   const paintParts = parts.filter((p) => !p.wood);
+  // 스트라이프는 천 부분에만 → "모두 같은 색"도 천 부분끼리만
+  const sameKind = (p) => (isStripe(colors[active.id]) ? p.fabric : !p.wood);
   const isDrawer = product.id === 'drawer';
 
   const setPartColor = (partId, colorId) => setRawColors({ ...colors, [partId]: colorId });
@@ -128,7 +130,13 @@ function Configurator({ product }) {
     }
   };
 
-  const palette = active.wood ? [{ tone: '원목·금속', list: WOODS }, ...TONES.map((t) => ({ tone: t, list: COLORS.filter((c) => c.tone === t) }))] : TONES.map((t) => ({ tone: t, list: COLORS.filter((c) => c.tone === t) }));
+  // 고를 수 있는 색: 원목·금속은 다리·프레임에, 스트라이프 원단은 천을 씌우는 부분에만
+  const paintGroups = TONES.map((t) => ({ tone: t, list: COLORS.filter((c) => c.tone === t) }));
+  const palette = [
+    ...(active.wood ? [{ tone: "원목·금속", list: WOODS }] : []),
+    ...(active.fabric ? [{ tone: "스트라이프", list: STRIPES }] : []),
+    ...paintGroups,
+  ];
   const { rows, cols } = isDrawer ? drawerLayout(size) : { rows: 0, cols: 0 };
 
   return (
@@ -185,7 +193,7 @@ function Configurator({ product }) {
                     <button
                       key={p.id}
                       className={`drawer-cell ${active.id === p.id ? 'on' : ''}`}
-                      style={{ background: getColor(colors[p.id]).hex }}
+                      style={{ background: swatchBg(getColor(colors[p.id])) }}
                       onClick={() => setActivePart(p.id)}
                       aria-label={`${p.name}, ${getColor(colors[p.id]).name}`}
                       aria-pressed={active.id === p.id}
@@ -197,7 +205,7 @@ function Configurator({ product }) {
                 <div className="chips small">
                   {parts.filter((p) => !p.drawer).map((p) => (
                     <button key={p.id} className={`chip ${active.id === p.id ? 'on' : ''}`} onClick={() => setActivePart(p.id)}>
-                      <i style={{ background: getColor(colors[p.id]).hex }} /> {p.name}
+                      <i style={{ background: swatchBg(getColor(colors[p.id])) }} /> {p.name}
                     </button>
                   ))}
                 </div>
@@ -207,7 +215,7 @@ function Configurator({ product }) {
               <div className="chips part-tabs" role="tablist" aria-label="색을 바꿀 부분">
                 {parts.map((p) => (
                   <button key={p.id} role="tab" aria-selected={active.id === p.id} className={`chip ${active.id === p.id ? 'on' : ''}`} onClick={() => setActivePart(p.id)}>
-                    <i style={{ background: getColor(colors[p.id]).hex }} /> {p.name}
+                    <i style={{ background: swatchBg(getColor(colors[p.id])) }} /> {p.name}
                   </button>
                 ))}
               </div>
@@ -224,7 +232,7 @@ function Configurator({ product }) {
                     <button
                       key={c.id}
                       className={`swatch ${colors[active.id] === c.id ? 'on' : ''}`}
-                      style={{ background: c.hex }}
+                      style={{ background: swatchBg(c) }}
                       onClick={() => setPartColor(active.id, c.id)}
                       aria-label={`${active.name} 색: ${c.name}`}
                       aria-pressed={colors[active.id] === c.id}
@@ -239,7 +247,7 @@ function Configurator({ product }) {
                 <button className="link-btn" onClick={() => applyToAll((p) => p.drawer)}>모든 서랍을 {activeColor.name}(으)로</button>
               )}
               {!active.wood && paintParts.length > 1 && (
-                <button className="link-btn" onClick={() => applyToAll((p) => !p.wood)}>다리 빼고 모두 {activeColor.name}(으)로</button>
+                <button className="link-btn" onClick={() => applyToAll(sameKind)}>다리 빼고 모두 {activeColor.name}(으)로</button>
               )}
             </div>
           </div>

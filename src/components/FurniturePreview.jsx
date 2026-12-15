@@ -2,6 +2,11 @@
 // onPart가 있으면 그림의 각 부분을 눌러 고를 수 있어요. 서랍장은 서랍마다 번호가 새겨집니다.
 import { getProduct, maxDims } from '../data/products.js';
 import { drawerLayout, hexColors } from '../lib/parts.js';
+import { STRIPES, isStripe } from '../data/colors.js';
+
+// 칠할 값: 스트라이프 원단은 무늬(pattern), 나머지는 색
+const fillColors = (colors) =>
+  Object.fromEntries(Object.entries(hexColors(colors)).map(([k, v]) => [k, isStripe(colors[k]) ? `url(#tr-${colors[k]})` : v]));
 
 const VB_W = 440;
 const VB_H = 320;
@@ -43,25 +48,51 @@ function Part({ id, ctx, children }) {
   );
 }
 
-function Chair({ x, f, W, H, c, ctx }) {
+// 원목 프레임 암체어 (정면): 굵은 사각 다리가 팔걸이 높이까지 올라오고, 위에 등받이 쿠션
+function Chair({ x, f, W, H, c, p, ctx }) {
   const top = f - H;
-  const seatY = f - H * 0.56;
-  const legW = Math.max(4, W * 0.07);
-  const bw = W * 0.84;
+  const s = Math.max(5, W * 0.1); // 프레임 두께
+  const armY = f - H * 0.78; // 팔걸이 높이
+  const seatY = f - H * 0.58;
+  const seatH = Math.max(8, H * 0.11);
+  const backH = armY - top + s * 0.4;
   return (
     <g>
-      <Part id="back" ctx={ctx}>
-        <rect x={x - bw / 2} y={top} width={bw} height={seatY - top + 4} rx={Math.min(26, bw / 3)} fill={c.back} />
-        <rect x={x - bw / 2 + bw * 0.12} y={top + H * 0.05} width={bw * 0.76} height={(seatY - top) * 0.45} rx={Math.min(18, bw / 4)} fill={shade(c.back, -0.08)} />
-      </Part>
       <Part id="legs" ctx={ctx}>
-        <rect x={x - W / 2 + W * 0.06} y={seatY + H * 0.05} width={legW} height={f - seatY - H * 0.05} rx="2" fill={c.legs} />
-        <rect x={x + W / 2 - W * 0.06 - legW} y={seatY + H * 0.05} width={legW} height={f - seatY - H * 0.05} rx="2" fill={c.legs} />
+        {/* 뒤쪽 등받이 받침대 */}
+        <rect x={x - W / 2} y={armY} width={W} height={s * 0.9} rx="1.5" fill={shade(c.legs, -0.15)} />
+        <rect x={x - W / 2 + s} y={f - H * 0.3} width={W - 2 * s} height={s * 0.6} fill={shade(c.legs, -0.08)} />
+      </Part>
+      <Part id="back" ctx={ctx}>
+        <rect x={x - W * 0.47} y={top} width={W * 0.94} height={backH} rx={Math.min(16, backH / 2.4)} fill={p.back} />
       </Part>
       <Part id="seat" ctx={ctx}>
-        <rect x={x - W / 2} y={seatY} width={W} height={Math.max(8, H * 0.08)} rx={Math.max(4, H * 0.04)} fill={c.seat} />
+        <rect x={x - W / 2 + s * 0.7} y={seatY} width={W - s * 1.4} height={seatH} rx={Math.min(8, seatH / 2)} fill={p.seat} />
+      </Part>
+      <Part id="legs" ctx={ctx}>
+        {/* 앞다리 = 팔걸이 기둥 */}
+        <rect x={x - W / 2} y={armY} width={s} height={f - armY} rx="1.5" fill={c.legs} />
+        <rect x={x + W / 2 - s} y={armY} width={s} height={f - armY} rx="1.5" fill={c.legs} />
+        <rect x={x - W / 2 - 1} y={armY - 2} width={s + 2} height={s * 0.7} rx="1.5" fill={shade(c.legs, 0.1)} />
+        <rect x={x + W / 2 - s - 1} y={armY - 2} width={s + 2} height={s * 0.7} rx="1.5" fill={shade(c.legs, 0.1)} />
       </Part>
     </g>
+  );
+}
+
+// 스트라이프 원단 무늬 (2D 그림용)
+export function StripeDefs() {
+  return (
+    <defs>
+      {STRIPES.map((st) => (
+        <pattern key={st.id} id={`tr-${st.id}`} patternUnits="userSpaceOnUse" width="18" height="18">
+          <rect width="18" height="18" fill={st.base} />
+          <rect width="7" height="18" fill={st.hex} />
+          <rect x="10.5" width="1.2" height="18" fill={st.line} />
+          <rect x="13.5" width="1.2" height="18" fill={st.line} />
+        </pattern>
+      ))}
+    </defs>
   );
 }
 
@@ -134,7 +165,7 @@ function Table({ x, f, W, H, c, ctx }) {
   );
 }
 
-function Sofa({ x, f, W, H, c, size, ctx }) {
+function Sofa({ x, f, W, H, c, p, size, ctx }) {
   const top = f - H;
   const legH = Math.max(5, H * 0.12);
   const seatTop = f - H * 0.5;
@@ -150,19 +181,19 @@ function Sofa({ x, f, W, H, c, size, ctx }) {
         <rect x={x + W / 2 - armW * 0.6 - 6} y={f - legH} width="6" height={legH} fill={c.legs} />
       </Part>
       <Part id="frame" ctx={ctx}>
-        <rect x={x - W / 2 + armW / 2} y={top} width={W - armW} height={f - legH - top} rx="14" fill={c.frame} />
+        <rect x={x - W / 2 + armW / 2} y={top} width={W - armW} height={f - legH - top} rx="14" fill={p.frame} />
       </Part>
       <Part id="cushion" ctx={ctx}>
         {Array.from({ length: seats }, (_, i) => (
           <g key={i}>
-            <rect x={innerX + i * cw + 2} y={top + 4} width={cw - 4} height={seatTop - top - 2} rx="10" fill={shade(c.cushion, 0.04)} />
-            <rect x={innerX + i * cw + 2} y={seatTop} width={cw - 4} height={(f - legH - seatTop) * 0.55} rx="8" fill={shade(c.cushion, 0.12)} />
+            <rect x={innerX + i * cw + 2} y={top + 4} width={cw - 4} height={seatTop - top - 2} rx="10" fill={p.cushion.startsWith("url") ? p.cushion : shade(c.cushion, 0.04)} />
+            <rect x={innerX + i * cw + 2} y={seatTop} width={cw - 4} height={(f - legH - seatTop) * 0.55} rx="8" fill={p.cushion.startsWith("url") ? p.cushion : shade(c.cushion, 0.12)} />
           </g>
         ))}
       </Part>
       <Part id="arm" ctx={ctx}>
-        <rect x={x - W / 2} y={armTop} width={armW} height={f - legH - armTop} rx={armW / 2.2} fill={c.arm} />
-        <rect x={x + W / 2 - armW} y={armTop} width={armW} height={f - legH - armTop} rx={armW / 2.2} fill={c.arm} />
+        <rect x={x - W / 2} y={armTop} width={armW} height={f - legH - armTop} rx={armW / 2.2} fill={p.arm} />
+        <rect x={x + W / 2 - armW} y={armTop} width={armW} height={f - legH - armTop} rx={armW / 2.2} fill={p.arm} />
       </Part>
     </g>
   );
@@ -174,7 +205,7 @@ const SHAPES = { chair: Chair, drawer: Drawer, table: Table, sofa: Sofa };
 export function FurnitureBody({ productId, x, floor, scale, size, colors, onPart, active, numbers = false }) {
   const Shape = SHAPES[productId];
   return (
-    <Shape x={x} f={floor} W={size.w * scale} H={size.h * scale} c={hexColors(colors)} size={size} numbers={numbers} ctx={{ onPart, active }} />
+    <Shape x={x} f={floor} W={size.w * scale} H={size.h * scale} c={hexColors(colors)} p={fillColors(colors)} size={size} numbers={numbers} ctx={{ onPart, active }} />
   );
 }
 
@@ -191,6 +222,7 @@ export default function FurniturePreview({ productId, size, colors, wall = '#F4E
 
   return (
     <svg className={`preview-svg ${onPart ? 'pickable' : ''}`} viewBox={`0 0 ${VB_W} ${VB_H}`} role="img" aria-label={label}>
+      <StripeDefs />
       <rect width={VB_W} height={VB_H} fill={wall} />
       <rect y={FLOOR} width={VB_W} height={VB_H - FLOOR} fill={shade(wall, -0.07)} />
       <ellipse cx={x} cy={FLOOR + 3} rx={W / 2 + 14} ry="7" fill="#000" opacity="0.08" />

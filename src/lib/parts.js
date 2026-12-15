@@ -10,15 +10,16 @@ export function drawerLayout(size) {
 }
 
 const FIXED_PARTS = {
+  // fabric = 천을 씌우는 부분 → 스트라이프 원단도 고를 수 있어요
   chair: [
-    { id: 'back', name: '등받이' },
-    { id: 'seat', name: '좌석' },
-    { id: 'legs', name: '다리', wood: true },
+    { id: 'back', name: '등받이 쿠션', fabric: true },
+    { id: 'seat', name: '좌석 쿠션', fabric: true },
+    { id: 'legs', name: '원목 프레임', wood: true },
   ],
   sofa: [
-    { id: 'frame', name: '프레임' },
-    { id: 'cushion', name: '쿠션' },
-    { id: 'arm', name: '팔걸이' },
+    { id: 'frame', name: '몸통', fabric: true },
+    { id: 'cushion', name: '쿠션', fabric: true },
+    { id: 'arm', name: '팔걸이', fabric: true },
     { id: 'legs', name: '다리', wood: true },
   ],
   table: [
@@ -61,12 +62,13 @@ export function normalizeColors(productId, size, colors = {}) {
   return out;
 }
 
-// URL용: back.sage-seat.sage-legs.oak
-export const encodeColors = (colors) => Object.entries(colors).map(([k, v]) => `${k}.${v}`).join('-');
+// URL용: back.sage_seat.stripe-green_legs.oak (스트라이프 id에 - 가 있어서 구분자는 _)
+export const encodeColors = (colors) => Object.entries(colors).map(([k, v]) => `${k}.${v}`).join('_');
 export function decodeColors(str) {
   const out = {};
   if (!str) return out;
-  for (const pair of str.split('-')) {
+  // 예전 링크(- 구분)도 읽을 수 있게
+  for (const pair of str.split(str.includes('_') ? '_' : '-')) {
     const [k, v] = pair.split('.');
     if (k && v) out[k] = v;
   }

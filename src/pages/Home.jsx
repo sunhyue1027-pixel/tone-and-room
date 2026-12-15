@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import RoomScene from '../components/RoomScene.jsx';
+import HeroCollage from '../components/HeroCollage.jsx';
 import CategoryStrip from '../components/CategoryStrip.jsx';
 import Carousel from '../components/Carousel.jsx';
 import ProductCard from '../components/ProductCard.jsx';
@@ -32,6 +33,9 @@ export default function Home() {
 
   return (
     <>
+      {/* 0. 맨 위 히어로: 소재별 가구 실루엣 콜라주 */}
+      <HeroCollage />
+
       {/* 1. 공간 히어로 캐러셀 */}
       <section className="hero-rooms" onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)}>
         <div className="container">
@@ -39,7 +43,7 @@ export default function Home() {
             <RoomScene key={room.id} room={room} />
             <div className="hero-copy">
               <p className="eyebrow">{room.name}</p>
-              <h1>{room.headline}</h1>
+              <h2 className="hero-room-title">{room.headline}</h2>
               <div className="row-gap">
                 <Link to={`/rooms/${room.id}`} className="btn primary">{room.name} 둘러보기</Link>
                 <Link to="/shop" className="btn light">내 치수로 만들기</Link>

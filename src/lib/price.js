@@ -3,7 +3,7 @@
 // - 직접 입력 사이즈: 첫 번째 기본 사이즈 가격 × max(1, 입력 부피 ÷ 기본 부피), 1,000원 단위 반올림
 // 브라우저와 결제 승인 서버가 같은 파일을 써서 금액이 항상 일치합니다.
 import { getProduct } from '../data/products.js';
-import { getColor } from '../data/colors.js';
+import { getColor, isStripe } from '../data/colors.js';
 import { partsFor } from './parts.js';
 
 const DIMS = ['w', 'd', 'h'];
@@ -54,6 +54,10 @@ export function validateItems(items) {
     const colors = item.colors || {};
     if (Object.keys(colors).length !== parts.length || parts.some((p) => !getColor(colors[p.id]))) {
       return { ok: false, message: '컬러 구성이 올바르지 않아요.' };
+    }
+    // 스트라이프 원단은 천을 씌우는 부분에만
+    if (parts.some((p) => !p.fabric && isStripe(colors[p.id]))) {
+      return { ok: false, message: '스트라이프 원단은 쿠션·소파 몸통에만 쓸 수 있어요.' };
     }
   }
   return { ok: true };

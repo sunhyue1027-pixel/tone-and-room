@@ -18,11 +18,21 @@ export const COLORS = [
 
 export const TONES = ['뉴트럴', '어스', '그린', '블루', '포인트'];
 
-// 다리·손잡이에 쓸 수 있는 원목·금속 마감 (도장 컬러도 함께 고를 수 있음)
+// 다리·손잡이·프레임에 쓸 수 있는 원목·금속 마감 (도장 컬러도 함께 고를 수 있음)
 export const WOODS = [
   { id: 'oak', name: '내추럴 오크', hex: '#C9A57A', tone: '원목·금속' },
+  { id: 'sheesham', name: '시샴 우드', hex: '#7A4329', tone: '원목·금속' },
   { id: 'walnut', name: '월넛', hex: '#6B4A33', tone: '원목·금속' },
   { id: 'black', name: '블랙 스틸', hex: '#26221F', tone: '원목·금속' },
+];
+
+// 천을 씌우는 부분(쿠션·소파 몸통)에만 고를 수 있는 스트라이프 원단
+// hex = 대표 색(2D 그림·칩), base = 바탕 색, line = 가는 보조 줄 색
+export const STRIPES = [
+  { id: 'stripe-green', name: '그린 스트라이프', hex: '#4E6B3E', base: '#EEE7D8', line: '#B9A68A', tone: '스트라이프' },
+  { id: 'stripe-terracotta', name: '테라코타 스트라이프', hex: '#B9603F', base: '#F1E8DA', line: '#C9B193', tone: '스트라이프' },
+  { id: 'stripe-navy', name: '네이비 스트라이프', hex: '#2F3D55', base: '#ECE8E0', line: '#A9A190', tone: '스트라이프' },
+  { id: 'stripe-mustard', name: '머스타드 스트라이프', hex: '#C9962F', base: '#F2EBDC', line: '#BFA984', tone: '스트라이프' },
 ];
 
 // 인테리어 톤별 추천 조합 (main = 주 색, wood = 다리·손잡이)
@@ -35,6 +45,10 @@ export const COMBOS = [
   { title: '클래식 다이닝', desc: '짙은 초록 식탁으로 묵직한 분위기', color: 'forest', leg: 'walnut', wall: '#EEE9E0', product: 'table' },
 ];
 
-const ALL = [...COLORS, ...WOODS];
+const ALL = [...COLORS, ...WOODS, ...STRIPES];
 export const getColor = (id) => ALL.find((c) => c.id === id);
-export const isPaint = (id) => COLORS.some((c) => c.id === id);
+export const isStripe = (id) => STRIPES.some((c) => c.id === id);
+
+// 칩·스와치 배경: 스트라이프는 줄무늬로
+export const swatchBg = (c) =>
+  c?.base ? `repeating-linear-gradient(90deg, ${c.hex} 0 6px, ${c.base} 6px 10px, ${c.line} 10px 11px, ${c.base} 11px 15px)` : c?.hex;

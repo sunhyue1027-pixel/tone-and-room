@@ -3,23 +3,23 @@
 export const PRODUCTS = [
   {
     id: 'chair',
-    name: '라운드 체어',
+    name: '프레임 암체어',
     category: '의자',
-    summary: '둥근 등받이가 몸을 편하게 감싸는 의자. 등받이·좌석·다리 색을 따로 골라요',
+    summary: '도톰한 원목 프레임에 쿠션을 얹은 암체어. 쿠션 원단과 프레임을 따로 골라요',
     sizeMode: 'fixed',
     sizes: [
-      { label: '기본', w: 45, d: 50, h: 80, price: 150000 },
-      { label: '와이드', w: 52, d: 52, h: 82, price: 175000 },
+      { label: '기본', w: 55, d: 52, h: 78, price: 180000 },
+      { label: '와이드', w: 62, d: 55, h: 80, price: 210000 },
     ],
     leadTime: '3~4주',
-    main: 'sage',
-    wood: 'oak',
+    main: 'stripe-green',
+    wood: 'sheesham',
   },
   {
     id: 'sofa',
     name: '소프트 소파',
     category: '소파',
-    summary: '프레임·쿠션·팔걸이·다리를 각각 다른 색으로 조합하는 소파',
+    summary: '몸통·쿠션·팔걸이·다리를 각각 다른 원단과 색으로 조합하는 소파',
     sizeMode: 'fixed',
     sizes: [
       { label: '2인', w: 160, d: 88, h: 80, price: 1050000 },
