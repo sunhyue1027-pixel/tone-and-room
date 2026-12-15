@@ -128,7 +128,6 @@ export default function Intro() {
     <div className={`intro ${stage}`} onClick={() => setStage('done')} aria-hidden="true">
       <div className="intro-half left"><div className="intro-inner"><Mark /></div></div>
       <div className="intro-half right"><div className="intro-inner"><Mark /></div></div>
-      <span className="intro-line" />
       <div className="intro-thread">
         <div className="intro-inner"><Mark ampRef={ampRef} threadLayer /></div>
         {strands && (

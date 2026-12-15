@@ -397,13 +397,10 @@ textarea:focus { outline: 0; border-color: var(--ink); }
 @keyframes fray-in { to { opacity: 0.85; } }
 @keyframes intro-out { to { opacity: 0; } }
 .intro-sub { margin: 20px 0 0; color: var(--muted); font-size: clamp(14px, 1.6vw, 20px); animation: intro-fade 0.8s 0.6s ease both; }
-.intro-line { position: absolute; left: 50%; top: 0; bottom: 0; width: 1px; background: var(--terracotta); transform: scaleY(0); animation: intro-line 0.5s 1.2s ease forwards; }
 .intro.split .intro-half.left { transform: translateX(-100%); }
 .intro.split .intro-half.right { transform: translateX(100%); }
-.intro.split .intro-line { opacity: 0; transition: opacity 0.2s; }
 @keyframes intro-in { from { opacity: 0; transform: scale(0.92); letter-spacing: 0.3em; filter: blur(6px); } }
 @keyframes intro-fade { from { opacity: 0; transform: translateY(8px); } }
-@keyframes intro-line { to { transform: scaleY(1); } }
 
 @media (max-width: 760px) {
   .size-cards { grid-template-columns: 1fr 1fr; }
