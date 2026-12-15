@@ -1,7 +1,9 @@
 // 홈 맨 위 히어로: 짙은 바탕 위에 여러 소재(부클레·원목·리넨·스트라이프)로 오려 낸 가구 실루엣이 흩어져 있고,
 // 가운데 큰 노란 헤드라인. 가구는 천천히 떠다니고 마우스를 따라 살짝 움직이며, 누르면 그 가구로 이동해요.
+// 바닥에는 사람이 밀어 보낸 바퀴 의자가 마우스를 따라 굴러가요(PushScene).
 import { useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import PushScene from './PushScene.jsx';
 
 const VB_W = 1440;
 const VB_H = 820;
@@ -162,11 +164,10 @@ export const Stool = () => (
 const ITEMS = [
   { C: ModularSofa, x: 170, y: -70, r: 0, s: 1.05, depth: 14, dur: 9, to: '/shop/sofa', label: '소파' },
   { C: FrameArmchair, x: 1130, y: 40, r: 12, s: 0.95, depth: 22, dur: 8, to: '/shop/chair', label: '암체어' },
-  { C: LoungeChair, x: -70, y: 300, r: -4, s: 1, depth: 18, dur: 10, to: '/shop/chair', label: '라운지 체어' },
-  { C: Sideboard, x: 1060, y: 420, r: -3, s: 1.05, depth: 12, dur: 11, to: '/shop/drawer', label: '서랍장' },
-  { C: WavyTable, x: 80, y: 650, r: 2, s: 1.1, depth: 16, dur: 9.5, to: '/shop/table', label: '식탁' },
-  { C: TubChair, x: 1180, y: 730, r: 8, s: 0.95, depth: 20, dur: 8.5, to: '/shop/chair', label: '라운드 체어' },
-  { C: ArchChair, x: 420, y: 520, r: -10, s: 0.7, depth: 26, dur: 7.5, to: '/shop/chair', label: '아치 체어' },
+  // 바닥(아래쪽)은 사람과 굴러가는 의자 자리라 비워 둡니다
+  { C: LoungeChair, x: -110, y: 130, r: -4, s: 0.8, depth: 18, dur: 10, to: '/shop/chair', label: '라운지 체어' },
+  { C: Sideboard, x: 1090, y: 330, r: -3, s: 0.95, depth: 12, dur: 11, to: '/shop/drawer', label: '서랍장' },
+  { C: ArchChair, x: 330, y: 330, r: -10, s: 0.55, depth: 26, dur: 7.5, to: '/shop/chair', label: '아치 체어' },
   { C: Stool, x: 880, y: 150, r: 6, s: 0.8, depth: 28, dur: 7, to: '/shop/chair', label: '스툴' },
 ];
 
@@ -174,8 +175,11 @@ export default function HeroCollage() {
   const navigate = useNavigate();
   const [m, setM] = useState({ x: 0, y: 0 });
   const raf = useRef(0);
+  // 굴러가는 의자가 읽는 마지막 포인터 위치 (리렌더 없이 공유)
+  const pointer = useRef({ x: 0, y: 0, t: 0, active: false });
 
   const onMove = (e) => {
+    pointer.current = { x: e.clientX, y: e.clientY, t: performance.now(), active: true };
     const rect = e.currentTarget.getBoundingClientRect();
     const x = (e.clientX - rect.left) / rect.width - 0.5;
     const y = (e.clientY - rect.top) / rect.height - 0.5;
@@ -184,7 +188,15 @@ export default function HeroCollage() {
   };
 
   return (
-    <section className="hero-collage" onMouseMove={onMove} onMouseLeave={() => setM({ x: 0, y: 0 })} aria-label="TONE & ROOM 소개">
+    <section
+      className="hero-collage"
+      onPointerMove={onMove}
+      onPointerLeave={() => {
+        setM({ x: 0, y: 0 });
+        pointer.current = { ...pointer.current, active: false };
+      }}
+      aria-label="TONE & ROOM 소개"
+    >
       <svg className="hc-art" viewBox={`0 0 ${VB_W} ${VB_H}`} preserveAspectRatio="xMidYMid slice" aria-hidden="true">
         <Patterns />
         <rect width={VB_W} height={VB_H} fill="#3D1D18" filter="url(#hc-grain)" />
@@ -199,6 +211,7 @@ export default function HeroCollage() {
           </g>
         ))}
       </svg>
+      <PushScene pointer={pointer} />
       <div className="hc-copy">
         <p className="hc-eyebrow">TONE &amp; ROOM · 맞춤 컬러 가구</p>
         <h1>
