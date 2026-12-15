@@ -222,7 +222,7 @@ export default function HeroCollage() {
         <p className="hc-sub">내 방의 치수와 취향 그대로, 하나씩 만드는 컬러 가구</p>
         <div className="row-gap hc-actions">
           <Link to="/shop" className="btn hc-primary">지금 조합해 보기</Link>
-          <Link to="/rooms/living" className="btn hc-ghost">공간 둘러보기</Link>
+          <Link to="/color" className="btn hc-ghost">컬러 둘러보기</Link>
         </div>
       </div>
     </section>

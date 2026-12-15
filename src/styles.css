@@ -78,7 +78,7 @@ p { margin: 0 0 0.75em; }
 /* 푸터 */
 .footer { background: var(--ink); color: #e9e0d6; padding: 48px 0; }
 .footer .muted { color: #b8aa9f; }
-.footer-grid { display: grid; grid-template-columns: 1.6fr repeat(4, 1fr); gap: 32px; }
+.footer-grid { display: grid; grid-template-columns: 1.6fr repeat(3, 1fr); gap: 32px; }
 .footer-grid h4 { margin: 0 0 12px; font-size: 0.95rem; color: #fff; }
 .footer-grid a { display: block; color: #d9cdc2; margin-bottom: 8px; font-size: 0.93rem; }
 .footer-grid a:hover { color: #fff; }
@@ -270,7 +270,6 @@ textarea:focus { outline: 0; border-color: var(--ink); }
 .topbar a { text-decoration: underline; }
 .header-inner { gap: 20px; }
 .nav { gap: 24px; }
-.nav-sub { display: none; }
 .search { flex: 1; max-width: 360px; display: flex; align-items: center; gap: 8px; background: var(--cream); border: 1px solid var(--line); border-radius: 999px; padding: 0 16px; height: 42px; color: var(--muted); }
 .search:focus-within { border-color: var(--ink); }
 .search input { border: 0; outline: 0; background: none; width: 100%; color: var(--ink); }
@@ -279,30 +278,7 @@ textarea:focus { outline: 0; border-color: var(--ink); }
 .btn.light { background: rgba(255, 255, 255, 0.9); border-color: transparent; color: var(--ink); }
 .btn.light:hover { background: #fff; color: var(--ink); }
 
-/* 공간 장면 + 핫스팟 */
-.room-scene { position: relative; border-radius: 20px; overflow: hidden; }
-.room-scene svg { display: block; width: 100%; height: auto; }
-.room-scene g, .room-scene rect, .room-scene path { transition: fill 0.35s ease; }
-.hotspot { position: absolute; transform: translate(-50%, -50%); z-index: 2; }
-.hotspot-dot { width: 26px; height: 26px; border-radius: 50%; border: 0; cursor: pointer; background: rgba(255, 255, 255, 0.95); box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25); position: relative; }
-.hotspot-dot::after { content: ''; position: absolute; inset: 8px; border-radius: 50%; background: var(--ink); transition: transform 0.2s; }
-.hotspot-dot::before { content: ''; position: absolute; inset: -6px; border-radius: 50%; border: 2px solid rgba(255, 255, 255, 0.8); animation: pulse 2s infinite; }
-.hotspot-dot.on::after { transform: scale(0.6); background: var(--terracotta); }
-@keyframes pulse { 0% { transform: scale(0.8); opacity: 1; } 100% { transform: scale(1.5); opacity: 0; } }
-.hotspot-card { position: absolute; top: 34px; left: -12px; width: 220px; display: flex; flex-direction: column; gap: 2px; background: #fff; border-radius: 12px; padding: 14px 16px; box-shadow: var(--shadow); animation: toast-in 0.2s ease; }
-.hotspot-card.left { left: auto; right: -12px; }
-.hotspot-card .price { margin: 4px 0; }
-.hotspot-card .eyebrow { margin: 0; }
 
-/* 홈 공간 히어로 */
-.hero-rooms { padding: 28px 0 8px; }
-.hero-room { position: relative; }
-.hero-copy { position: absolute; left: 32px; top: 32px; max-width: 460px; background: rgba(255, 253, 249, 0.88); backdrop-filter: blur(6px); padding: 24px 28px; border-radius: 16px; }
-.hero-copy h1 { font-size: clamp(1.4rem, 2.6vw, 2rem); }
-.dots { display: flex; gap: 8px; justify-content: center; margin-top: 16px; }
-.dots button { border: 1px solid var(--line); background: #fff; border-radius: 999px; padding: 6px 16px; cursor: pointer; font-size: 0.9rem; }
-.dots button.on { background: var(--ink); color: var(--paper); border-color: var(--ink); }
-.hint { text-align: center; margin-top: 8px; }
 .section.tight { padding: 48px 0 56px; }
 
 /* 카테고리 타일 띠 */
@@ -342,11 +318,6 @@ textarea:focus { outline: 0; border-color: var(--ink); }
 .look-item:hover b { text-decoration: underline; }
 .look-thumb { width: 88px; flex: none; border-radius: 8px; overflow: hidden; }
 .look-item .price { margin: 2px 0 0; }
-.room-tile { position: relative; display: block; border-radius: 20px; overflow: hidden; }
-.room-tile .room-scene { border-radius: 0; transition: transform 0.4s; }
-.room-tile:hover .room-scene { transform: scale(1.03); }
-.room-tile-label { position: absolute; left: 16px; bottom: 16px; background: #fff; padding: 8px 16px; border-radius: 999px; font-weight: 700; }
-.room-tile-label em { font-style: normal; color: var(--terracotta); }
 
 /* 목록 도구줄 · 서비스 */
 .list-toolbar { display: flex; justify-content: space-between; align-items: center; margin: 8px 0 20px; gap: 12px; flex-wrap: wrap; }
@@ -363,13 +334,8 @@ textarea:focus { outline: 0; border-color: var(--ink); }
 @media (max-width: 760px) {
   .hide-sm { display: none; }
   .nav { top: 100px; }
-  .nav-sub { display: flex; gap: 16px; padding: 12px 0 0; }
-  .nav-sub a { border: 0; padding: 4px 0; color: var(--muted); font-size: 0.9rem; }
-  .hero-copy { position: static; max-width: none; margin-top: 12px; padding: 18px 4px; background: none; }
   .carousel-track { grid-auto-columns: 78%; }
-  .hotspot-card { width: 190px; }
   .footer-grid { grid-template-columns: 1fr 1fr; }
-  .grid-3 .room-tile { margin: 0; }
 }
 
 /* ───── 부분별 컬러 조합 · 사이즈 카드 ───── */
@@ -473,7 +439,6 @@ textarea:focus { outline: 0; border-color: var(--ink); }
 .btn.hc-ghost { border-color: rgba(244, 236, 223, 0.6); color: #f4ecdf; }
 .btn.hc-ghost:hover { background: #f4ecdf; color: #3d1d18; }
 @keyframes hc-rise { from { opacity: 0; transform: translateY(18px); } }
-.hero-room-title { font-size: clamp(1.4rem, 2.6vw, 2rem); }
 @media (max-width: 760px) {
   .hero-collage { height: 78vh; min-height: 520px; }
   .hc-copy { background: radial-gradient(ellipse 70% 40% at 50% 50%, rgba(61, 29, 24, 0.9), rgba(61, 29, 24, 0) 100%); }

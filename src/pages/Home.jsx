@@ -1,14 +1,11 @@
-import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import RoomScene from '../components/RoomScene.jsx';
 import HeroCollage from '../components/HeroCollage.jsx';
 import WorkCard from '../components/WorkCard.jsx';
 import { Stars } from '../components/ReviewCard.jsx';
 import CategoryStrip from '../components/CategoryStrip.jsx';
 import Carousel from '../components/Carousel.jsx';
-import FurniturePreview from '../components/FurniturePreview.jsx';
-import { ROOMS } from '../data/rooms.js';
-import { getProduct } from '../data/products.js';
+import ProductCard from '../components/ProductCard.jsx';
+import { PRODUCTS } from '../data/products.js';
 import { COMBOS } from '../data/colors.js';
 import LookPreview from '../components/LookPreview.jsx';
 import { itemLink } from '../data/rooms.js';
@@ -25,44 +22,10 @@ const SERVICES = [
 const avgRating = REVIEWS.reduce((t, r) => t + r.rating, 0) / REVIEWS.length;
 
 export default function Home() {
-  const [slide, setSlide] = useState(0);
-  const [paused, setPaused] = useState(false);
-  useEffect(() => {
-    if (paused) return undefined;
-    const t = setInterval(() => setSlide((s) => (s + 1) % ROOMS.length), 6000);
-    return () => clearInterval(t);
-  }, [paused]);
-  const room = ROOMS[slide];
-
   return (
     <>
       {/* 0. 맨 위 히어로: 소재별 가구 실루엣 콜라주 */}
       <HeroCollage />
-
-      {/* 1. 공간 히어로 캐러셀 */}
-      <section className="hero-rooms" onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)}>
-        <div className="container">
-          <div className="hero-room">
-            <RoomScene key={room.id} room={room} />
-            <div className="hero-copy">
-              <p className="eyebrow">{room.name}</p>
-              <h2 className="hero-room-title">{room.headline}</h2>
-              <div className="row-gap">
-                <Link to={`/rooms/${room.id}`} className="btn primary">{room.name} 둘러보기</Link>
-                <Link to="/shop" className="btn light">내 치수로 만들기</Link>
-              </div>
-            </div>
-          </div>
-          <div className="dots" role="tablist" aria-label="공간 선택">
-            {ROOMS.map((r, i) => (
-              <button key={r.id} role="tab" aria-selected={i === slide} className={i === slide ? 'on' : ''} onClick={() => setSlide(i)}>
-                {r.name}
-              </button>
-            ))}
-          </div>
-          <p className="muted small hint">장면 속 점을 누르면 가구 정보를 볼 수 있어요.</p>
-        </div>
-      </section>
 
       {/* 2. 카테고리 타일 */}
       <section className="section tight">
@@ -72,19 +35,18 @@ export default function Home() {
         </div>
       </section>
 
-      {/* 3. 공간별 둘러보기 */}
+      {/* 3. 가구 한눈에 보기 */}
       <section className="section alt">
         <div className="container">
           <div className="section-head">
-            <h2 className="section-title">공간별로 둘러보기</h2>
+            <div>
+              <h2 className="section-title">치수와 색을 정해 만드는 가구</h2>
+              <p className="muted small">가구를 고르고, 부분마다 색과 소재를 바꿔 내 방에 맞게 주문해요.</p>
+            </div>
+            <Link to="/shop" className="link-more">가구 전체 보기 →</Link>
           </div>
-          <div className="grid-3">
-            {ROOMS.map((r) => (
-              <Link key={r.id} to={`/rooms/${r.id}`} className="room-tile">
-                <RoomScene room={r} interactive={false} />
-                <span className="room-tile-label">{r.name} <em>→</em></span>
-              </Link>
-            ))}
+          <div className="grid-4">
+            {PRODUCTS.map((p) => <ProductCard key={p.id} product={p} />)}
           </div>
         </div>
       </section>

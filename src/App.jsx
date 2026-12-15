@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { Route, Routes, useLocation } from 'react-router-dom';
+import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import Header from './components/Header.jsx';
 import Intro from './components/Intro.jsx';
 import Footer from './components/Footer.jsx';
@@ -16,7 +16,6 @@ import Checkout from './pages/Checkout.jsx';
 import PaymentSuccess from './pages/PaymentSuccess.jsx';
 import PaymentFail from './pages/PaymentFail.jsx';
 import NotFound from './pages/NotFound.jsx';
-import Room from './pages/Room.jsx';
 import Wishlist from './pages/Wishlist.jsx';
 
 function ScrollToTop() {
@@ -51,7 +50,8 @@ export default function App() {
           <Route path="/about" element={<About />} />
           <Route path="/shop" element={<Shop />} />
           <Route path="/shop/:id" element={<Product />} />
-          <Route path="/rooms/:id" element={<Room />} />
+          {/* 예전 공간 페이지 주소는 제품 목록으로 보냅니다 */}
+          <Route path="/rooms/*" element={<Navigate to="/shop" replace />} />
           <Route path="/wishlist" element={<Wishlist />} />
           <Route path="/color" element={<ColorPage />} />
           <Route path="/works" element={<Works />} />

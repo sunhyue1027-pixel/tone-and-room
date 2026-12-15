@@ -1,5 +1,4 @@
 import { Link } from 'react-router-dom';
-import { ROOMS } from '../data/rooms.js';
 
 export default function Footer() {
   return (
@@ -14,10 +13,6 @@ export default function Footer() {
           <Link to="/shop">전체 제품</Link>
           <Link to="/color">컬러 팔레트</Link>
           <Link to="/wishlist">찜한 가구</Link>
-        </div>
-        <div>
-          <h4>공간</h4>
-          {ROOMS.map((r) => <Link key={r.id} to={`/rooms/${r.id}`}>{r.name}</Link>)}
         </div>
         <div>
           <h4>고객 지원</h4>

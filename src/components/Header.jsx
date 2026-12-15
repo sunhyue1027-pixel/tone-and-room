@@ -2,11 +2,9 @@ import { useEffect, useState } from 'react';
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { useCart } from '../lib/cart.jsx';
 import { useWishlist } from '../lib/wishlist.jsx';
-import { ROOMS } from '../data/rooms.js';
 
 const NAV = [
   { to: '/shop', label: '제품' },
-  { to: '/rooms/living', label: '공간', match: '/rooms' },
   { to: '/color', label: '컬러' },
   { to: '/works', label: '완성 사례' },
   { to: '/contact', label: '서비스' },
@@ -49,11 +47,6 @@ export default function Header() {
               {n.label}
             </NavLink>
           ))}
-          <div className="nav-sub">
-            {ROOMS.map((r) => (
-              <Link key={r.id} to={`/rooms/${r.id}`}>{r.name}</Link>
-            ))}
-          </div>
         </nav>
         <form className="search" role="search" onSubmit={search}>
           <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">

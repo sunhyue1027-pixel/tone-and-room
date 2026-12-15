@@ -42,7 +42,7 @@ jobs:
       - name: Add SPA fallback
         run: |
           cp dist/index.html dist/404.html
-          for route in shop color works review contact about cart checkout wishlist rooms/living rooms/bedroom rooms/dining payment/success payment/fail; do
+          for route in shop color works review contact about cart checkout wishlist payment/success payment/fail; do
             mkdir -p "dist/$route"
             cp dist/index.html "dist/$route/index.html"
           done
