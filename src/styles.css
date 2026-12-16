@@ -693,3 +693,7 @@ a.photo-tile:hover .photo { transform: scale(1.04); }
 .hc-arrange button { border: 1px solid var(--navy); background: #fff; color: var(--navy); border-radius: 999px; padding: 4px 12px; font-size: 0.8rem; font-weight: 600; cursor: pointer; }
 .hc-arrange button:hover { background: var(--navy); color: #fff; }
 .hc-arrange span:only-child { padding-right: 8px; }
+.hc-grab { transform-box: fill-box; transform-origin: center; transition: transform 0.25s cubic-bezier(0.2, 0.7, 0.2, 1); }
+.hc-grab:hover, .hc-grab.dragging { transform: scale(1.08); }
+@media (hover: none) { .hc-grab:hover { transform: none; } }
+@media (prefers-reduced-motion: reduce) { .hc-grab { transition: none; } }

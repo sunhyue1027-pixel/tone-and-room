@@ -250,16 +250,19 @@ export default function HeroCollage() {
           const { x, y } = pos[id];
           return (
             <g key={id} transform={`translate(${x} ${y}) rotate(${r}) scale(${s})`}>
-              <g
-                className={`hc-item${dragging === id ? ' dragging' : ''}`}
-                style={{ animationDuration: `${dur}s`, animationDelay: `${-i * 1.3}s` }}
-                onPointerDown={onDown(id)}
-                onDoubleClick={() => navigate(to)}
-                role="img"
-                aria-label={`${label}: 끌어서 옮기고, 두 번 누르면 보러 가기`}
-              >
-                <title>{label} · 끌어서 옮기기 / 두 번 누르면 보러 가기</title>
-                <C />
+              {/* 마우스를 올리면 살짝 커져서 움직일 수 있다는 걸 알려 줘요 (떠다니는 움직임과 따로 겹치도록 한 겹 더) */}
+              <g className={`hc-grab${dragging === id ? ' dragging' : ''}`}>
+                <g
+                  className={`hc-item${dragging === id ? ' dragging' : ''}`}
+                  style={{ animationDuration: `${dur}s`, animationDelay: `${-i * 1.3}s` }}
+                  onPointerDown={onDown(id)}
+                  onDoubleClick={() => navigate(to)}
+                  role="img"
+                  aria-label={`${label}: 끌어서 옮기고, 두 번 누르면 보러 가기`}
+                >
+                  <title>{label} · 끌어서 옮기기 / 두 번 누르면 보러 가기</title>
+                  <C />
+                </g>
               </g>
             </g>
           );
