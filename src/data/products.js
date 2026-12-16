@@ -14,8 +14,8 @@ export const PRODUCTS = [
     leadTime: '3~4주',
     // 프리미엄 원단을 고르면 추가되는 금액 (쿠션 중 가장 비싼 소재 기준)
     premium: { boucle: 20000, velvet: 20000, leather: 60000 },
-    main: 'sage',
-    wood: 'sheesham',
+    main: 'warmwhite',
+    wood: 'oak',
   },
   {
     id: 'sofa',
@@ -29,7 +29,7 @@ export const PRODUCTS = [
     ],
     leadTime: '5~6주',
     premium: { boucle: 150000, velvet: 120000, leather: 400000 },
-    main: 'dustyblue',
+    main: 'oatmeal',
     wood: 'oak',
   },
   {
@@ -44,8 +44,8 @@ export const PRODUCTS = [
     ],
     range: { w: [60, 150], d: [35, 60], h: [50, 120] },
     leadTime: '4~5주',
-    main: 'terracotta',
-    wood: 'walnut',
+    main: 'warmwhite',
+    wood: 'oak',
   },
   {
     id: 'table',
@@ -59,8 +59,8 @@ export const PRODUCTS = [
     ],
     range: { w: [80, 200], d: [60, 100], h: [70, 78] },
     leadTime: '4~5주',
-    main: 'oatmeal',
-    wood: 'walnut',
+    main: 'warmwhite',
+    wood: 'oak',
   },
 ];
 

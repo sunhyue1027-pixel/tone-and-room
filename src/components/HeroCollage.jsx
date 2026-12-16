@@ -4,8 +4,21 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 
-const VB_W = 1440;
-const VB_H = 820;
+// PC는 가로로 넓은 판(1440×820), 모바일은 세로로 긴 판(600×1000)에 따로 배치해요
+const VIEW = { desk: [1440, 820], mobile: [600, 1000] };
+const MOBILE_QUERY = '(max-width: 760px)';
+function useMode() {
+  const get = () => (typeof window !== 'undefined' && window.matchMedia?.(MOBILE_QUERY).matches ? 'mobile' : 'desk');
+  const [mode, setMode] = useState(get);
+  useEffect(() => {
+    const mq = window.matchMedia?.(MOBILE_QUERY);
+    if (!mq) return undefined;
+    const on = () => setMode(get());
+    mq.addEventListener('change', on);
+    return () => mq.removeEventListener('change', on);
+  }, []);
+  return mode;
+}
 // 소재 무늬 정의
 export function Patterns() {
   // 부클레(동글동글한 털실) 점 무늬
@@ -66,12 +79,6 @@ export function Patterns() {
         <path d="M0 9 Q50 4 100 10 T200 8" stroke="#653520" strokeWidth="2" fill="none" />
         <path d="M0 22 Q60 27 120 21 T200 24" stroke="#8D5236" strokeWidth="1.5" fill="none" />
       </pattern>
-      <pattern id="hc-stripe" patternUnits="userSpaceOnUse" width="34" height="34">
-        <rect width="34" height="34" fill="#EEE7D8" />
-        <rect width="13" height="34" fill="#4E6B3E" />
-        <rect x="19" width="2" height="34" fill="#B9A68A" />
-        <rect x="24" width="2" height="34" fill="#B9A68A" />
-      </pattern>
       <linearGradient id="hc-velvet" x1="0" y1="0" x2="0.6" y2="1">
         <stop offset="0" stopColor="#D27A57" />
         <stop offset="1" stopColor="#A9573A" />
@@ -97,11 +104,11 @@ export const ModularSofa = () => (
 
 export const FrameArmchair = () => (
   <g filter="url(#hc-shadow)">
-    <rect x="18" y="0" width="236" height="78" rx="34" fill="url(#hc-stripe)" />
+    <rect x="18" y="0" width="236" height="78" rx="34" fill="url(#hc-velvet)" />
     <rect x="0" y="78" width="26" height="246" rx="4" fill="url(#hc-sheesham)" />
     <rect x="246" y="78" width="26" height="246" rx="4" fill="url(#hc-sheesham)" />
     <rect x="-6" y="70" width="284" height="22" rx="5" fill="url(#hc-sheesham)" />
-    <rect x="22" y="166" width="228" height="48" rx="20" fill="url(#hc-stripe)" />
+    <rect x="22" y="166" width="228" height="48" rx="20" fill="url(#hc-velvet)" />
     <rect x="26" y="214" width="220" height="16" rx="3" fill="url(#hc-sheesham)" />
   </g>
 );
@@ -158,46 +165,55 @@ export const Stool = () => (
   </g>
 );
 
-// 처음 위치(x,y), 회전, 크기, 떠다니는 속도, 이동할 가구
-// 배치 규칙: 큼직하게, 일부는 화면 끝에 걸치고 살짝 기울여 재미있게. 가구끼리 겹치지 않고 가운데 헤드라인은 비워 둡니다.
+// 처음 배치: desk = PC, mobile = 휴대폰. [x, y, 회전, 크기]
+// PC: 큼직하게, 일부는 화면 끝에 걸치고 살짝 기울여 재미있게. 가구끼리 겹치지 않고 가운데 헤드라인은 비워 둡니다.
+// 모바일: 헤드라인(가운데) 위아래 띠에 세 개씩, 모두 화면 안에 보이게.
 const ITEMS = [
-  { id: 'sofa', C: ModularSofa, x: 260, y: 0, r: 0, s: 0.9, dur: 9, to: '/shop/sofa', label: '소파' },
-  { id: 'stool', C: Stool, x: 810, y: 70, r: 6, s: 0.75, dur: 7, to: '/shop/chair', label: '스툴' },
-  { id: 'armchair', C: FrameArmchair, x: 1110, y: 20, r: 10, s: 0.8, dur: 8, to: '/shop/chair', label: '암체어' },
-  { id: 'sideboard', C: Sideboard, x: 1185, y: 345, r: -3, s: 0.78, dur: 11, to: '/shop/drawer', label: '서랍장' },
-  { id: 'lounge', C: LoungeChair, x: -60, y: 150, r: -6, s: 1.05, dur: 10, to: '/shop/chair', label: '라운지 체어' },
-  { id: 'table', C: WavyTable, x: 120, y: 560, r: 0, s: 0.7, dur: 12, to: '/shop/table', label: '식탁' },
+  { id: 'sofa', C: ModularSofa, desk: [260, 0, 0, 0.9], mobile: [-50, 40, 0, 0.5], dur: 9, to: '/shop/sofa', label: '소파' },
+  { id: 'stool', C: Stool, desk: [810, 70, 6, 0.75], mobile: [290, 80, 6, 0.55], dur: 7, to: '/shop/chair', label: '스툴' },
+  { id: 'armchair', C: FrameArmchair, desk: [1110, 20, 10, 0.8], mobile: [440, 30, 10, 0.45], dur: 8, to: '/shop/chair', label: '암체어' },
+  { id: 'sideboard', C: Sideboard, desk: [1185, 345, -3, 0.78], mobile: [395, 740, -3, 0.45], dur: 11, to: '/shop/drawer', label: '서랍장' },
+  { id: 'lounge', C: LoungeChair, desk: [-60, 150, -6, 1.05], mobile: [-25, 715, -6, 0.42], dur: 10, to: '/shop/chair', label: '라운지 체어' },
+  { id: 'table', C: WavyTable, desk: [120, 560, 0, 0.7], mobile: [160, 760, 0, 0.45], dur: 12, to: '/shop/table', label: '식탁' },
 ];
 
-const STORE_KEY = 'tone-and-room:hero-layout';
-const initialLayout = () => Object.fromEntries(ITEMS.map((it) => [it.id, { x: it.x, y: it.y }]));
-function loadLayout() {
+const storeKey = (mode) => `tone-and-room:hero-layout${mode === 'mobile' ? '-mobile' : ''}`;
+const initialLayout = (mode) => Object.fromEntries(ITEMS.map((it) => [it.id, { x: it[mode][0], y: it[mode][1] }]));
+function loadLayout(mode) {
   try {
-    const saved = JSON.parse(localStorage.getItem(STORE_KEY));
+    const saved = JSON.parse(localStorage.getItem(storeKey(mode)));
     if (saved && ITEMS.every((it) => Number.isFinite(saved[it.id]?.x) && Number.isFinite(saved[it.id]?.y))) return saved;
   } catch {
     /* 저장된 배치가 없거나 깨졌으면 처음 배치로 */
   }
-  return initialLayout();
+  return initialLayout(mode);
 }
 
 export default function HeroCollage() {
   const navigate = useNavigate();
   const svgRef = useRef(null);
-  const [pos, setPos] = useState(loadLayout);
+  const mode = useMode();
+  const [VB_W, VB_H] = VIEW[mode];
+  const [pos, setPos] = useState(() => loadLayout(mode));
+  const [posMode, setPosMode] = useState(mode);
+  // 화면 폭이 바뀌어 PC ↔ 모바일이 바뀌면 그 화면의 배치를 불러와요
+  if (posMode !== mode) {
+    setPosMode(mode);
+    setPos(loadLayout(mode));
+  }
   // 나중에 옮긴 가구가 위로 오도록 그리는 순서
   const [order, setOrder] = useState(() => ITEMS.map((it) => it.id));
   const [dragging, setDragging] = useState(null);
   const drag = useRef(null);
-  const moved = JSON.stringify(pos) !== JSON.stringify(initialLayout());
+  const moved = JSON.stringify(pos) !== JSON.stringify(initialLayout(mode));
 
   useEffect(() => {
     try {
-      localStorage.setItem(STORE_KEY, JSON.stringify(pos));
+      if (posMode === mode) localStorage.setItem(storeKey(mode), JSON.stringify(pos));
     } catch {
       /* 저장 공간을 못 쓰면 이번 방문에서만 유지 */
     }
-  }, [pos]);
+  }, [pos, mode, posMode]);
 
   // 화면 좌표 → SVG(viewBox) 좌표
   const toSvg = (e) => {
@@ -222,8 +238,9 @@ export default function HeroCollage() {
     if (!d) return;
     const p = toSvg(e);
     // 화면 밖으로 완전히 빠지지 않게 살짝만 걸칠 수 있도록 제한
-    const x = Math.min(VB_W - 80, Math.max(-260, p.x - d.dx));
-    const y = Math.min(VB_H - 60, Math.max(-160, p.y - d.dy));
+    const k = VB_W / 1440 + 0.25; // 모바일 판은 작아서 걸칠 수 있는 폭도 줄여요
+    const x = Math.min(VB_W - 80 * k, Math.max(-260 * k, p.x - d.dx));
+    const y = Math.min(VB_H - 60 * k, Math.max(-160 * k, p.y - d.dy));
     setPos((prev) => ({ ...prev, [d.id]: { x, y } }));
   };
   const onUp = () => {
@@ -246,7 +263,8 @@ export default function HeroCollage() {
         <rect width={VB_W} height={VB_H} fill="var(--yellow)" />
         {order.map((id) => {
           const i = ITEMS.findIndex((it) => it.id === id);
-          const { C, r, s, dur, to, label } = ITEMS[i];
+          const { C, dur, to, label } = ITEMS[i];
+          const [, , r, s] = ITEMS[i][mode];
           const { x, y } = pos[id];
           return (
             <g key={id} transform={`translate(${x} ${y}) rotate(${r}) scale(${s})`}>
@@ -284,7 +302,7 @@ export default function HeroCollage() {
       <div className="hc-arrange">
         <span>가구를 끌어서 내 방처럼 배치해 보세요</span>
         {moved && (
-          <button type="button" onClick={() => setPos(initialLayout())}>
+          <button type="button" onClick={() => setPos(initialLayout(mode))}>
             처음 배치로
           </button>
         )}

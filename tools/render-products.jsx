@@ -1,5 +1,5 @@
 // 제품 사진 렌더러 (개발용)
-// 4개 제품을 같은 카메라 각도·같은 조명·같은 톤(크림 + 내추럴 오크)으로 렌더링해서
+// 4개 제품을 같은 카메라 각도·같은 조명으로, 상세 페이지 첫 화면과 같은 기본색(크림 + 내추럴 오크)으로 렌더링해서
 // 같은 크기(1200×900)·같은 바닥선의 투명 배경 webp로 만들어요.
 // 결과는 #out 에 data URL로 찍히고, scripts/render-products.mjs 가 받아서 public/photos 에 저장합니다.
 import { useEffect } from 'react';
@@ -9,15 +9,7 @@ import { ContactShadows, Environment, Lightformer } from '@react-three/drei';
 import * as THREE from 'three';
 import { MODELS } from '../src/components/three/models.jsx';
 import { getProduct, baseSize } from '../src/data/products.js';
-import { partsFor } from '../src/lib/parts.js';
-
-// 사진용 통일 컬러: 천·도장은 크림 계열, 원목은 내추럴 오크
-const LOOK = {
-  chair: { back: 'boucle-ivory', seat: 'boucle-ivory', legs: 'oak' },
-  sofa: { frame: 'boucle-oat', cushion: 'boucle-oat', arm: 'boucle-oat', legs: 'oak' },
-  drawer: { body: 'warmwhite', drawer: 'warmwhite', handle: 'oak' },
-  table: { top: 'warmwhite', legs: 'oak' },
-};
+import { defaultColors } from '../src/lib/parts.js';
 
 // 모든 제품이 같은 방향에서 보이도록: 정면에서 오른쪽으로 32°, 위에서 16° 내려다보기
 const AZIMUTH = THREE.MathUtils.degToRad(32);
@@ -29,8 +21,8 @@ const MAX_W = 0.84, MAX_H = 0.8, FLOOR_Y = 0.92; // 결과 사진에서 가구�
 const id = new URLSearchParams(location.search).get('id') || 'chair';
 const product = getProduct(id);
 const size = baseSize(product);
-const colors = {};
-for (const p of partsFor(id, size)) colors[p.id] = LOOK[id][p.drawer ? 'drawer' : p.id];
+// 상세 페이지 첫 화면과 같은 색(제품 기본색)으로 찍어요
+const colors = defaultColors(id, size);
 const Model = MODELS[id];
 
 function Camera() {

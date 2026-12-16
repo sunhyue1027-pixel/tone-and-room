@@ -24,5 +24,4 @@ export const PHOTO_SOURCES = {
   'work-7': 'https://unsplash.com/photos/a-modern-peach-sofa-with-pillows-in-a-room-in2D_wh4sq8',
   'work-8': 'https://unsplash.com/photos/brown-wooden-drawer-dresser-wyqO9wQ9pTg',
   'work-9': 'https://unsplash.com/photos/a-wooden-table-with-green-chairs-in-a-room-L45EHVR2xDY',
-  'work-10': 'https://unsplash.com/photos/two-modern-chairs-with-chrome-frames-and-striped-upholstery-6Unj6Dp-NPw',
 };

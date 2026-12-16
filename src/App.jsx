@@ -17,6 +17,34 @@ import PaymentSuccess from './pages/PaymentSuccess.jsx';
 import PaymentFail from './pages/PaymentFail.jsx';
 import NotFound from './pages/NotFound.jsx';
 import Wishlist from './pages/Wishlist.jsx';
+import { getProduct } from './data/products.js';
+
+// 브라우저 탭 제목: 페이지마다 '페이지 이름 · TONE & ROOM'
+const SITE = 'TONE & ROOM';
+const TITLES = {
+  '/': `${SITE} · 맞춤 컬러 가구`,
+  '/about': '브랜드 이야기',
+  '/shop': '전체 제품',
+  '/wishlist': '찜한 가구',
+  '/color': '컬러 팔레트',
+  '/works': '완성 사례',
+  '/review': '고객 후기',
+  '/contact': '상담 · FAQ',
+  '/cart': '장바구니',
+  '/checkout': '주문 · 결제',
+  '/payment/success': '주문 완료',
+  '/payment/fail': '결제 실패',
+};
+function DocumentTitle() {
+  const { pathname } = useLocation();
+  useEffect(() => {
+    const path = pathname.replace(/\/+$/, '') || '/';
+    const product = path.startsWith('/shop/') && getProduct(path.slice(6));
+    const name = product ? product.name : TITLES[path] ?? '페이지를 찾을 수 없어요';
+    document.title = path === '/' ? name : `${name} · ${SITE}`;
+  }, [pathname]);
+  return null;
+}
 
 function ScrollToTop() {
   const { pathname, hash } = useLocation();
@@ -43,6 +71,7 @@ export default function App() {
     <>
       <Intro />
       <ScrollToTop />
+      <DocumentTitle />
       <Header />
       <main>
         <Routes>

@@ -17,7 +17,7 @@ if (!CHROME) throw new Error('크롬을 찾지 못했어요. CHROME 환경변수
 for (const id of ['chair', 'sofa', 'drawer', 'table']) {
   const html = execFileSync(
     CHROME,
-    ['--headless=new', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--window-size=1200,900', '--virtual-time-budget=20000', '--dump-dom', `${BASE}/tools/render-products.html?id=${id}`],
+    ['--headless=new', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--window-size=1200,900', '--virtual-time-budget=40000', '--dump-dom', `${BASE}/tools/render-products.html?id=${id}`],
     { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 },
   );
   const m = html.match(/data:image\/webp;base64,([A-Za-z0-9+/=]+)/);

@@ -138,7 +138,7 @@ function leatherTexture() {
 export function makeMaterial(color, kind, active) {
   const key = `${color.id}-${kind}-${active ? 1 : 0}`;
   return memo(key, () => {
-    const emissive = new THREE.Color(active ? '#c46a4a' : '#000000');
+    const emissive = new THREE.Color(active ? '#2b4fb3' : '#000000');
     const emissiveIntensity = active ? 0.08 : 0;
     if (WOOD_IDS.has(color.id)) {
       return new THREE.MeshStandardMaterial({ map: woodTexture(color.hex), roughness: 0.62, metalness: 0, emissive, emissiveIntensity });
