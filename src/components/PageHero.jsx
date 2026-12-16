@@ -15,7 +15,7 @@ export default function PageHero({ eyebrow, title, lead, art = ['LoungeChair', '
     <section className="page-hero">
       <svg className="ph-art" viewBox="0 0 1440 420" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
         <Patterns />
-        <rect width="1440" height="420" fill="#3D1D18" filter="url(#hc-grain)" />
+        <rect width="1440" height="420" fill="#FFFFFF" />
         {art.map((name, i) => {
           const C = ART[name];
           const p = SPOTS[i];

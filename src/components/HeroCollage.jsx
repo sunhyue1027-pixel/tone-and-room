@@ -203,7 +203,7 @@ export default function HeroCollage() {
     >
       <svg className="hc-art" viewBox={`0 0 ${VB_W} ${VB_H}`} preserveAspectRatio="xMidYMid slice" aria-hidden="true">
         <Patterns />
-        <rect width={VB_W} height={VB_H} fill="#3D1D18" filter="url(#hc-grain)" />
+        <rect width={VB_W} height={VB_H} fill="#FFFFFF" />
         {ITEMS.map(({ C, x, y, r, s, depth, dur, to, label }, i) => (
           <g key={i} style={{ transform: `translate(${m.x * depth}px, ${m.y * depth}px)`, transition: 'transform 0.4s ease-out' }}>
             <g transform={`translate(${x} ${y}) rotate(${r}) scale(${s})`}>

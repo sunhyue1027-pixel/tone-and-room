@@ -211,7 +211,7 @@ export function FurnitureBody({ productId, x, floor, scale, size, colors, onPart
 
 // 가구 뒤 배경은 모두 흰색 (wall 값은 예전 호환용으로만 받고 쓰지 않아요)
 const BG = '#FFFFFF';
-const FLOOR_BG = '#F3F2F0';
+const FLOOR_BG = '#FFFFFF';
 
 export default function FurniturePreview({ productId, size, colors, showDims = true, numbers = false, onPart, active, title }) {
   const product = getProduct(productId);
@@ -232,7 +232,7 @@ export default function FurniturePreview({ productId, size, colors, showDims = t
       <ellipse cx={x} cy={FLOOR + 3} rx={W / 2 + 14} ry="7" fill="#000" opacity="0.08" />
       <FurnitureBody productId={productId} x={x} floor={FLOOR} scale={scale} size={size} colors={colors} onPart={onPart} active={active} numbers={numbers} />
       {showDims && (
-        <g className="dims" fontSize="12" fill="#6b5d55" pointerEvents="none">
+        <g className="dims" fontSize="12" fill="#1b2a4a" pointerEvents="none">
           <line x1={x - W / 2} x2={x + W / 2} y1={FLOOR + 22} y2={FLOOR + 22} stroke="#a89a90" />
           <line x1={x - W / 2} x2={x - W / 2} y1={FLOOR + 16} y2={FLOOR + 28} stroke="#a89a90" />
           <line x1={x + W / 2} x2={x + W / 2} y1={FLOOR + 16} y2={FLOOR + 28} stroke="#a89a90" />
