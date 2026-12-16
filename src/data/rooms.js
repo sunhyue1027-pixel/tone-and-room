@@ -13,7 +13,7 @@ export const ROOMS = [
     floor: '#D9C9B4',
     decor: ['window', 'lamp', 'plant', 'rug', 'frame'],
     items: [
-      { productId: 'chair', x: 170, size: { w: 55, d: 52, h: 78 }, color: 'stripe-green', leg: 'sheesham' },
+      { productId: 'chair', x: 170, size: { w: 55, d: 52, h: 78 }, color: 'velvet-green', leg: 'sheesham' },
       { productId: 'sofa', x: 560, size: { w: 210, d: 92, h: 80 }, color: 'dustyblue', leg: 'oak' },
       { productId: 'drawer', x: 1000, size: { w: 90, d: 45, h: 90 }, color: 'terracotta', leg: 'walnut' },
     ],
@@ -41,7 +41,7 @@ export const ROOMS = [
     floor: '#D4BFA3',
     decor: ['pendant', 'frame', 'plant'],
     items: [
-      { productId: 'chair', x: 455, size: { w: 55, d: 52, h: 78 }, color: 'stripe-terracotta', leg: 'sheesham' },
+      { productId: 'chair', x: 455, size: { w: 55, d: 52, h: 78 }, color: 'terracotta', leg: 'sheesham' },
       { productId: 'chair', x: 745, size: { w: 55, d: 52, h: 78 }, color: 'terracotta', leg: 'walnut' },
       { productId: 'table', x: 600, size: { w: 160, d: 85, h: 74 }, color: 'oatmeal', leg: 'walnut' },
       { productId: 'drawer', x: 995, size: { w: 100, d: 45, h: 80 }, color: 'charcoal', leg: 'black' },

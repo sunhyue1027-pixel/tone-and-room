@@ -14,7 +14,7 @@ export const PRODUCTS = [
     leadTime: '3~4주',
     // 프리미엄 원단을 고르면 추가되는 금액 (쿠션 중 가장 비싼 소재 기준)
     premium: { boucle: 20000, velvet: 20000, leather: 60000 },
-    main: 'stripe-green',
+    main: 'sage',
     wood: 'sheesham',
   },
   {

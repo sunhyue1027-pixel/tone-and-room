@@ -51,14 +51,6 @@ export const FABRICS = [
   { id: 'leather-black', name: '블랙 가죽', hex: '#262321', mat: 'leather', tone: '패브릭·가죽' },
 ];
 
-// 4) 스트라이프 원단 (천 부분 전용). hex = 대표 색, base = 바탕 색, line = 가는 보조 줄 색
-export const STRIPES = [
-  { id: 'stripe-green', name: '그린 스트라이프', hex: '#4E6B3E', base: '#EEE7D8', line: '#B9A68A', tone: '스트라이프' },
-  { id: 'stripe-terracotta', name: '테라코타 스트라이프', hex: '#B9603F', base: '#F1E8DA', line: '#C9B193', tone: '스트라이프' },
-  { id: 'stripe-navy', name: '네이비 스트라이프', hex: '#2F3D55', base: '#ECE8E0', line: '#A9A190', tone: '스트라이프' },
-  { id: 'stripe-mustard', name: '머스타드 스트라이프', hex: '#C9962F', base: '#F2EBDC', line: '#BFA984', tone: '스트라이프' },
-];
-
 // 질감별 추가 금액 이름
 export const MAT_NAME = { boucle: '부클레', velvet: '벨벳', leather: '가죽', linen: '린넨', fabric: '패브릭' };
 
@@ -72,17 +64,15 @@ export const COMBOS = [
   { title: '클래식 다이닝', desc: '짙은 초록 식탁으로 묵직한 분위기', color: 'forest', leg: 'walnut', wall: '#EEE9E0', product: 'table', photo: 'combo-dining' },
 ];
 
-const ALL = [...COLORS, ...WOODS, ...FABRICS, ...STRIPES];
+const ALL = [...COLORS, ...WOODS, ...FABRICS];
 export const getColor = (id) => ALL.find((c) => c.id === id);
-export const isStripe = (id) => STRIPES.some((c) => c.id === id);
 export const isWood = (id) => WOODS.some((c) => c.id === id);
-// 천 부분에만 쓸 수 있는 소재 (패브릭·가죽·스트라이프)
-export const isFabricOnly = (id) => FABRICS.some((c) => c.id === id) || isStripe(id);
+// 천 부분에만 쓸 수 있는 소재 (패브릭·가죽)
+export const isFabricOnly = (id) => FABRICS.some((c) => c.id === id);
 
 // 칩·스와치 배경: 소재마다 질감이 느껴지게
 export function swatchBg(c) {
   if (!c) return undefined;
-  if (c.base) return `repeating-linear-gradient(90deg, ${c.hex} 0 6px, ${c.base} 6px 10px, ${c.line} 10px 11px, ${c.base} 11px 15px)`;
   if (c.mat === 'boucle') return `radial-gradient(circle at 30% 30%, rgba(255,255,255,0.55) 0 2px, transparent 2.5px) 0 0 / 7px 7px, radial-gradient(circle at 70% 70%, rgba(0,0,0,0.12) 0 2px, transparent 2.5px) 0 0 / 7px 7px, ${c.hex}`;
   if (c.mat === 'velvet') return `linear-gradient(135deg, rgba(255,255,255,0.28), transparent 45%, rgba(0,0,0,0.25)), ${c.hex}`;
   if (c.mat === 'leather') return `radial-gradient(ellipse at 30% 25%, rgba(255,255,255,0.35), transparent 55%), ${c.hex}`;

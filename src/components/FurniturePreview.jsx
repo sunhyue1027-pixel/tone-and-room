@@ -2,11 +2,6 @@
 // onPart가 있으면 그림의 각 부분을 눌러 고를 수 있어요. 서랍장은 서랍마다 번호가 새겨집니다.
 import { getProduct, maxDims } from '../data/products.js';
 import { drawerLayout, hexColors } from '../lib/parts.js';
-import { STRIPES, isStripe } from '../data/colors.js';
-
-// 칠할 값: 스트라이프 원단은 무늬(pattern), 나머지는 색
-const fillColors = (colors) =>
-  Object.fromEntries(Object.entries(hexColors(colors)).map(([k, v]) => [k, isStripe(colors[k]) ? `url(#tr-${colors[k]})` : v]));
 
 const VB_W = 440;
 const VB_H = 320;
@@ -77,22 +72,6 @@ function Chair({ x, f, W, H, c, p, ctx }) {
         <rect x={x + W / 2 - s - 1} y={armY - 2} width={s + 2} height={s * 0.7} rx="1.5" fill={shade(c.legs, 0.1)} />
       </Part>
     </g>
-  );
-}
-
-// 스트라이프 원단 무늬 (2D 그림용)
-export function StripeDefs() {
-  return (
-    <defs>
-      {STRIPES.map((st) => (
-        <pattern key={st.id} id={`tr-${st.id}`} patternUnits="userSpaceOnUse" width="18" height="18">
-          <rect width="18" height="18" fill={st.base} />
-          <rect width="7" height="18" fill={st.hex} />
-          <rect x="10.5" width="1.2" height="18" fill={st.line} />
-          <rect x="13.5" width="1.2" height="18" fill={st.line} />
-        </pattern>
-      ))}
-    </defs>
   );
 }
 
@@ -205,7 +184,7 @@ const SHAPES = { chair: Chair, drawer: Drawer, table: Table, sofa: Sofa };
 export function FurnitureBody({ productId, x, floor, scale, size, colors, onPart, active, numbers = false }) {
   const Shape = SHAPES[productId];
   return (
-    <Shape x={x} f={floor} W={size.w * scale} H={size.h * scale} c={hexColors(colors)} p={fillColors(colors)} size={size} numbers={numbers} ctx={{ onPart, active }} />
+    <Shape x={x} f={floor} W={size.w * scale} H={size.h * scale} c={hexColors(colors)} p={hexColors(colors)} size={size} numbers={numbers} ctx={{ onPart, active }} />
   );
 }
 
@@ -226,7 +205,6 @@ export default function FurniturePreview({ productId, size, colors, showDims = t
 
   return (
     <svg className={`preview-svg ${onPart ? 'pickable' : ''}`} viewBox={`0 0 ${VB_W} ${VB_H}`} role="img" aria-label={label}>
-      <StripeDefs />
       <rect width={VB_W} height={VB_H} fill={BG} />
       <rect y={FLOOR} width={VB_W} height={VB_H - FLOOR} fill={FLOOR_BG} />
       <ellipse cx={x} cy={FLOOR + 3} rx={W / 2 + 14} ry="7" fill="#000" opacity="0.08" />

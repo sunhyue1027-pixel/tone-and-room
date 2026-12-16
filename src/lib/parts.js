@@ -10,7 +10,7 @@ export function drawerLayout(size) {
 }
 
 const FIXED_PARTS = {
-  // fabric = 천을 씌우는 부분 → 스트라이프 원단도 고를 수 있어요
+  // fabric = 천을 씌우는 부분 → 패브릭·가죽 원단도 고를 수 있어요
   chair: [
     { id: 'back', name: '등받이 쿠션', fabric: true },
     { id: 'seat', name: '좌석 쿠션', fabric: true },
@@ -62,7 +62,7 @@ export function normalizeColors(productId, size, colors = {}) {
   return out;
 }
 
-// URL용: back.sage_seat.stripe-green_legs.oak (스트라이프 id에 - 가 있어서 구분자는 _)
+// URL용: back.sage_seat.boucle-ivory_legs.oak (원단 id에 - 가 있어서 구분자는 _)
 export const encodeColors = (colors) => Object.entries(colors).map(([k, v]) => `${k}.${v}`).join('_');
 export function decodeColors(str) {
   const out = {};

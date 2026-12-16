@@ -70,7 +70,7 @@ export function validateItems(items) {
     if (Object.keys(colors).length !== parts.length || parts.some((p) => !getColor(colors[p.id]))) {
       return { ok: false, message: '컬러 구성이 올바르지 않아요.' };
     }
-    // 패브릭·가죽·스트라이프는 천 부분에만, 원목·금속은 천 부분에는 쓸 수 없어요
+    // 패브릭·가죽은 천 부분에만, 원목·금속은 천 부분에는 쓸 수 없어요
     if (parts.some((p) => (p.fabric ? isWood(colors[p.id]) : isFabricOnly(colors[p.id])))) {
       return { ok: false, message: '고른 소재를 쓸 수 없는 부분이 있어요.' };
     }

@@ -7,7 +7,7 @@ import { productPhoto, workPhoto } from '../data/photos.js';
 import { WORKS } from '../data/content.js';
 import NotFound from './NotFound.jsx';
 import { getProduct } from '../data/products.js';
-import { COLORS, FABRICS, STRIPES, TONES, WOODS, getColor, isFabricOnly, isWood, swatchBg } from '../data/colors.js';
+import { COLORS, FABRICS, TONES, WOODS, getColor, isFabricOnly, isWood, swatchBg } from '../data/colors.js';
 import { DIM_LABEL, calcPrice, findPreset, materialExtra, validateSize, won } from '../lib/price.js';
 import { configLink, decodeColors, drawerLayout, normalizeColors, partsFor } from '../lib/parts.js';
 import { useCart } from '../lib/cart.jsx';
@@ -134,7 +134,7 @@ function Configurator({ product }) {
   const palette = active.wood
     ? [{ tone: '원목·금속', list: WOODS }, ...paintGroups]
     : active.fabric
-      ? [{ tone: '패브릭·가죽', list: FABRICS }, { tone: '스트라이프', list: STRIPES }, ...paintGroups.map((g) => ({ ...g, tone: `${g.tone} 무지` }))]
+      ? [{ tone: '패브릭·가죽', list: FABRICS }, ...paintGroups.map((g) => ({ ...g, tone: `${g.tone} 무지` }))]
       : [...paintGroups, { tone: '원목', list: WOODS.filter((w) => !w.metal) }];
   const { cols } = isDrawer ? drawerLayout(size) : { cols: 1 };
   const premiumOf = (c) => (c.mat && product.premium?.[c.mat] ? product.premium[c.mat] : 0);

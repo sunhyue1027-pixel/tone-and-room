@@ -78,38 +78,6 @@ function fabricTexture() {
   });
 }
 
-// 스트라이프 원단 텍스처: 굵은 색 줄 + 가는 보조 줄 + 천 짜임
-function stripeTexture(st) {
-  return memo(`stripe-${st.id}`, () => {
-    const w = 256, h = 64;
-    const c = document.createElement('canvas');
-    c.width = w;
-    c.height = h;
-    const g = c.getContext('2d');
-    g.fillStyle = st.base;
-    g.fillRect(0, 0, w, h);
-    g.fillStyle = st.hex;
-    g.fillRect(0, 0, w * 0.36, h);
-    g.fillStyle = st.line;
-    g.fillRect(w * 0.52, 0, w * 0.03, h);
-    g.fillRect(w * 0.66, 0, w * 0.03, h);
-    // 천 짜임 결
-    const rand = rng(11);
-    for (let y = 0; y < h; y += 2) {
-      for (let x = 0; x < w; x += 2) {
-        g.fillStyle = `rgba(0,0,0,${rand() * 0.07})`;
-        g.fillRect(x, y, 2, 2);
-      }
-    }
-    const t = new THREE.CanvasTexture(c);
-    t.colorSpace = THREE.SRGBColorSpace;
-    t.wrapS = t.wrapT = THREE.RepeatWrapping;
-    t.repeat.set(5, 2);
-    t.anisotropy = 4;
-    return t;
-  });
-}
-
 const WOOD_IDS = new Set(['whiteoak', 'oak', 'teak', 'sheesham', 'walnut', 'ebony']);
 
 // 부클레: 동글동글한 털실 뭉치 질감 (밝기 지도, 색은 material.color)
@@ -174,10 +142,6 @@ export function makeMaterial(color, kind, active) {
     const emissiveIntensity = active ? 0.08 : 0;
     if (WOOD_IDS.has(color.id)) {
       return new THREE.MeshStandardMaterial({ map: woodTexture(color.hex), roughness: 0.62, metalness: 0, emissive, emissiveIntensity });
-    }
-    if (color.base) {
-      // 스트라이프 원단
-      return new THREE.MeshPhysicalMaterial({ map: stripeTexture(color), roughness: 0.9, sheen: 0.5, sheenRoughness: 0.8, sheenColor: new THREE.Color('#ffffff'), emissive, emissiveIntensity });
     }
     if (color.mat === 'boucle') {
       return new THREE.MeshPhysicalMaterial({ color: color.hex, map: boucleTexture(), bumpMap: boucleTexture(), bumpScale: 2.5, roughness: 1, sheen: 0.4, sheenRoughness: 1, sheenColor: new THREE.Color('#ffffff'), emissive, emissiveIntensity });
