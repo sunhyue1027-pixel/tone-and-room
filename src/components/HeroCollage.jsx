@@ -1,13 +1,11 @@
-// 홈 맨 위 히어로: 짙은 바탕 위에 여러 소재(부클레·원목·리넨·스트라이프)로 오려 낸 가구 실루엣이 흩어져 있고,
-// 가운데 큰 노란 헤드라인. 가구는 천천히 떠다니고 마우스를 따라 살짝 움직이며, 누르면 그 가구로 이동해요.
-// 바닥에는 바퀴 의자가 마우스를 따라 굴러가요(PushScene).
-import { useRef, useState } from 'react';
+// 홈 맨 위 히어로: 흰 바탕 위에 여러 소재(부클레·원목·리넨)로 오려 낸 가구 실루엣이 흩어져 있고, 가운데 큰 헤드라인.
+// 가구는 천천히 떠다니고, 끌어서 원하는 자리로 옮기며 배치해 볼 수 있어요. 두 번 누르면 그 가구로 이동해요.
+// 옮긴 배치는 이 브라우저에 저장되고, '처음 배치로'를 누르면 되돌아가요.
+import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import PushScene from './PushScene.jsx';
 
 const VB_W = 1440;
 const VB_H = 820;
-
 // 소재 무늬 정의
 export function Patterns() {
   // 부클레(동글동글한 털실) 점 무늬
@@ -160,62 +158,113 @@ export const Stool = () => (
   </g>
 );
 
-// 위치(x,y), 회전, 크기, 깊이(마우스 따라 움직이는 정도), 떠다니는 속도, 이동할 가구
-// 배치 규칙: 큼직하게, 일부는 화면 끝에 걸치고 살짝 기울여 재미있게.
-// 단, 가구끼리는 겹치지 않게(회전까지 계산해 20~30 정도 간격), 가운데 헤드라인(x 430~1000, y 220~650)과
-// 바닥의 굴러가는 의자 자리(y 545 아래)는 비워 둡니다. 색은 모두 크림색(styles.css)이라 굴러가는 의자가 포인트예요.
+// 처음 위치(x,y), 회전, 크기, 떠다니는 속도, 이동할 가구
+// 배치 규칙: 큼직하게, 일부는 화면 끝에 걸치고 살짝 기울여 재미있게. 가구끼리 겹치지 않고 가운데 헤드라인은 비워 둡니다.
 const ITEMS = [
-  // 위쪽 띠: 소파는 위로 걸치고, 스툴은 헤드라인 위에
-  { C: ModularSofa, x: 260, y: 0, r: 0, s: 0.9, depth: 12, dur: 9, to: '/shop/sofa', label: '소파' },
-  { C: Stool, x: 810, y: 70, r: 6, s: 0.75, depth: 26, dur: 7, to: '/shop/chair', label: '스툴' },
-  // 오른쪽: 기울어진 암체어 아래 서랍장(오른쪽 끝에 살짝 잘리게)
-  { C: FrameArmchair, x: 1110, y: 20, r: 10, s: 0.8, depth: 20, dur: 8, to: '/shop/chair', label: '암체어' },
-  { C: Sideboard, x: 1185, y: 345, r: -3, s: 0.78, depth: 12, dur: 11, to: '/shop/drawer', label: '서랍장' },
-  // 왼쪽: 큰 라운지 체어 하나를 왼쪽 끝에 걸쳐서
-  { C: LoungeChair, x: -60, y: 150, r: -6, s: 1.05, depth: 16, dur: 10, to: '/shop/chair', label: '라운지 체어' },
+  { id: 'sofa', C: ModularSofa, x: 260, y: 0, r: 0, s: 0.9, dur: 9, to: '/shop/sofa', label: '소파' },
+  { id: 'stool', C: Stool, x: 810, y: 70, r: 6, s: 0.75, dur: 7, to: '/shop/chair', label: '스툴' },
+  { id: 'armchair', C: FrameArmchair, x: 1110, y: 20, r: 10, s: 0.8, dur: 8, to: '/shop/chair', label: '암체어' },
+  { id: 'sideboard', C: Sideboard, x: 1185, y: 345, r: -3, s: 0.78, dur: 11, to: '/shop/drawer', label: '서랍장' },
+  { id: 'lounge', C: LoungeChair, x: -60, y: 150, r: -6, s: 1.05, dur: 10, to: '/shop/chair', label: '라운지 체어' },
+  { id: 'table', C: WavyTable, x: 120, y: 560, r: 0, s: 0.7, dur: 12, to: '/shop/table', label: '식탁' },
 ];
+
+const STORE_KEY = 'tone-and-room:hero-layout';
+const initialLayout = () => Object.fromEntries(ITEMS.map((it) => [it.id, { x: it.x, y: it.y }]));
+function loadLayout() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(STORE_KEY));
+    if (saved && ITEMS.every((it) => Number.isFinite(saved[it.id]?.x) && Number.isFinite(saved[it.id]?.y))) return saved;
+  } catch {
+    /* 저장된 배치가 없거나 깨졌으면 처음 배치로 */
+  }
+  return initialLayout();
+}
 
 export default function HeroCollage() {
   const navigate = useNavigate();
-  const [m, setM] = useState({ x: 0, y: 0 });
-  const raf = useRef(0);
-  // 굴러가는 의자가 읽는 마지막 포인터 위치 (리렌더 없이 공유)
-  const pointer = useRef({ x: 0, y: 0, t: 0, active: false });
+  const svgRef = useRef(null);
+  const [pos, setPos] = useState(loadLayout);
+  // 나중에 옮긴 가구가 위로 오도록 그리는 순서
+  const [order, setOrder] = useState(() => ITEMS.map((it) => it.id));
+  const [dragging, setDragging] = useState(null);
+  const drag = useRef(null);
+  const moved = JSON.stringify(pos) !== JSON.stringify(initialLayout());
 
+  useEffect(() => {
+    try {
+      localStorage.setItem(STORE_KEY, JSON.stringify(pos));
+    } catch {
+      /* 저장 공간을 못 쓰면 이번 방문에서만 유지 */
+    }
+  }, [pos]);
+
+  // 화면 좌표 → SVG(viewBox) 좌표
+  const toSvg = (e) => {
+    const svg = svgRef.current;
+    const pt = svg.createSVGPoint();
+    pt.x = e.clientX;
+    pt.y = e.clientY;
+    return pt.matrixTransform(svg.getScreenCTM().inverse());
+  };
+
+  const onDown = (id) => (e) => {
+    if (e.button !== undefined && e.button !== 0) return;
+    e.preventDefault();
+    e.currentTarget.setPointerCapture(e.pointerId);
+    const p = toSvg(e);
+    drag.current = { id, dx: p.x - pos[id].x, dy: p.y - pos[id].y };
+    setDragging(id);
+    setOrder((o) => [...o.filter((k) => k !== id), id]);
+  };
   const onMove = (e) => {
-    pointer.current = { x: e.clientX, y: e.clientY, t: performance.now(), active: true };
-    const rect = e.currentTarget.getBoundingClientRect();
-    const x = (e.clientX - rect.left) / rect.width - 0.5;
-    const y = (e.clientY - rect.top) / rect.height - 0.5;
-    cancelAnimationFrame(raf.current);
-    raf.current = requestAnimationFrame(() => setM({ x, y }));
+    const d = drag.current;
+    if (!d) return;
+    const p = toSvg(e);
+    // 화면 밖으로 완전히 빠지지 않게 살짝만 걸칠 수 있도록 제한
+    const x = Math.min(VB_W - 80, Math.max(-260, p.x - d.dx));
+    const y = Math.min(VB_H - 60, Math.max(-160, p.y - d.dy));
+    setPos((prev) => ({ ...prev, [d.id]: { x, y } }));
+  };
+  const onUp = () => {
+    drag.current = null;
+    setDragging(null);
   };
 
   return (
-    <section
-      className="hero-collage"
-      onPointerMove={onMove}
-      onPointerLeave={() => {
-        setM({ x: 0, y: 0 });
-        pointer.current = { ...pointer.current, active: false };
-      }}
-      aria-label="TONE & ROOM 소개"
-    >
-      <svg className="hc-art" viewBox={`0 0 ${VB_W} ${VB_H}`} preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <section className="hero-collage" aria-label="TONE & ROOM 소개">
+      <svg
+        ref={svgRef}
+        className="hc-art"
+        viewBox={`0 0 ${VB_W} ${VB_H}`}
+        preserveAspectRatio="xMidYMid slice"
+        onPointerMove={onMove}
+        onPointerUp={onUp}
+        onPointerCancel={onUp}
+      >
         <Patterns />
         <rect width={VB_W} height={VB_H} fill="#FFFFFF" />
-        {ITEMS.map(({ C, x, y, r, s, depth, dur, to, label }, i) => (
-          <g key={i} style={{ transform: `translate(${m.x * depth}px, ${m.y * depth}px)`, transition: 'transform 0.4s ease-out' }}>
-            <g transform={`translate(${x} ${y}) rotate(${r}) scale(${s})`}>
-              <g className="hc-item" style={{ animationDuration: `${dur}s`, animationDelay: `${-i * 1.3}s` }} onClick={() => navigate(to)}>
-                <title>{label} 보러 가기</title>
+        {order.map((id) => {
+          const i = ITEMS.findIndex((it) => it.id === id);
+          const { C, r, s, dur, to, label } = ITEMS[i];
+          const { x, y } = pos[id];
+          return (
+            <g key={id} transform={`translate(${x} ${y}) rotate(${r}) scale(${s})`}>
+              <g
+                className={`hc-item${dragging === id ? ' dragging' : ''}`}
+                style={{ animationDuration: `${dur}s`, animationDelay: `${-i * 1.3}s` }}
+                onPointerDown={onDown(id)}
+                onDoubleClick={() => navigate(to)}
+                role="img"
+                aria-label={`${label}: 끌어서 옮기고, 두 번 누르면 보러 가기`}
+              >
+                <title>{label} · 끌어서 옮기기 / 두 번 누르면 보러 가기</title>
                 <C />
               </g>
             </g>
-          </g>
-        ))}
+          );
+        })}
       </svg>
-      <PushScene pointer={pointer} />
       <div className="hc-copy">
         <p className="hc-eyebrow">TONE &amp; ROOM · 맞춤 컬러 가구</p>
         <h1>
@@ -228,6 +277,14 @@ export default function HeroCollage() {
           <Link to="/shop" className="btn hc-primary">지금 조합해 보기</Link>
           <Link to="/color" className="btn hc-ghost">컬러 둘러보기</Link>
         </div>
+      </div>
+      <div className="hc-arrange">
+        <span>가구를 끌어서 내 방처럼 배치해 보세요</span>
+        {moved && (
+          <button type="button" onClick={() => setPos(initialLayout())}>
+            처음 배치로
+          </button>
+        )}
       </div>
     </section>
   );
