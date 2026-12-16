@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <title>제품 사진 렌더러</title>
+    <style>
+      body { margin: 0; background: #fff; }
+      #stage { width: 1200px; height: 900px; }
+    </style>
+  </head>
+  <body>
+    <!-- 개발용: npm run dev 후 /tools/render-products.html?id=chair 로 열면 제품 사진(webp)을 만들어요. 배포 빌드에는 들어가지 않습니다. -->
+    <div id="stage"></div>
+    <pre id="out"></pre>
+    <script type="module" src="./render-products.jsx"></script>
+  </body>
+</html>
