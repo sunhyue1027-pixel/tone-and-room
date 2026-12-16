@@ -78,13 +78,15 @@ p { margin: 0 0 0.75em; }
 .menu-btn span { display: block; height: 2px; background: var(--navy); border-radius: 2px; }
 
 /* 푸터 */
-.footer { background: #fff; color: var(--ink); border-top: 1px solid var(--line); padding: 48px 0; }
+#root { min-height: 100vh; display: flex; flex-direction: column; }
+#root > main { flex: 1 0 auto; }
+.footer { background: var(--yellow); color: var(--ink); padding: 48px 0; }
 .footer .muted { color: var(--muted); }
 .footer-grid { display: grid; grid-template-columns: 1.6fr repeat(3, 1fr); gap: 32px; }
 .footer-grid h4 { margin: 0 0 12px; font-size: 0.95rem; color: var(--ink); }
 .footer-grid a { display: block; color: var(--ink); margin-bottom: 8px; font-size: 0.93rem; }
 .footer-grid a:hover { text-decoration: underline; }
-.footer-bottom { border-top: 1px solid var(--line); margin-top: 32px; padding-top: 20px; }
+.footer-bottom { border-top: 1px solid rgba(17, 17, 17, 0.18); margin-top: 32px; padding-top: 20px; }
 .footer-links { display: flex; flex-wrap: wrap; gap: 8px 20px; align-content: start; }
 
 /* 공통 섹션 */
