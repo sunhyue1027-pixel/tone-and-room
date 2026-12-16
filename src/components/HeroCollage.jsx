@@ -243,7 +243,7 @@ export default function HeroCollage() {
         onPointerCancel={onUp}
       >
         <Patterns />
-        <rect width={VB_W} height={VB_H} fill="#FFFFFF" />
+        <rect width={VB_W} height={VB_H} fill="var(--yellow)" />
         {order.map((id) => {
           const i = ITEMS.findIndex((it) => it.id === id);
           const { C, r, s, dur, to, label } = ITEMS[i];
