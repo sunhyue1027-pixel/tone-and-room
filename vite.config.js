@@ -38,5 +38,7 @@ export default defineConfig(({ mode }) => {
     // GitHub Pages 주소는 https://<아이디>.github.io/tone-and-room/ 이라 배포 빌드에서만 앞에 /tone-and-room/ 을 붙입니다
     base: env.BASE_PATH || '/',
     plugins: [react(), devApi(env)],
+    // 3D 미리보기 조각(three.js)은 원래 900KB 정도라 경고 기준을 그만큼 올려 둡니다. 상품 페이지에서만 따로 불러와요.
+    build: { chunkSizeWarningLimit: 1000 },
   };
 });

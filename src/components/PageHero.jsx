@@ -1,4 +1,4 @@
-// 서브 페이지 맨 위 띠: 홈 히어로와 같은 짙은 바탕 + 노란 제목 + 양옆에 소재 실루엣 두어 개
+// 서브 페이지 맨 위 띠: 홈 히어로와 같은 베이지 벽 + 뒤에 큰 영문 머리말 + 양옆에 가구 실루엣 두어 개
 import { ArchChair, FrameArmchair, LoungeChair, ModularSofa, Patterns, Sideboard, Stool, TubChair, WavyTable } from './HeroCollage.jsx';
 
 const ART = { ArchChair, FrameArmchair, LoungeChair, ModularSofa, Sideboard, Stool, TubChair, WavyTable };
@@ -13,9 +13,10 @@ const SPOTS = [
 export default function PageHero({ eyebrow, title, lead, art = ['LoungeChair', 'FrameArmchair'], children }) {
   return (
     <section className="page-hero">
+      {/* 홈 히어로처럼: 베이지 벽(CSS 배경) 위에 영문 머리말을 큰 글자로 깔고, 그 앞에 가구와 제목 */}
+      {eyebrow && <p className="ph-wordmark" aria-hidden="true">{eyebrow}</p>}
       <svg className="ph-art" viewBox="0 0 1440 420" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
         <Patterns />
-        <rect width="1440" height="420" fill="var(--paper)" />
         {art.map((name, i) => {
           const C = ART[name];
           const p = SPOTS[i];

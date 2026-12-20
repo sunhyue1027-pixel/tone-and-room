@@ -1,9 +1,9 @@
 // 홈 맨 위 히어로: 웜 베이지 벽 위에 화면 폭을 꽉 채운 큰 TONE & ROOM 글자, 그 앞에 린넨 원단과 원목으로
-// 오려 낸 가구 실루엣이 놓여요. (제목은 화면 낭독기용으로만 두었어요)
+// 오려 낸 가구 실루엣이 놓이고, 바닥 왼쪽에 한 줄 소개와 버튼이 있어요. (h1 제목은 화면 낭독기용)
 // 가구는 천천히 떠다니고, 끌어서 원하는 자리로 옮기며 배치해 볼 수 있어요. 두 번 누르면 그 가구로 이동해요.
 // 옮긴 배치는 이 브라우저에 저장되고, '처음 배치로'를 누르면 되돌아가요.
 import { useEffect, useRef, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 
 // PC는 가로로 넓은 판(1440×820), 모바일은 세로로 긴 판(600×1000)에 따로 배치해요
 const VIEW = { desk: [1440, 820], mobile: [600, 1000] };
@@ -262,6 +262,11 @@ export default function HeroCollage() {
           );
         })}
       </svg>
+      {/* 왼쪽 아래 바닥 위: 한 줄 소개 + 버튼 */}
+      <div className="hc-cta">
+        <p>치수와 색을 골라 한 점씩 만드는 맞춤 가구</p>
+        <Link to="/shop" className="btn hc-primary">조합해 보기 →</Link>
+      </div>
       <div className="hc-arrange">
         <span>가구를 끌어서 내 방처럼 배치해 보세요</span>
         {moved && (

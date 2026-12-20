@@ -210,7 +210,7 @@ export default function FurniturePreview({ productId, size, colors, showDims = t
       <ellipse cx={x} cy={FLOOR + 3} rx={W / 2 + 14} ry="7" fill="#000" opacity="0.08" />
       <FurnitureBody productId={productId} x={x} floor={FLOOR} scale={scale} size={size} colors={colors} onPart={onPart} active={active} numbers={numbers} />
       {showDims && (
-        <g className="dims" fontSize="12" fill="#9a8e83" pointerEvents="none">
+        <g className="dims" fontSize="12" fill="#7d7165" pointerEvents="none">
           <line x1={x - W / 2} x2={x + W / 2} y1={FLOOR + 22} y2={FLOOR + 22} stroke="#a89a90" />
           <line x1={x - W / 2} x2={x - W / 2} y1={FLOOR + 16} y2={FLOOR + 28} stroke="#a89a90" />
           <line x1={x + W / 2} x2={x + W / 2} y1={FLOOR + 16} y2={FLOOR + 28} stroke="#a89a90" />

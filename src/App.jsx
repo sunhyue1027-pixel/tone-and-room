@@ -66,10 +66,27 @@ function ScrollToTop() {
   return null;
 }
 
+// 3D 미리보기 파일(three.js, 약 900KB)은 상품 페이지에서만 쓰지만, 처음 들어갈 때 오래 기다리지 않도록
+// 첫 화면이 다 뜬 뒤 브라우저가 한가할 때 미리 받아 둡니다. (데이터 절약 모드면 받지 않아요)
+function Prefetch3D() {
+  useEffect(() => {
+    if (navigator.connection?.saveData) return undefined;
+    const load = () => import('./components/three/Stage3D.jsx').catch(() => {});
+    if ('requestIdleCallback' in window) {
+      const id = window.requestIdleCallback(load, { timeout: 4000 });
+      return () => window.cancelIdleCallback(id);
+    }
+    const t = setTimeout(load, 2500);
+    return () => clearTimeout(t);
+  }, []);
+  return null;
+}
+
 export default function App() {
   return (
     <>
       <Intro />
+      <Prefetch3D />
       <ScrollToTop />
       <DocumentTitle />
       <Header />

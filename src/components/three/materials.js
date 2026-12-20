@@ -1,4 +1,4 @@
-// 3D 재질: 도장(페인트), 원목(나무결), 금속, 패브릭(천 짜임)
+// 3D 재질: 도장(페인트), 원목(나무결), 금속, 천 부분(무지 원단 짜임)
 // 이미지 파일 없이 캔버스로 질감을 그려 씁니다.
 import * as THREE from 'three';
 
@@ -80,87 +80,20 @@ function fabricTexture() {
 
 const WOOD_IDS = new Set(['whiteoak', 'oak', 'teak', 'sheesham', 'walnut', 'ebony']);
 
-// 부클레: 동글동글한 털실 뭉치 질감 (밝기 지도, 색은 material.color)
-function boucleTexture() {
-  return memo('boucle', () => {
-    const size = 256;
-    const c = document.createElement('canvas');
-    c.width = c.height = size;
-    const g = c.getContext('2d');
-    g.fillStyle = '#d8d8d8';
-    g.fillRect(0, 0, size, size);
-    const rand = rng(21);
-    for (let i = 0; i < 1400; i++) {
-      const x = rand() * size, y = rand() * size, r = 2 + rand() * 4;
-      const v = 200 + Math.floor(rand() * 55);
-      g.fillStyle = `rgb(${v},${v},${v})`;
-      g.beginPath();
-      g.arc(x, y, r, 0, Math.PI * 2);
-      g.fill();
-    }
-    const t = new THREE.CanvasTexture(c);
-    t.colorSpace = THREE.SRGBColorSpace;
-    t.wrapS = t.wrapT = THREE.RepeatWrapping;
-    t.repeat.set(4, 4);
-    return t;
-  });
-}
-
-// 가죽: 잔주름 결
-function leatherTexture() {
-  return memo('leather', () => {
-    const size = 256;
-    const c = document.createElement('canvas');
-    c.width = c.height = size;
-    const g = c.getContext('2d');
-    g.fillStyle = '#f2f2f2';
-    g.fillRect(0, 0, size, size);
-    const rand = rng(33);
-    for (let i = 0; i < 900; i++) {
-      const v = 215 + Math.floor(rand() * 35);
-      g.fillStyle = `rgba(${v},${v},${v},0.8)`;
-      g.fillRect(rand() * size, rand() * size, 1 + rand() * 3, 1 + rand() * 2);
-    }
-    const t = new THREE.CanvasTexture(c);
-    t.colorSpace = THREE.SRGBColorSpace;
-    t.wrapS = t.wrapT = THREE.RepeatWrapping;
-    t.repeat.set(3, 3);
-    return t;
-  });
-}
-
 /**
  * 재질 만들기
  * @param color  { id, hex } 컬러 데이터
  * @param kind   'paint' | 'fabric' — 이 부분이 원래 어떤 소재인지
- * 지금 고르는 부분도 빛·틴트를 더하지 않아요: 고른 색이 다른 부분과 똑같이, 실제 색 그대로 보이게
+ * 지금 고르는 부분에도 빛·틴트를 더하지 않아요: 고른 색이 다른 부분과 똑같이, 실제 색 그대로 보이게
  */
 export function makeMaterial(color, kind) {
-  const key = `${color.id}-${kind}`;
-  return memo(key, () => {
-    const emissive = new THREE.Color('#000000');
-    const emissiveIntensity = 0;
+  return memo(`${color.id}-${kind}`, () => {
     if (WOOD_IDS.has(color.id)) {
-      return new THREE.MeshStandardMaterial({ map: woodTexture(color.hex), roughness: 0.62, metalness: 0, emissive, emissiveIntensity });
+      return new THREE.MeshStandardMaterial({ map: woodTexture(color.hex), roughness: 0.62, metalness: 0 });
     }
-    if (color.mat === 'boucle') {
-      return new THREE.MeshPhysicalMaterial({ color: color.hex, map: boucleTexture(), bumpMap: boucleTexture(), bumpScale: 2.5, roughness: 1, sheen: 0.4, sheenRoughness: 1, sheenColor: new THREE.Color('#ffffff'), emissive, emissiveIntensity });
-    }
-    if (color.mat === 'velvet') {
-      return new THREE.MeshPhysicalMaterial({ color: color.hex, roughness: 0.75, sheen: 1, sheenRoughness: 0.35, sheenColor: new THREE.Color(color.hex).lerp(new THREE.Color('#ffffff'), 0.55), emissive, emissiveIntensity });
-    }
-    if (color.mat === 'leather') {
-      return new THREE.MeshPhysicalMaterial({ color: color.hex, map: leatherTexture(), roughness: 0.42, clearcoat: 0.35, clearcoatRoughness: 0.45, emissive, emissiveIntensity });
-    }
-    if (color.mat === 'linen') {
-      return new THREE.MeshPhysicalMaterial({ color: color.hex, map: fabricTexture(), roughness: 0.95, sheen: 0.3, sheenRoughness: 0.9, sheenColor: new THREE.Color('#ffffff'), emissive, emissiveIntensity });
-    }
-    if (color.id === 'gold') {
-      return new THREE.MeshStandardMaterial({ color: color.hex, roughness: 0.32, metalness: 0.95, emissive, emissiveIntensity });
-    }
-    if (color.id === 'black') {
-      return new THREE.MeshStandardMaterial({ color: color.hex, roughness: 0.38, metalness: 0.75, emissive, emissiveIntensity });
-    }
+    if (color.id === 'gold') return new THREE.MeshStandardMaterial({ color: color.hex, roughness: 0.32, metalness: 0.95 });
+    if (color.id === 'black') return new THREE.MeshStandardMaterial({ color: color.hex, roughness: 0.38, metalness: 0.75 });
+    // 천 부분: 도장 컬러를 무지 원단처럼 (천 짜임 + 은은한 광택)
     if (kind === 'fabric') {
       return new THREE.MeshPhysicalMaterial({
         color: color.hex,
@@ -169,12 +102,10 @@ export function makeMaterial(color, kind) {
         sheen: 0.6,
         sheenRoughness: 0.8,
         sheenColor: new THREE.Color(color.hex).lerp(new THREE.Color('#ffffff'), 0.35),
-        emissive,
-        emissiveIntensity,
       });
     }
     // 도장 마감: 반무광
-    return new THREE.MeshPhysicalMaterial({ color: color.hex, roughness: 0.48, clearcoat: 0.25, clearcoatRoughness: 0.5, emissive, emissiveIntensity });
+    return new THREE.MeshPhysicalMaterial({ color: color.hex, roughness: 0.48, clearcoat: 0.25, clearcoatRoughness: 0.5 });
   });
 }
 
