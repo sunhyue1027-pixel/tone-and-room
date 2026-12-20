@@ -1,9 +1,9 @@
-// 홈 맨 위 히어로: 웜 베이지 벽 위에 화면 폭을 꽉 채운 큰 TONE & ROOM 글자, 그 앞에 여러 소재(부클레·원목·리넨)로
-// 오려 낸 가구 실루엣이 놓이고, 왼쪽 아래 작은 카드에 헤드라인과 버튼이 있어요.
+// 홈 맨 위 히어로: 웜 베이지 벽 위에 화면 폭을 꽉 채운 큰 TONE & ROOM 글자, 그 앞에 린넨 원단과 원목으로
+// 오려 낸 가구 실루엣이 놓여요. (제목은 화면 낭독기용으로만 두었어요)
 // 가구는 천천히 떠다니고, 끌어서 원하는 자리로 옮기며 배치해 볼 수 있어요. 두 번 누르면 그 가구로 이동해요.
 // 옮긴 배치는 이 브라우저에 저장되고, '처음 배치로'를 누르면 되돌아가요.
 import { useEffect, useRef, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 
 // PC는 가로로 넓은 판(1440×820), 모바일은 세로로 긴 판(600×1000)에 따로 배치해요
 const VIEW = { desk: [1440, 820], mobile: [600, 1000] };
@@ -20,74 +20,41 @@ function useMode() {
   }, []);
   return mode;
 }
-// 소재 무늬 정의
+// 소재 무늬 정의: 모든 가구가 한 톤으로 보이도록 원단은 같은 린넨 짜임에 세 가지 웜 뉴트럴(오트 · 샌드 · 클레이),
+// 나무는 한 가지 월넛 결과 짙은 테두리색만 써요.
+const LINENS = [
+  { id: 'oat', base: '#E6DCCB', dark: '#D4C7B2', light: '#F2EBDF' },
+  { id: 'sand', base: '#D3BFA2', dark: '#BFA987', light: '#E2D2BA' },
+  { id: 'clay', base: '#B98A6C', dark: '#A4775A', light: '#C99D80' },
+];
+const WOOD_EDGE = '#6B4A33';
+
 export function Patterns() {
-  // 부클레(동글동글한 털실) 점 무늬
-  const dots = (seed, n) => {
-    const out = [];
-    let s = seed;
-    for (let i = 0; i < n; i++) {
-      s = (s * 16807) % 2147483647;
-      const x = (s % 1000) / 1000 * 28;
-      s = (s * 16807) % 2147483647;
-      const y = (s % 1000) / 1000 * 28;
-      s = (s * 16807) % 2147483647;
-      out.push([x, y, 2 + (s % 100) / 100 * 2.6]);
-    }
-    return out;
-  };
   return (
     <defs>
       <filter id="hc-shadow" x="-20%" y="-20%" width="140%" height="140%">
-        <feDropShadow dx="0" dy="10" stdDeviation="10" floodColor="#000" floodOpacity="0.35" />
+        <feDropShadow dx="0" dy="10" stdDeviation="10" floodColor="#2a1e15" floodOpacity="0.28" />
       </filter>
-      <filter id="hc-grain">
-        <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" stitchTiles="stitch" />
-        <feColorMatrix values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 0.18 0" />
-        <feComposite in2="SourceGraphic" operator="in" />
-        <feBlend in="SourceGraphic" mode="multiply" />
-      </filter>
-
-      <pattern id="hc-boucle-olive" patternUnits="userSpaceOnUse" width="28" height="28">
-        <rect width="28" height="28" fill="#5C6B3E" />
-        {dots(5, 26).map(([x, y, r], i) => <circle key={i} cx={x} cy={y} r={r} fill={i % 3 ? '#7A8A54' : '#46542E'} />)}
+      {LINENS.map((l) => (
+        <pattern key={l.id} id={`hc-linen-${l.id}`} patternUnits="userSpaceOnUse" width="10" height="10" patternTransform="rotate(-28)">
+          <rect width="10" height="10" fill={l.base} />
+          <rect width="10" height="1.2" fill={l.dark} />
+          <rect y="5" width="10" height="0.7" fill={l.light} />
+        </pattern>
+      ))}
+      <pattern id="hc-wood" patternUnits="userSpaceOnUse" width="220" height="36">
+        <rect width="220" height="36" fill="#A0714B" />
+        <path d="M0 8 Q55 2 110 9 T220 7" stroke="#8C603D" strokeWidth="2" fill="none" />
+        <path d="M0 21 Q60 27 120 20 T220 23" stroke="#B3845B" strokeWidth="1.6" fill="none" />
+        <path d="M0 31 Q50 28 100 32 T220 30" stroke="#93673F" strokeWidth="1" fill="none" />
       </pattern>
-      <pattern id="hc-boucle-cream" patternUnits="userSpaceOnUse" width="28" height="28">
-        <rect width="28" height="28" fill="#D9D2C5" />
-        {dots(9, 26).map(([x, y, r], i) => <circle key={i} cx={x} cy={y} r={r} fill={i % 3 ? '#EDE7DC' : '#BDB4A6'} />)}
+      {/* 서랍장 문짝처럼 세로로 결이 흐르는 나무 */}
+      <pattern id="hc-wood-v" patternUnits="userSpaceOnUse" width="36" height="220">
+        <rect width="36" height="220" fill="#A0714B" />
+        <path d="M8 0 Q2 55 9 110 T7 220" stroke="#8C603D" strokeWidth="2" fill="none" />
+        <path d="M21 0 Q27 60 20 120 T23 220" stroke="#B3845B" strokeWidth="1.6" fill="none" />
+        <path d="M31 0 Q28 50 32 100 T30 220" stroke="#93673F" strokeWidth="1" fill="none" />
       </pattern>
-      <pattern id="hc-linen" patternUnits="userSpaceOnUse" width="10" height="10" patternTransform="rotate(-28)">
-        <rect width="10" height="10" fill="#E9E1D4" />
-        <rect width="10" height="1.2" fill="#D3C9B8" />
-        <rect y="5" width="10" height="0.7" fill="#F5F0E7" />
-      </pattern>
-      <pattern id="hc-herringbone" patternUnits="userSpaceOnUse" width="80" height="80" patternTransform="rotate(45)">
-        <rect width="80" height="80" fill="#A86E43" />
-        <rect x="0" y="0" width="40" height="80" fill="#B97D4E" />
-        <rect x="0" y="39" width="80" height="2" fill="#7E4F2E" />
-        <rect x="39" y="0" width="2" height="80" fill="#7E4F2E" />
-        <rect x="8" y="10" width="26" height="1" fill="#C99363" opacity="0.6" />
-        <rect x="48" y="56" width="26" height="1" fill="#93603A" opacity="0.6" />
-      </pattern>
-      <pattern id="hc-oak" patternUnits="userSpaceOnUse" width="220" height="36">
-        <rect width="220" height="36" fill="#D2AE7E" />
-        <path d="M0 8 Q55 2 110 9 T220 7" stroke="#BE966A" strokeWidth="2" fill="none" />
-        <path d="M0 21 Q60 27 120 20 T220 23" stroke="#E0BF92" strokeWidth="1.6" fill="none" />
-        <path d="M0 31 Q50 28 100 32 T220 30" stroke="#B88E60" strokeWidth="1" fill="none" />
-      </pattern>
-      <pattern id="hc-sheesham" patternUnits="userSpaceOnUse" width="200" height="30">
-        <rect width="200" height="30" fill="#7A4329" />
-        <path d="M0 9 Q50 4 100 10 T200 8" stroke="#653520" strokeWidth="2" fill="none" />
-        <path d="M0 22 Q60 27 120 21 T200 24" stroke="#8D5236" strokeWidth="1.5" fill="none" />
-      </pattern>
-      <linearGradient id="hc-velvet" x1="0" y1="0" x2="0.6" y2="1">
-        <stop offset="0" stopColor="#D27A57" />
-        <stop offset="1" stopColor="#A9573A" />
-      </linearGradient>
-      <linearGradient id="hc-felt" x1="0" y1="0" x2="1" y2="1">
-        <stop offset="0" stopColor="#9DB1C1" />
-        <stop offset="1" stopColor="#7E95A7" />
-      </linearGradient>
     </defs>
   );
 }
@@ -95,91 +62,96 @@ export function Patterns() {
 // ─── 실루엣들 (각자의 좌표계에서 그림) ───
 export const ModularSofa = () => (
   <g filter="url(#hc-shadow)">
-    <rect x="0" y="0" width="190" height="120" rx="34" fill="url(#hc-linen)" />
-    <rect x="182" y="0" width="190" height="120" rx="34" fill="url(#hc-linen)" />
-    <rect x="364" y="0" width="190" height="120" rx="34" fill="url(#hc-linen)" />
-    <rect x="-20" y="96" width="594" height="110" rx="38" fill="url(#hc-linen)" />
-    <path d="M182 110 v80 M364 110 v80" stroke="#CFC4B1" strokeWidth="3" />
+    <rect x="0" y="0" width="190" height="120" rx="34" fill="url(#hc-linen-oat)" />
+    <rect x="182" y="0" width="190" height="120" rx="34" fill="url(#hc-linen-oat)" />
+    <rect x="364" y="0" width="190" height="120" rx="34" fill="url(#hc-linen-oat)" />
+    <rect x="-20" y="96" width="594" height="110" rx="38" fill="url(#hc-linen-oat)" />
+    <path d="M182 110 v80 M364 110 v80" stroke="#CDBFA8" strokeWidth="3" />
+    <rect x="10" y="206" width="14" height="22" rx="3" fill={WOOD_EDGE} />
+    <rect x="530" y="206" width="14" height="22" rx="3" fill={WOOD_EDGE} />
   </g>
 );
 
 export const FrameArmchair = () => (
   <g filter="url(#hc-shadow)">
-    <rect x="18" y="0" width="236" height="78" rx="34" fill="url(#hc-velvet)" />
-    <rect x="0" y="78" width="26" height="246" rx="4" fill="url(#hc-sheesham)" />
-    <rect x="246" y="78" width="26" height="246" rx="4" fill="url(#hc-sheesham)" />
-    <rect x="-6" y="70" width="284" height="22" rx="5" fill="url(#hc-sheesham)" />
-    <rect x="22" y="166" width="228" height="48" rx="20" fill="url(#hc-velvet)" />
-    <rect x="26" y="214" width="220" height="16" rx="3" fill="url(#hc-sheesham)" />
+    <rect x="18" y="0" width="236" height="78" rx="34" fill="url(#hc-linen-sand)" />
+    <rect x="0" y="78" width="26" height="246" rx="4" fill="url(#hc-wood)" />
+    <rect x="246" y="78" width="26" height="246" rx="4" fill="url(#hc-wood)" />
+    <rect x="-6" y="70" width="284" height="22" rx="5" fill="url(#hc-wood)" />
+    <rect x="22" y="166" width="228" height="48" rx="20" fill="url(#hc-linen-sand)" />
+    <rect x="26" y="214" width="220" height="16" rx="3" fill="url(#hc-wood)" />
   </g>
 );
 
 export const LoungeChair = () => (
   <g filter="url(#hc-shadow)">
-    <path d="M30 0 h150 q40 0 40 40 v140 h40 q30 0 30 30 v80 q0 30 -30 30 h-240 q-30 0 -30 -30 v-80 q0 -30 30 -30 h10 v-140 q0 -40 40 -40z" fill="url(#hc-boucle-olive)" />
-    <rect x="20" y="318" width="12" height="20" rx="3" fill="#3A2A1F" />
-    <rect x="236" y="318" width="12" height="20" rx="3" fill="#3A2A1F" />
+    <path d="M30 0 h150 q40 0 40 40 v140 h40 q30 0 30 30 v80 q0 30 -30 30 h-240 q-30 0 -30 -30 v-80 q0 -30 30 -30 h10 v-140 q0 -40 40 -40z" fill="url(#hc-linen-clay)" />
+    <path d="M60 180 h150" stroke="#A4775A" strokeWidth="3" strokeLinecap="round" />
+    <rect x="20" y="318" width="12" height="20" rx="3" fill={WOOD_EDGE} />
+    <rect x="236" y="318" width="12" height="20" rx="3" fill={WOOD_EDGE} />
   </g>
 );
 
 export const Sideboard = () => (
   <g filter="url(#hc-shadow)">
-    <rect x="0" y="0" width="420" height="200" rx="6" fill="url(#hc-herringbone)" />
-    <rect x="0" y="0" width="420" height="200" rx="6" fill="none" stroke="#6E4428" strokeWidth="3" />
-    <path d="M210 0 v200" stroke="#6E4428" strokeWidth="3" />
-    <rect x="22" y="200" width="10" height="52" fill="#B08A62" />
-    <rect x="388" y="200" width="10" height="52" fill="#B08A62" />
+    <rect x="0" y="0" width="420" height="200" rx="6" fill="url(#hc-wood-v)" />
+    <rect x="0" y="0" width="420" height="200" rx="6" fill="none" stroke={WOOD_EDGE} strokeWidth="3" />
+    <path d="M210 0 v200" stroke={WOOD_EDGE} strokeWidth="3" />
+    <rect x="186" y="90" width="6" height="34" rx="3" fill={WOOD_EDGE} />
+    <rect x="228" y="90" width="6" height="34" rx="3" fill={WOOD_EDGE} />
+    <rect x="22" y="200" width="10" height="52" fill={WOOD_EDGE} />
+    <rect x="388" y="200" width="10" height="52" fill={WOOD_EDGE} />
   </g>
 );
 
 export const WavyTable = () => (
   <g filter="url(#hc-shadow)">
-    <path d="M0 10 q60 -14 120 0 t120 0 t120 0 l18 10 v24 h-396 v-24z" fill="url(#hc-oak)" />
-    <path d="M24 44 l-6 200 h18 l8 -200z M356 44 l8 200 h18 l-6 -200z" fill="url(#hc-oak)" />
-    <path d="M60 44 l-2 150 h14 l4 -150z" fill="#B88E60" />
+    <path d="M0 10 q60 -14 120 0 t120 0 t120 0 l18 10 v24 h-396 v-24z" fill="url(#hc-wood)" />
+    <path d="M24 44 l-6 200 h18 l8 -200z M356 44 l8 200 h18 l-6 -200z" fill="url(#hc-wood)" />
+    <path d="M60 44 l-2 150 h14 l4 -150z" fill="#8C603D" />
   </g>
 );
 
 export const TubChair = () => (
   <g filter="url(#hc-shadow)">
-    <path d="M40 0 h180 q60 0 60 70 v150 q0 50 -50 50 h-200 q-50 0 -50 -50 v-150 q0 -70 60 -70z" fill="url(#hc-boucle-cream)" />
-    <path d="M60 150 h160" stroke="#BDB4A6" strokeWidth="4" strokeLinecap="round" />
+    <path d="M40 0 h180 q60 0 60 70 v150 q0 50 -50 50 h-200 q-50 0 -50 -50 v-150 q0 -70 60 -70z" fill="url(#hc-linen-oat)" />
+    <path d="M60 150 h160" stroke="#CDBFA8" strokeWidth="4" strokeLinecap="round" />
   </g>
 );
 
 export const ArchChair = () => (
   <g filter="url(#hc-shadow)">
-    <path d="M10 120 a90 90 0 0 1 180 0 v80 h-180z" fill="url(#hc-felt)" />
-    <rect x="0" y="196" width="200" height="40" rx="16" fill="url(#hc-felt)" />
-    <rect x="16" y="236" width="14" height="110" rx="5" fill="#2F3D55" />
-    <rect x="170" y="236" width="14" height="110" rx="5" fill="#2F3D55" />
+    <path d="M10 120 a90 90 0 0 1 180 0 v80 h-180z" fill="url(#hc-linen-sand)" />
+    <rect x="0" y="196" width="200" height="40" rx="16" fill="url(#hc-linen-sand)" />
+    <rect x="16" y="236" width="14" height="110" rx="5" fill={WOOD_EDGE} />
+    <rect x="170" y="236" width="14" height="110" rx="5" fill={WOOD_EDGE} />
   </g>
 );
 
 export const Stool = () => (
   <g filter="url(#hc-shadow)">
-    <ellipse cx="80" cy="22" rx="80" ry="22" fill="url(#hc-velvet)" />
-    <rect x="0" y="22" width="160" height="30" fill="url(#hc-velvet)" />
-    <ellipse cx="80" cy="52" rx="80" ry="14" fill="#9C5034" />
-    <rect x="30" y="60" width="12" height="90" fill="#3A2A1F" />
-    <rect x="118" y="60" width="12" height="90" fill="#3A2A1F" />
+    <ellipse cx="80" cy="22" rx="80" ry="22" fill="url(#hc-linen-clay)" />
+    <rect x="0" y="22" width="160" height="30" fill="url(#hc-linen-clay)" />
+    <ellipse cx="80" cy="52" rx="80" ry="14" fill="#A4775A" />
+    <rect x="30" y="60" width="12" height="90" fill={WOOD_EDGE} />
+    <rect x="118" y="60" width="12" height="90" fill={WOOD_EDGE} />
   </g>
 );
 
 // 처음 배치: desk = PC, mobile = 휴대폰. [x, y, 회전, 크기]
-// PC: 위쪽 큰 글자의 아랫부분에 살짝 걸치게 가운데~오른쪽에 모아 두고, 왼쪽 아래 카드 자리는 비워 둡니다.
-// 모바일: 위 글자와 아래 카드 사이 띠에 두 줄로, 모두 화면 안에 보이게.
+// PC: 위쪽 큰 글자의 아랫부분에 살짝 걸치게 가로로 고르게 펼쳐 둡니다.
+// 모바일: 위 글자 아래에 두 줄로, 모두 화면 안에 보이게.
 const ITEMS = [
-  { id: 'sofa', C: ModularSofa, desk: [800, 300, 0, 0.78], mobile: [40, 170, 0, 0.42], dur: 9, to: '/shop/sofa', label: '소파' },
-  { id: 'stool', C: Stool, desk: [745, 540, 6, 0.62], mobile: [320, 200, 6, 0.45], dur: 7, to: '/shop/chair', label: '스툴' },
-  { id: 'armchair', C: FrameArmchair, desk: [1200, 380, 8, 0.72], mobile: [420, 150, 8, 0.4], dur: 8, to: '/shop/chair', label: '암체어' },
-  { id: 'sideboard', C: Sideboard, desk: [60, 330, -2, 0.72], mobile: [400, 360, -3, 0.38], dur: 11, to: '/shop/drawer', label: '서랍장' },
-  { id: 'lounge', C: LoungeChair, desk: [430, 330, -4, 0.98], mobile: [20, 320, -5, 0.5], dur: 10, to: '/shop/chair', label: '라운지 체어' },
-  { id: 'table', C: WavyTable, desk: [880, 520, 0, 0.62], mobile: [200, 400, 0, 0.42], dur: 12, to: '/shop/table', label: '식탁' },
+  { id: 'sofa', C: ModularSofa, desk: [800, 300, 0, 0.78], mobile: [30, 240, 0, 0.55], dur: 9, to: '/shop/sofa', label: '소파' },
+  { id: 'stool', C: Stool, desk: [745, 540, 6, 0.62], mobile: [365, 290, 6, 0.5], dur: 7, to: '/shop/chair', label: '스툴' },
+  { id: 'armchair', C: FrameArmchair, desk: [1200, 380, 8, 0.72], mobile: [455, 220, 8, 0.48], dur: 8, to: '/shop/chair', label: '암체어' },
+  { id: 'sideboard', C: Sideboard, desk: [70, 470, -2, 0.72], mobile: [385, 430, -3, 0.48], dur: 11, to: '/shop/drawer', label: '서랍장' },
+  { id: 'lounge', C: LoungeChair, desk: [400, 330, -4, 0.98], mobile: [20, 440, -5, 0.68], dur: 10, to: '/shop/chair', label: '라운지 체어' },
+  { id: 'table', C: WavyTable, desk: [880, 520, 0, 0.62], mobile: [235, 570, 0, 0.55], dur: 12, to: '/shop/table', label: '식탁' },
 ];
 
-// 배치를 바꿨으니 예전에 저장된 자리는 쓰지 않도록 이름에 v2 를 붙였어요
-const storeKey = (mode) => `tone-and-room:hero-layout-v2${mode === 'mobile' ? '-mobile' : ''}`;
+// 배치를 바꿨으니 예전에 저장된 자리는 쓰지 않도록 이름에 v3 을 붙였어요
+const storeKey = (mode) => `tone-and-room:hero-layout-v3${mode === 'mobile' ? '-mobile' : ''}`;
 const initialLayout = (mode) => Object.fromEntries(ITEMS.map((it) => [it.id, { x: it[mode][0], y: it[mode][1] }]));
 function loadLayout(mode) {
   try {
@@ -252,6 +224,7 @@ export default function HeroCollage() {
 
   return (
     <section className="hero-collage" aria-label="TONE & ROOM 소개">
+      <h1 className="sr-only">TONE &amp; ROOM · 내 방의 치수와 취향 그대로 만드는 맞춤 컬러 가구</h1>
       {/* 벽 · 바닥은 CSS 배경, 큰 글자는 그 위, 가구(svg)는 글자 앞에 놓여요 */}
       <p className="hc-wordmark" aria-hidden="true">TONE&amp;ROOM</p>
       <svg
@@ -289,15 +262,6 @@ export default function HeroCollage() {
           );
         })}
       </svg>
-      <div className="hc-copy">
-        <p className="hc-eyebrow">맞춤 컬러 가구</p>
-        <h1>Your Tone,<br />Your Room.</h1>
-        <p className="hc-sub">내 방의 치수와 취향 그대로, 한 점씩 만드는 컬러 가구</p>
-        <div className="row-gap hc-actions">
-          <Link to="/shop" className="btn hc-primary">지금 조합해 보기</Link>
-          <Link to="/color" className="btn hc-ghost">컬러 둘러보기</Link>
-        </div>
-      </div>
       <div className="hc-arrange">
         <span>가구를 끌어서 내 방처럼 배치해 보세요</span>
         {moved && (

@@ -889,3 +889,8 @@ a.card.product-card:hover, .product-card:has(a:hover) { transform: none; box-sha
 @media (prefers-reduced-motion: reduce) {
   .hc-wordmark, .craft-photo .photo { animation: none; }
 }
+
+/* 히어로 카드 제거 후: 안내 띠는 다시 가운데 아래로, 제목은 화면 낭독기용 */
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+.hc-arrange { left: 50%; right: auto; transform: translateX(-50%); }
+@media (max-width: 760px) { .hc-arrange { display: flex; bottom: 14px; font-size: 0.78rem; } }
