@@ -100,13 +100,20 @@ export default function Home() {
       <section className="section">
         <div className="container">
           <h2 className="section-title">주문부터 설치까지 함께해요</h2>
-          <div className="grid-4">
-            {SERVICES.map((s) => (
-              <div key={s.t} className="service-card">
-                <h3>{s.t}</h3>
-                <p className="muted small">{s.d}</p>
-              </div>
-            ))}
+          {/* 서랍장 모양 프레임: 상판 · 몸통(서랍 4칸) · 다리 */}
+          <div className="dresser">
+            <div className="dresser-top" aria-hidden="true" />
+            <div className="dresser-body">
+              {SERVICES.map((s, i) => (
+                <div key={s.t} className="drawer">
+                  <span className="drawer-handle" aria-hidden="true" />
+                  <span className="drawer-no" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+                  <h3>{s.t}</h3>
+                  <p className="muted small">{s.d}</p>
+                </div>
+              ))}
+            </div>
+            <div className="dresser-legs" aria-hidden="true"><span /><span /></div>
           </div>
         </div>
       </section>
