@@ -7,8 +7,8 @@ import { productPhoto, workPhoto } from '../data/photos.js';
 import { WORKS } from '../data/content.js';
 import NotFound from './NotFound.jsx';
 import { getProduct } from '../data/products.js';
-import { COLORS, FABRICS, TONES, WOODS, getColor, isFabricOnly, isWood, swatchBg } from '../data/colors.js';
-import { DIM_LABEL, calcPrice, findPreset, materialExtra, validateSize, won } from '../lib/price.js';
+import { COLORS, TONES, WOODS, getColor, isWood, swatchBg } from '../data/colors.js';
+import { DIM_LABEL, calcPrice, findPreset, validateSize, won } from '../lib/price.js';
 import { configLink, decodeColors, drawerLayout, normalizeColors, partsFor } from '../lib/parts.js';
 import { useCart } from '../lib/cart.jsx';
 import { absUrl } from '../lib/site.js';
@@ -78,8 +78,8 @@ function Configurator({ product }) {
   const colors = normalizeColors(product.id, size, rawColors);
   const active = parts.find((p) => p.id === activePart) || parts[0];
   const activeColor = getColor(colors[active.id]);
-  // 이 소재를 이 부분에 쓸 수 있는지: 패브릭·가죽은 천 부분에만, 원목·금속은 천 부분 말고
-  const allowed = (p, id) => (p.fabric ? !isWood(id) : !isFabricOnly(id));
+  // 이 소재를 이 부분에 쓸 수 있는지: 원목·금속은 천 부분에는 못 써요
+  const allowed = (p, id) => !(p.fabric && isWood(id));
   const sameTargets = parts.filter((p) => !p.wood && p.id !== active.id && allowed(p, colors[active.id]));
   const isDrawer = product.id === 'drawer';
 
@@ -92,8 +92,7 @@ function Configurator({ product }) {
   };
 
   const sizePrice = calcPrice(product, size);
-  const extra = materialExtra(product, colors);
-  const unitPrice = sizePrice + extra.amount;
+  const unitPrice = sizePrice;
   const shareUrl = absUrl(configLink(product.id, size, colors));
 
   function flash(msg) {
@@ -134,10 +133,9 @@ function Configurator({ product }) {
   const palette = active.wood
     ? [{ tone: '원목·금속', list: WOODS }, ...paintGroups]
     : active.fabric
-      ? [{ tone: '패브릭·가죽', list: FABRICS }, ...paintGroups.map((g) => ({ ...g, tone: `${g.tone} 무지` }))]
+      ? paintGroups
       : [...paintGroups, { tone: '원목', list: WOODS.filter((w) => !w.metal) }];
   const { cols } = isDrawer ? drawerLayout(size) : { cols: 1 };
-  const premiumOf = (c) => (c.mat && product.premium?.[c.mat] ? product.premium[c.mat] : 0);
 
   return (
     <div className="configurator container">
@@ -205,7 +203,6 @@ function Configurator({ product }) {
 
         <p className="active-label">
           <b>{active.name}</b> · {activeColor.name}
-          {premiumOf(activeColor) > 0 && <span className="premium-tag">+{won(premiumOf(activeColor))}</span>}
           {sameTargets.length > 0 && (
             <button className="link-btn" onClick={() => applyToAll((p) => sameTargets.includes(p))}>
               {isDrawer && active.drawer ? '모든 서랍·몸체에도 적용' : '다른 부분에도 같은 소재 적용'}
@@ -224,7 +221,7 @@ function Configurator({ product }) {
                     className={`swatch ${colors[active.id] === c.id ? 'on' : ''}`}
                     style={{ background: swatchBg(c) }}
                     onClick={() => setPartColor(active.id, c.id)}
-                    aria-label={`${active.name} 색: ${c.name}${premiumOf(c) ? ` (+${won(premiumOf(c))})` : ''}`}
+                    aria-label={`${active.name} 색: ${c.name}`}
                     aria-pressed={colors[active.id] === c.id}
                     data-name={c.name}
                   />
@@ -244,7 +241,7 @@ function Configurator({ product }) {
           </p>
           <p className="summary-price">{won(unitPrice * qty)}</p>
           <p className="muted small">
-            {extra.amount > 0 ? `사이즈 가격 ${won(sizePrice)} + ${extra.label} 원단 ${won(extra.amount)}` : product.premium ? '기본 원단 · 추가 금액 없음' : '컬러·마감 추가 금액 없음'} · 제작 {product.leadTime}
+            컬러·마감 추가 금액 없음 · 제작 {product.leadTime}
           </p>
         </div>
         <div className="summary-actions">

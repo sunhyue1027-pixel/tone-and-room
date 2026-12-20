@@ -440,7 +440,8 @@ textarea:focus { outline: 0; border-color: var(--navy); }
 .stage-loading { position: absolute; inset: 0; display: grid; place-items: center; color: var(--muted); font-size: 0.95rem; }
 .stage-reset { position: absolute; right: 12px; top: 12px; border: 1px solid var(--line); background: rgba(255, 255, 255, 0.9); border-radius: 999px; padding: 6px 14px; font-size: 0.85rem; cursor: pointer; }
 .stage-reset:hover { border-color: var(--navy); }
-.dim-tag { background: rgba(255, 255, 255, 0.88); color: var(--ink); font-size: 12px; font-weight: 600; padding: 3px 9px; border-radius: 999px; white-space: nowrap; pointer-events: none; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08); }
+/* 3D 치수 표시: 배경 알약 없이 연한 글씨만 */
+.dim-tag { background: none; color: #9a8e83; font-size: 12px; font-weight: 500; padding: 0; white-space: nowrap; pointer-events: none; letter-spacing: 0.01em; }
 
 /* ───── 홈 맨 위 콜라주 히어로 ───── */
 .hero-collage { position: relative; height: min(86vh, 820px); min-height: 560px; overflow: hidden; background: var(--yellow); color: var(--ink); }

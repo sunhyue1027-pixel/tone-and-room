@@ -13,7 +13,7 @@ export const ROOMS = [
     floor: '#D9C9B4',
     decor: ['window', 'lamp', 'plant', 'rug', 'frame'],
     items: [
-      { productId: 'chair', x: 170, size: { w: 55, d: 52, h: 78 }, color: 'velvet-green', leg: 'sheesham' },
+      { productId: 'chair', x: 170, size: { w: 55, d: 52, h: 78 }, color: 'forest', leg: 'sheesham' },
       { productId: 'sofa', x: 560, size: { w: 210, d: 92, h: 80 }, color: 'dustyblue', leg: 'oak' },
       { productId: 'drawer', x: 1000, size: { w: 90, d: 45, h: 90 }, color: 'terracotta', leg: 'walnut' },
     ],

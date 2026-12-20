@@ -2,7 +2,7 @@ import { useState } from 'react';
 import PageHero from '../components/PageHero.jsx';
 import { FAQ, PROCESS, SERVICES } from '../data/content.js';
 
-const TOPICS = ['치수 상담', '컬러 · 원단 상담', '샘플칩 신청', '주문 · 배송 문의', '쇼룸 방문 예약'];
+const TOPICS = ['치수 상담', '컬러 상담', '샘플칩 신청', '주문 · 배송 문의', '쇼룸 방문 예약'];
 const FAQ_CATS = ['전체', ...new Set(FAQ.map((f) => f.cat))];
 
 export default function Contact() {
@@ -87,7 +87,7 @@ export default function Contact() {
                 <label>연락처<input value={form.contact} onChange={update('contact')} placeholder="휴대폰 또는 이메일" /></label>
                 <label className="full">
                   문의 내용
-                  <textarea rows={5} value={form.message} onChange={update('message')} placeholder={form.topic === '샘플칩 신청' ? '받고 싶은 컬러·원단과 받으실 주소를 적어 주세요. (최대 6가지)' : '원하는 가구와 놓을 공간의 크기를 알려 주시면 더 정확히 안내해 드려요.'} />
+                  <textarea rows={5} value={form.message} onChange={update('message')} placeholder={form.topic === '샘플칩 신청' ? '받고 싶은 컬러와 받으실 주소를 적어 주세요. (최대 6가지)' : '원하는 가구와 놓을 공간의 크기를 알려 주시면 더 정확히 안내해 드려요.'} />
                 </label>
                 <label className="check full">
                   <input type="checkbox" checked={form.agree} onChange={update('agree')} />

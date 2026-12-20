@@ -6,7 +6,7 @@ import { Stars } from '../components/ReviewCard.jsx';
 import Carousel from '../components/Carousel.jsx';
 import ProductCard from '../components/ProductCard.jsx';
 import { PRODUCTS } from '../data/products.js';
-import { COLORS, COMBOS, FABRICS, WOODS } from '../data/colors.js';
+import { COLORS, COMBOS, WOODS } from '../data/colors.js';
 import Photo from '../components/Photo.jsx';
 import { photo } from '../data/photos.js';
 import { itemLink } from '../data/rooms.js';
@@ -112,7 +112,6 @@ export default function Home() {
             <dl className="craft-stats">
               <div><dt>도장 컬러</dt><dd>{COLORS.length}</dd></div>
               <div><dt>원목 · 금속</dt><dd>{WOODS.length}</dd></div>
-              <div><dt>패브릭 · 가죽</dt><dd>{FABRICS.length}</dd></div>
             </dl>
           </div>
 
@@ -134,7 +133,7 @@ export default function Home() {
             <Link to="/color" className="idea-lead">
               <span className="eyebrow">COLOR</span>
               <b>톤별 조합 {COMBOS.length}가지</b>
-              <span>도장 · 원목 · 원단 컬러를 한눈에 보고 직접 섞어 보세요.</span>
+              <span>도장 · 원목 컬러를 한눈에 보고 직접 섞어 보세요.</span>
               <em>컬러 전체 보기 →</em>
             </Link>
             {COMBOS.map((x) => (
