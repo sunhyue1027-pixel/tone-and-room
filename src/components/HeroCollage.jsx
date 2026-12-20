@@ -142,16 +142,16 @@ export const Stool = () => (
 // PC: 위쪽 큰 글자의 아랫부분에 살짝 걸치게 가로로 고르게 펼쳐 둡니다.
 // 모바일: 위 글자 아래에 두 줄로, 모두 화면 안에 보이게.
 const ITEMS = [
-  { id: 'sofa', C: ModularSofa, desk: [800, 300, 0, 0.78], mobile: [30, 240, 0, 0.55], dur: 9, to: '/shop/sofa', label: '소파' },
-  { id: 'stool', C: Stool, desk: [745, 540, 6, 0.62], mobile: [365, 290, 6, 0.5], dur: 7, to: '/shop/chair', label: '스툴' },
-  { id: 'armchair', C: FrameArmchair, desk: [1200, 380, 8, 0.72], mobile: [455, 220, 8, 0.48], dur: 8, to: '/shop/chair', label: '암체어' },
-  { id: 'sideboard', C: Sideboard, desk: [70, 470, -2, 0.72], mobile: [385, 430, -3, 0.48], dur: 11, to: '/shop/drawer', label: '서랍장' },
-  { id: 'lounge', C: LoungeChair, desk: [400, 330, -4, 0.98], mobile: [20, 440, -5, 0.68], dur: 10, to: '/shop/chair', label: '라운지 체어' },
-  { id: 'table', C: WavyTable, desk: [880, 520, 0, 0.62], mobile: [235, 570, 0, 0.55], dur: 12, to: '/shop/table', label: '식탁' },
+  { id: 'sofa', C: ModularSofa, desk: [800, 300, 0, 0.78], mobile: [55, 270, 0, 0.42], dur: 9, to: '/shop/sofa', label: '소파' },
+  { id: 'stool', C: Stool, desk: [745, 540, 6, 0.62], mobile: [325, 305, 6, 0.38], dur: 7, to: '/shop/chair', label: '스툴' },
+  { id: 'armchair', C: FrameArmchair, desk: [1200, 380, 8, 0.72], mobile: [415, 255, 8, 0.36], dur: 8, to: '/shop/chair', label: '암체어' },
+  { id: 'sideboard', C: Sideboard, desk: [70, 470, -2, 0.72], mobile: [405, 480, -3, 0.36], dur: 11, to: '/shop/drawer', label: '서랍장' },
+  { id: 'lounge', C: LoungeChair, desk: [400, 330, -4, 0.98], mobile: [55, 445, -5, 0.5], dur: 10, to: '/shop/chair', label: '라운지 체어' },
+  { id: 'table', C: WavyTable, desk: [880, 520, 0, 0.62], mobile: [230, 530, 0, 0.42], dur: 12, to: '/shop/table', label: '식탁' },
 ];
 
-// 배치를 바꿨으니 예전에 저장된 자리는 쓰지 않도록 이름에 v3 을 붙였어요
-const storeKey = (mode) => `tone-and-room:hero-layout-v3${mode === 'mobile' ? '-mobile' : ''}`;
+// 배치를 바꿨으니 예전에 저장된 자리는 쓰지 않도록 이름에 v4 를 붙였어요
+const storeKey = (mode) => `tone-and-room:hero-layout-v4${mode === 'mobile' ? '-mobile' : ''}`;
 const initialLayout = (mode) => Object.fromEntries(ITEMS.map((it) => [it.id, { x: it[mode][0], y: it[mode][1] }]));
 function loadLayout(mode) {
   try {
