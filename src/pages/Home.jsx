@@ -1,12 +1,12 @@
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import HeroCollage from '../components/HeroCollage.jsx';
 import WorkCard from '../components/WorkCard.jsx';
 import { Stars } from '../components/ReviewCard.jsx';
-import CategoryStrip from '../components/CategoryStrip.jsx';
 import Carousel from '../components/Carousel.jsx';
 import ProductCard from '../components/ProductCard.jsx';
 import { PRODUCTS } from '../data/products.js';
-import { COMBOS } from '../data/colors.js';
+import { COLORS, COMBOS, FABRICS, WOODS } from '../data/colors.js';
 import Photo from '../components/Photo.jsx';
 import { photo } from '../data/photos.js';
 import { itemLink } from '../data/rooms.js';
@@ -20,54 +20,131 @@ const SERVICES = [
   { t: '하자 보증 2년', d: '제작 하자가 생기면 무상으로 고치거나 교환해 드려요.' },
 ];
 
+// 어두운 소개 구역: 아래 칩을 누르면 가운데 사진과 설명이 바뀌어요
+const CRAFT = [
+  { k: '맞춤 치수', photo: 'work-2', t: '벽과 벽 사이 113cm에도 꼭 맞게', d: '서랍장과 식탁은 1cm 단위로 가로·깊이·높이를 정해 주문해요.' },
+  { k: '부분별 컬러', photo: 'work-6', t: '쿠션은 머스타드, 프레임은 월넛', d: '몸통 · 쿠션 · 다리 · 서랍 한 칸까지 부분마다 다른 색과 소재를 골라요.' },
+  { k: '공방 제작', photo: 'combo-wood', t: '주문서 그대로, 한 점씩', d: '결제 후 공방에서 3~6주 동안 입력한 치수와 색 그대로 만들어요.' },
+  { k: '오래 쓰는 원목', photo: 'work-8', t: '원목 결을 살린 마감', d: '오크 · 월넛 · 티크 등 원목 8종 중에서 다리와 프레임을 골라요.' },
+];
+
 const avgRating = REVIEWS.reduce((t, r) => t + r.rating, 0) / REVIEWS.length;
 
 export default function Home() {
+  const [craft, setCraft] = useState(0);
+  const c = CRAFT[craft];
   return (
     <>
-      {/* 0. 맨 위 히어로: 소재별 가구 실루엣 콜라주 */}
+      {/* 1. 맨 위 히어로: 큰 글자 + 끌어서 배치하는 가구 */}
       <HeroCollage />
 
-      {/* 2. 카테고리 타일 */}
-      <section className="section tight">
+      {/* 2. 가구 고르기: 종류 칩 + 제품 카드 */}
+      <section className="section home-products">
         <div className="container">
-          <h2 className="section-title">어떤 가구가 필요하세요?</h2>
-          <CategoryStrip />
-        </div>
-      </section>
-
-      {/* 3. 가구 한눈에 보기 */}
-      <section className="section alt">
-        <div className="container">
-          <div className="section-head">
-            <div>
-              <h2 className="section-title">치수와 색을 정해 만드는 가구</h2>
-              <p className="muted small">가구를 고르고, 부분마다 색과 소재를 바꿔 내 방에 맞게 주문해요.</p>
-            </div>
-            <Link to="/shop" className="link-more">가구 전체 보기 →</Link>
+          <div className="hp-bar">
+            <nav className="pill-row" aria-label="가구 종류">
+              <Link to="/shop" className="pill on">전체</Link>
+              {PRODUCTS.map((p) => (
+                <Link key={p.id} to={`/shop?cat=${encodeURIComponent(p.category)}`} className="pill">{p.category}</Link>
+              ))}
+            </nav>
+            <Link to="/shop" className="pill dark">가구 전체 보기</Link>
           </div>
           <div className="grid-4">
             {PRODUCTS.map((p) => <ProductCard key={p.id} product={p} />)}
           </div>
+          <div className="hp-note">
+            <p className="muted small">가구를 고르고, 부분마다 색과 소재를 바꿔 내 방에 맞게 주문해요.</p>
+            <ol className="hp-steps" aria-label="주문 순서">
+              {['가구 고르기', '치수 정하기', '컬러 조합', '제작 · 설치'].map((s, i) => (
+                <li key={s}><span>{String(i + 1).padStart(2, '0')}</span>{s}</li>
+              ))}
+            </ol>
+          </div>
         </div>
       </section>
 
-      {/* 5. 컬러 아이디어 */}
-      <section className="section">
+      {/* 3. 어두운 모카 바탕 소개 구역 */}
+      <section className="craft" aria-labelledby="craft-title">
+        <div className="container craft-grid">
+          <div className="craft-cell craft-head">
+            <h2 id="craft-title">
+              치수와 색을 고르면 <span>하나뿐인 가구가 돼요</span>
+            </h2>
+          </div>
+
+          <div className="craft-cell craft-side">
+            <p>기성품 크기에 방을 맞추지 마세요. 내 방에 맞는 크기와 색으로 처음부터 만들어요.</p>
+            <div className="craft-chips" role="tablist" aria-label="만드는 방식">
+              {CRAFT.map((x, i) => (
+                <button
+                  key={x.k}
+                  type="button"
+                  role="tab"
+                  aria-selected={craft === i}
+                  className={craft === i ? 'on' : ''}
+                  onClick={() => setCraft(i)}
+                >
+                  {x.k}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <figure className="craft-cell craft-card" role="tabpanel" aria-live="polite">
+            <div className="craft-photo">
+              <Photo key={c.photo} src={photo(c.photo)} alt={c.t} />
+            </div>
+            <figcaption>
+              <b>{c.t}</b>
+              <span>{c.d}</span>
+            </figcaption>
+          </figure>
+
+          <div className="craft-cell craft-side right">
+            <div className="craft-thumbs">
+              {CRAFT.map((x, i) => (
+                <button key={x.k} type="button" className={craft === i ? 'on' : ''} onClick={() => setCraft(i)} aria-label={`${x.k} 사진 보기`}>
+                  <Photo src={photo(x.photo)} alt="" />
+                </button>
+              ))}
+            </div>
+            <dl className="craft-stats">
+              <div><dt>도장 컬러</dt><dd>{COLORS.length}</dd></div>
+              <div><dt>원목 · 금속</dt><dd>{WOODS.length}</dd></div>
+              <div><dt>패브릭 · 가죽</dt><dd>{FABRICS.length}</dd></div>
+            </dl>
+          </div>
+
+          <div className="craft-cell craft-foot">
+            <p>모든 가구는 주문서 그대로 만들어, 도착한 날부터 2년 동안 무상으로 보증해요.</p>
+            <Link to="/about" className="link-more">TONE &amp; ROOM 이야기 →</Link>
+          </div>
+        </div>
+      </section>
+
+      {/* 4. 컬러 아이디어: 가운데 제목 + 캐러셀 (첫 칸은 짙은 안내 카드) */}
+      <section className="section ideas">
         <div className="container">
-          <div className="section-head">
-            <h2 className="section-title">인테리어 톤별 컬러 아이디어</h2>
-            <Link to="/color" className="link-more">컬러 전체 보기 →</Link>
+          <div className="center-head">
+            <h2 className="section-title">집의 톤에 맞춘 컬러 아이디어</h2>
+            <p className="muted">벽과 바닥 색에 어울리는 조합을 골라 두었어요. 누르면 그 조합으로 바로 만들어 볼 수 있어요.</p>
           </div>
           <Carousel label="컬러 조합">
-            {COMBOS.map((c) => (
-              <Link key={c.title} to={itemLink(comboLook(c))} className="card idea-card">
+            <Link to="/color" className="idea-lead">
+              <span className="eyebrow">COLOR</span>
+              <b>톤별 조합 {COMBOS.length}가지</b>
+              <span>도장 · 원목 · 원단 컬러를 한눈에 보고 직접 섞어 보세요.</span>
+              <em>컬러 전체 보기 →</em>
+            </Link>
+            {COMBOS.map((x) => (
+              <Link key={x.title} to={itemLink(comboLook(x))} className="card idea-card">
                 <div className="card-media">
-                  <Photo src={photo(c.photo)} alt={c.title} />
+                  <Photo src={photo(x.photo)} alt={x.title} />
                 </div>
                 <div className="card-body">
-                  <h3>{c.title}</h3>
-                  <p className="muted small">{c.desc}</p>
+                  <h3>{x.title}</h3>
+                  <p className="muted small">{x.desc}</p>
                 </div>
               </Link>
             ))}
@@ -75,7 +152,7 @@ export default function Home() {
         </div>
       </section>
 
-      {/* 6. 고객 집에 놓인 가구 + 그 고객의 후기 */}
+      {/* 5. 고객 집에 놓인 가구 + 그 고객의 후기 */}
       <section className="section alt">
         <div className="container">
           <div className="section-head">
@@ -96,10 +173,10 @@ export default function Home() {
         </div>
       </section>
 
-      {/* 7. 서비스 */}
+      {/* 6. 서비스 */}
       <section className="section">
         <div className="container">
-          <h2 className="section-title">주문부터 설치까지 함께해요</h2>
+          <h2 className="section-title center">주문부터 설치까지 함께해요</h2>
           {/* 서랍장 모양 프레임: 상판 · 몸통(서랍 4칸) · 다리 */}
           <div className="dresser">
             <div className="dresser-top" aria-hidden="true" />

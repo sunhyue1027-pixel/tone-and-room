@@ -1,4 +1,5 @@
-// 홈 맨 위 히어로: 흰 바탕 위에 여러 소재(부클레·원목·리넨)로 오려 낸 가구 실루엣이 흩어져 있고, 가운데 큰 헤드라인.
+// 홈 맨 위 히어로: 웜 베이지 벽 위에 화면 폭을 꽉 채운 큰 TONE & ROOM 글자, 그 앞에 여러 소재(부클레·원목·리넨)로
+// 오려 낸 가구 실루엣이 놓이고, 왼쪽 아래 작은 카드에 헤드라인과 버튼이 있어요.
 // 가구는 천천히 떠다니고, 끌어서 원하는 자리로 옮기며 배치해 볼 수 있어요. 두 번 누르면 그 가구로 이동해요.
 // 옮긴 배치는 이 브라우저에 저장되고, '처음 배치로'를 누르면 되돌아가요.
 import { useEffect, useRef, useState } from 'react';
@@ -166,18 +167,19 @@ export const Stool = () => (
 );
 
 // 처음 배치: desk = PC, mobile = 휴대폰. [x, y, 회전, 크기]
-// PC: 큼직하게, 일부는 화면 끝에 걸치고 살짝 기울여 재미있게. 가구끼리 겹치지 않고 가운데 헤드라인은 비워 둡니다.
-// 모바일: 헤드라인(가운데) 위아래 띠에 세 개씩, 모두 화면 안에 보이게.
+// PC: 위쪽 큰 글자의 아랫부분에 살짝 걸치게 가운데~오른쪽에 모아 두고, 왼쪽 아래 카드 자리는 비워 둡니다.
+// 모바일: 위 글자와 아래 카드 사이 띠에 두 줄로, 모두 화면 안에 보이게.
 const ITEMS = [
-  { id: 'sofa', C: ModularSofa, desk: [260, 0, 0, 0.9], mobile: [-50, 40, 0, 0.5], dur: 9, to: '/shop/sofa', label: '소파' },
-  { id: 'stool', C: Stool, desk: [810, 70, 6, 0.75], mobile: [290, 80, 6, 0.55], dur: 7, to: '/shop/chair', label: '스툴' },
-  { id: 'armchair', C: FrameArmchair, desk: [1110, 20, 10, 0.8], mobile: [440, 30, 10, 0.45], dur: 8, to: '/shop/chair', label: '암체어' },
-  { id: 'sideboard', C: Sideboard, desk: [1185, 345, -3, 0.78], mobile: [395, 740, -3, 0.45], dur: 11, to: '/shop/drawer', label: '서랍장' },
-  { id: 'lounge', C: LoungeChair, desk: [-60, 150, -6, 1.05], mobile: [-25, 715, -6, 0.42], dur: 10, to: '/shop/chair', label: '라운지 체어' },
-  { id: 'table', C: WavyTable, desk: [120, 560, 0, 0.7], mobile: [160, 760, 0, 0.45], dur: 12, to: '/shop/table', label: '식탁' },
+  { id: 'sofa', C: ModularSofa, desk: [800, 300, 0, 0.78], mobile: [40, 170, 0, 0.42], dur: 9, to: '/shop/sofa', label: '소파' },
+  { id: 'stool', C: Stool, desk: [745, 540, 6, 0.62], mobile: [320, 200, 6, 0.45], dur: 7, to: '/shop/chair', label: '스툴' },
+  { id: 'armchair', C: FrameArmchair, desk: [1200, 380, 8, 0.72], mobile: [420, 150, 8, 0.4], dur: 8, to: '/shop/chair', label: '암체어' },
+  { id: 'sideboard', C: Sideboard, desk: [60, 330, -2, 0.72], mobile: [400, 360, -3, 0.38], dur: 11, to: '/shop/drawer', label: '서랍장' },
+  { id: 'lounge', C: LoungeChair, desk: [430, 330, -4, 0.98], mobile: [20, 320, -5, 0.5], dur: 10, to: '/shop/chair', label: '라운지 체어' },
+  { id: 'table', C: WavyTable, desk: [880, 520, 0, 0.62], mobile: [200, 400, 0, 0.42], dur: 12, to: '/shop/table', label: '식탁' },
 ];
 
-const storeKey = (mode) => `tone-and-room:hero-layout${mode === 'mobile' ? '-mobile' : ''}`;
+// 배치를 바꿨으니 예전에 저장된 자리는 쓰지 않도록 이름에 v2 를 붙였어요
+const storeKey = (mode) => `tone-and-room:hero-layout-v2${mode === 'mobile' ? '-mobile' : ''}`;
 const initialLayout = (mode) => Object.fromEntries(ITEMS.map((it) => [it.id, { x: it[mode][0], y: it[mode][1] }]));
 function loadLayout(mode) {
   try {
@@ -250,6 +252,8 @@ export default function HeroCollage() {
 
   return (
     <section className="hero-collage" aria-label="TONE & ROOM 소개">
+      {/* 벽 · 바닥은 CSS 배경, 큰 글자는 그 위, 가구(svg)는 글자 앞에 놓여요 */}
+      <p className="hc-wordmark" aria-hidden="true">TONE&amp;ROOM</p>
       <svg
         ref={svgRef}
         className="hc-art"
@@ -260,7 +264,6 @@ export default function HeroCollage() {
         onPointerCancel={onUp}
       >
         <Patterns />
-        <rect width={VB_W} height={VB_H} fill="var(--yellow)" />
         {order.map((id) => {
           const i = ITEMS.findIndex((it) => it.id === id);
           const { C, dur, to, label } = ITEMS[i];
@@ -287,13 +290,9 @@ export default function HeroCollage() {
         })}
       </svg>
       <div className="hc-copy">
-        <p className="hc-eyebrow">TONE &amp; ROOM · 맞춤 컬러 가구</p>
-        <h1>
-          Your Tone,
-          <br />
-          Your Room.
-        </h1>
-        <p className="hc-sub">내 방의 치수와 취향 그대로, 하나씩 만드는 컬러 가구</p>
+        <p className="hc-eyebrow">맞춤 컬러 가구</p>
+        <h1>Your Tone,<br />Your Room.</h1>
+        <p className="hc-sub">내 방의 치수와 취향 그대로, 한 점씩 만드는 컬러 가구</p>
         <div className="row-gap hc-actions">
           <Link to="/shop" className="btn hc-primary">지금 조합해 보기</Link>
           <Link to="/color" className="btn hc-ghost">컬러 둘러보기</Link>

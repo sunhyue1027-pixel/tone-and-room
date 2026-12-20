@@ -188,9 +188,9 @@ export function FurnitureBody({ productId, x, floor, scale, size, colors, onPart
   );
 }
 
-// 가구 뒤 배경은 모두 흰색 (wall 값은 예전 호환용으로만 받고 쓰지 않아요)
-const BG = '#FFFFFF';
-const FLOOR_BG = '#FFFFFF';
+// 가구 뒤 배경은 모두 사이트 바탕과 같은 밝은 크림색 (wall 값은 예전 호환용으로만 받고 쓰지 않아요)
+const BG = '#FAF6F0';
+const FLOOR_BG = '#FAF6F0';
 
 export default function FurniturePreview({ productId, size, colors, showDims = true, numbers = false, onPart, active, title }) {
   const product = getProduct(productId);
