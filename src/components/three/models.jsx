@@ -27,7 +27,7 @@ function Part({ id, ctx, children }) {
   );
 }
 
-const mat = (ctx, id, kind = 'paint') => makeMaterial(getColor(ctx.colors[id]), kind, ctx.active === id);
+const mat = (ctx, id, kind = 'paint') => makeMaterial(getColor(ctx.colors[id]), kind);
 
 // 위가 둥근 판 모양(의자 등받이, 식탁 상판)
 function roundedShape(w, h, rTop, rBottom) {

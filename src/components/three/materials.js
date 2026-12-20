@@ -133,13 +133,13 @@ function leatherTexture() {
  * 재질 만들기
  * @param color  { id, hex } 컬러 데이터
  * @param kind   'paint' | 'fabric' — 이 부분이 원래 어떤 소재인지
- * @param active 지금 고르는 부분이면 살짝 빛나게
+ * 지금 고르는 부분도 빛·틴트를 더하지 않아요: 고른 색이 다른 부분과 똑같이, 실제 색 그대로 보이게
  */
-export function makeMaterial(color, kind, active) {
-  const key = `${color.id}-${kind}-${active ? 1 : 0}`;
+export function makeMaterial(color, kind) {
+  const key = `${color.id}-${kind}`;
   return memo(key, () => {
-    const emissive = new THREE.Color(active ? '#2b4fb3' : '#000000');
-    const emissiveIntensity = active ? 0.08 : 0;
+    const emissive = new THREE.Color('#000000');
+    const emissiveIntensity = 0;
     if (WOOD_IDS.has(color.id)) {
       return new THREE.MeshStandardMaterial({ map: woodTexture(color.hex), roughness: 0.62, metalness: 0, emissive, emissiveIntensity });
     }

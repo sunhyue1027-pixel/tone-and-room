@@ -365,9 +365,8 @@ textarea:focus { outline: 0; border-color: var(--navy); }
 }
 
 /* ───── 부분별 컬러 조합 · 사이즈 카드 ───── */
+/* 고르는 중인 부분도 밝기·빛 효과 없이 실제 색 그대로 보여요 */
 .preview-svg.pickable .part { cursor: pointer; }
-.preview-svg.pickable .part:hover { filter: brightness(1.06); }
-.preview-svg.pickable .part.active { filter: drop-shadow(0 0 0.5px #3b2f2a) drop-shadow(0 0 3px rgba(196, 106, 74, 0.9)); }
 .stage-hint { margin: 10px 0 0; font-size: 0.85rem; color: var(--muted); }
 .stage-hint b { color: var(--ink); }
 .part-tabs { margin-bottom: 12px; }
