@@ -58,7 +58,6 @@ function Configurator({ product }) {
   const [input, setInput] = useState(initInput);
   const [rawColors, setRawColors] = useState(() => decodeColors(params.get('c')));
   const [activePart, setActivePart] = useState(null);
-  const [memo, setMemo] = useState('');
   const [qty, setQty] = useState(1);
   const [toast, setToast] = useState('');
   const [use3D] = useState(hasWebGL);
@@ -83,6 +82,8 @@ function Configurator({ product }) {
   const allowed = (p, id) => !(p.fabric && isWood(id));
   const sameTargets = parts.filter((p) => !p.wood && p.id !== active.id && allowed(p, colors[active.id]));
   const isDrawer = product.id === 'drawer';
+  // 의자 · 소파는 정해진 사이즈로만 만들어서 치수 표시가 필요 없어요
+  const showDims = product.sizeMode === 'custom';
 
   const setPartColor = (partId, colorId) => setRawColors({ ...colors, [partId]: colorId });
   const applyToAll = (filter) => {
@@ -115,7 +116,7 @@ function Configurator({ product }) {
 
   const addToCart = (goCart) => {
     if (!valid) return;
-    add({ productId: product.id, size, colors, qty, memo: memo.trim() });
+    add({ productId: product.id, size, colors, qty });
     if (goCart) navigate('/cart');
     else flash('장바구니에 담았어요');
   };
@@ -151,166 +152,157 @@ function Configurator({ product }) {
         <p className="muted small">{product.summary}</p>
       </header>
 
-      {/* 가운데 크게: 가구 미리보기 */}
-      <section className="cfg-stage" aria-label="미리보기">
-        <div className={`stage-frame ${use3D ? 'stage-3d' : ''}`}>
-          {use3D ? (
-            <Suspense fallback={<div className="stage-loading">3D 가구를 불러오는 중…</div>}>
-              <Stage3D productId={product.id} size={size} colors={colors} onPart={setActivePart} active={active.id} resetKey={resetKey} />
-            </Suspense>
-          ) : (
-            <FurniturePreview productId={product.id} size={size} colors={colors} numbers={isDrawer} onPart={setActivePart} active={active.id} />
-          )}
-          {use3D && <button className="stage-reset" onClick={() => setResetKey((k) => k + 1)}>처음 각도로</button>}
-          <p className="stage-hint-overlay">
-            {use3D ? '드래그해서 돌려 보고, ' : ''}바꾸고 싶은 부분을 눌러 고르세요
-          </p>
-        </div>
-      </section>
+      <div className="cfg-main">
+        {/* 오른쪽(모바일은 맨 위): 가구 미리보기 */}
+        <section className="cfg-stage" aria-label="미리보기">
+          <div className={`stage-frame ${use3D ? 'stage-3d' : ''}`}>
+            {use3D ? (
+              <Suspense fallback={<div className="stage-loading">3D 가구를 불러오는 중…</div>}>
+                <Stage3D productId={product.id} size={size} colors={colors} onPart={setActivePart} active={active.id} resetKey={resetKey} showDims={showDims} />
+              </Suspense>
+            ) : (
+              <FurniturePreview productId={product.id} size={size} colors={colors} numbers={isDrawer} onPart={setActivePart} active={active.id} showDims={showDims} />
+            )}
+            {use3D && <button className="stage-reset" onClick={() => setResetKey((k) => k + 1)}>처음 각도로</button>}
+            <p className="stage-hint-overlay">
+              {use3D ? '드래그해서 돌려 보고, ' : ''}바꾸고 싶은 부분을 눌러 고르세요
+            </p>
+          </div>
+        </section>
 
-      {/* 바로 밑: 부분 고르기 + 컬러 나열 (한 화면에) */}
-      <section className="cfg-colors" aria-label="컬러 조합">
-        <div className="part-row" role="tablist" aria-label="색을 바꿀 부분">
-          {isDrawer ? (
-            <>
-              <div className="drawer-map mini" style={{ gridTemplateColumns: `repeat(${cols}, 1fr)` }} role="group" aria-label="서랍 번호">
-                {parts.filter((p) => p.drawer).map((p) => (
-                  <button
-                    key={p.id}
-                    className={`drawer-cell ${active.id === p.id ? 'on' : ''}`}
-                    style={{ background: swatchBg(getColor(colors[p.id])) }}
-                    onClick={() => setActivePart(p.id)}
-                    aria-label={`${p.name}, ${getColor(colors[p.id]).name}`}
-                    aria-pressed={active.id === p.id}
-                  >
-                    <span>{p.short}</span>
+        {/* 왼쪽: 컬러 → 사이즈 → 가격 · 주문을 한 줄기로 */}
+        <div className="cfg-side">
+          <section className="cfg-colors" aria-label="컬러 조합">
+            <h2 className="cfg-label">컬러</h2>
+            <div className="part-row" role="tablist" aria-label="색을 바꿀 부분">
+              {isDrawer ? (
+                <>
+                  <div className="drawer-map mini" style={{ gridTemplateColumns: `repeat(${cols}, 1fr)` }} role="group" aria-label="서랍 번호">
+                    {parts.filter((p) => p.drawer).map((p) => (
+                      <button
+                        key={p.id}
+                        className={`drawer-cell ${active.id === p.id ? 'on' : ''}`}
+                        style={{ background: swatchBg(getColor(colors[p.id])) }}
+                        onClick={() => setActivePart(p.id)}
+                        aria-label={`${p.name}, ${getColor(colors[p.id]).name}`}
+                        aria-pressed={active.id === p.id}
+                      >
+                        <span>{p.short}</span>
+                      </button>
+                    ))}
+                  </div>
+                  {parts.filter((p) => !p.drawer).map((p) => (
+                    <button key={p.id} role="tab" aria-selected={active.id === p.id} className={`chip ${active.id === p.id ? 'on' : ''}`} onClick={() => setActivePart(p.id)}>
+                      <i style={{ background: swatchBg(getColor(colors[p.id])) }} /> {p.name}
+                    </button>
+                  ))}
+                </>
+              ) : (
+                parts.map((p) => (
+                  <button key={p.id} role="tab" aria-selected={active.id === p.id} className={`chip ${active.id === p.id ? 'on' : ''}`} onClick={() => setActivePart(p.id)}>
+                    <i style={{ background: swatchBg(getColor(colors[p.id])) }} /> {p.name}
                   </button>
-                ))}
-              </div>
-              {parts.filter((p) => !p.drawer).map((p) => (
-                <button key={p.id} role="tab" aria-selected={active.id === p.id} className={`chip ${active.id === p.id ? 'on' : ''}`} onClick={() => setActivePart(p.id)}>
-                  <i style={{ background: swatchBg(getColor(colors[p.id])) }} /> {p.name}
+                ))
+              )}
+            </div>
+
+            <p className="active-label">
+              <span><b>{active.name}</b> · {activeColor.name}</span>
+              {sameTargets.length > 0 && (
+                <button className="link-btn" onClick={() => applyToAll((p) => sameTargets.includes(p))}>
+                  {isDrawer && active.drawer ? '모든 서랍·몸체에도 적용' : '다른 부분에도 같은 소재 적용'}
+                </button>
+              )}
+            </p>
+
+            {/* 톤 이름은 왼쪽에, 그 톤의 색은 한 줄로 */}
+            <div className="palette-list">
+              {palette.map(({ tone, list }) => (
+                <div key={tone} className="palette-row">
+                  <span className="tone-label">{tone}</span>
+                  <div className="swatches">
+                    {list.map((c) => (
+                      <button
+                        key={c.id}
+                        className={`swatch ${colors[active.id] === c.id ? 'on' : ''}`}
+                        style={{ background: swatchBg(c) }}
+                        onClick={() => setPartColor(active.id, c.id)}
+                        aria-label={`${active.name} 색: ${c.name}`}
+                        aria-pressed={colors[active.id] === c.id}
+                        data-name={c.name}
+                      />
+                    ))}
+                  </div>
+                </div>
+              ))}
+            </div>
+            <p className="muted small cfg-note">화면의 색은 모니터에 따라 조금 다르게 보일 수 있어요. <Link to={sampleLink(Object.values(colors))} className="text-link">고른 색 샘플칩 무료로 받기 →</Link></p>
+          </section>
+
+          {/* 사이즈: 한 줄로 간단하게 */}
+          <section className="cfg-size" id="cfg-size" aria-label="사이즈">
+            <h2 className="cfg-label">사이즈 <span className="muted small">가로 × 깊이 × 높이(cm)</span></h2>
+            <div className="size-chips" role="radiogroup" aria-label="사이즈">
+              {product.sizes.map((s, i) => (
+                <button key={s.label} role="radio" aria-checked={choice === String(i)} className={`size-chip ${choice === String(i) ? 'on' : ''}`} onClick={() => pickSize(String(i))}>
+                  <b>{s.label}</b>
+                  <span>{s.w}×{s.d}×{s.h}</span>
                 </button>
               ))}
-            </>
-          ) : (
-            parts.map((p) => (
-              <button key={p.id} role="tab" aria-selected={active.id === p.id} className={`chip ${active.id === p.id ? 'on' : ''}`} onClick={() => setActivePart(p.id)}>
-                <i style={{ background: swatchBg(getColor(colors[p.id])) }} /> {p.name}
-              </button>
-            ))
-          )}
-        </div>
-
-        <p className="active-label">
-          <b>{active.name}</b> · {activeColor.name}
-          {sameTargets.length > 0 && (
-            <button className="link-btn" onClick={() => applyToAll((p) => sameTargets.includes(p))}>
-              {isDrawer && active.drawer ? '모든 서랍·몸체에도 적용' : '다른 부분에도 같은 소재 적용'}
-            </button>
-          )}
-        </p>
-
-        <div className="palette-flow">
-          {palette.map(({ tone, list }) => (
-            <div key={tone} className="swatch-group">
-              <span className="tone-label">{tone}</span>
-              <div className="swatches">
-                {list.map((c) => (
-                  <button
-                    key={c.id}
-                    className={`swatch ${colors[active.id] === c.id ? 'on' : ''}`}
-                    style={{ background: swatchBg(c) }}
-                    onClick={() => setPartColor(active.id, c.id)}
-                    aria-label={`${active.name} 색: ${c.name}`}
-                    aria-pressed={colors[active.id] === c.id}
-                    data-name={c.name}
-                  />
-                ))}
-              </div>
+              {product.sizeMode === 'custom' && (
+                <button role="radio" aria-checked={custom} className={`size-chip ${custom ? 'on' : ''}`} onClick={() => pickSize('custom')}>
+                  <b>직접 입력</b>
+                  <span>1cm 단위</span>
+                </button>
+              )}
             </div>
-          ))}
-        </div>
-      </section>
-
-      {/* 컬러 바로 밑: 가격 */}
-      <section className="cfg-price" aria-label="가격">
-        <div className="price-info">
-          <p className="summary-spec">
-            {findPreset(product, size)?.label ?? '맞춤 사이즈'} {size.w}×{size.d}×{size.h}cm ·{' '}
-            <a href="#cfg-size" className="link-btn">사이즈 바꾸기</a>
-          </p>
-          <p className="summary-price">{won(unitPrice * qty)}</p>
-          <p className="muted small">
-            컬러·마감 추가 금액 없음 · 제작 {product.leadTime}
-          </p>
-        </div>
-        <div className="summary-actions">
-          <div className="qty" aria-label="수량">
-            <button onClick={() => setQty((q) => Math.max(1, q - 1))} aria-label="수량 줄이기">−</button>
-            <span>{qty}</span>
-            <button onClick={() => setQty((q) => Math.min(10, q + 1))} aria-label="수량 늘리기">+</button>
-          </div>
-          <button className="btn" disabled={!valid} onClick={() => addToCart(false)}>장바구니 담기</button>
-          <button className="btn primary" disabled={!valid} onClick={() => addToCart(true)}>바로 주문</button>
-        </div>
-        <button className="link-btn share" onClick={copyLink}>내 조합 링크 복사해서 저장·공유하기</button>
-        {!valid && <p className="error-text">사이즈를 제작 가능한 범위로 입력해 주세요.</p>}
-      </section>
-
-      {/* 아래: 사이즈 · 요청 사항 */}
-      <div className="cfg-more">
-        <section className="step" id="cfg-size">
-          <h2><b>사이즈</b></h2>
-          <p className="muted small">{product.sizeMode === 'fixed' ? `${product.category}는 아래 두 가지 사이즈로만 제작해요.` : '기본 평균 사이즈'}</p>
-          <div className="size-cards" role="radiogroup" aria-label="사이즈">
-            {product.sizes.map((s, i) => (
-              <button key={s.label} role="radio" aria-checked={choice === String(i)} className={`size-card ${choice === String(i) ? 'on' : ''}`} onClick={() => pickSize(String(i))}>
-                <b>{s.label}</b>
-                <span>{s.w} × {s.d} × {s.h}cm</span>
-                <em>{won(s.price)}</em>
-              </button>
-            ))}
-          </div>
-          {product.sizeMode === 'custom' && (
-            <div className={`custom-size ${custom ? 'on' : ''}`}>
-              <button className="custom-head" role="radio" aria-checked={custom} onClick={() => pickSize('custom')}>
-                <b>원하시는 사이즈는 작성해주세요</b>
-                <span className="muted small">가로·깊이·높이를 cm로 적어 주세요</span>
-              </button>
-              <div className="dims-grid">
+            {product.sizeMode === 'custom' && custom && (
+              <div className="dims-inline">
                 {['w', 'd', 'h'].map((k) => {
                   const [min, max] = product.range[k];
                   return (
-                    <label key={k} className={`dim-field ${errors[k] ? 'error' : ''}`}>
+                    <label key={k} className={`dim-mini ${errors[k] ? 'error' : ''}`}>
                       <span>{DIM_LABEL[k]}</span>
-                      <div className="input-unit">
-                        <input inputMode="numeric" value={input[k]} onFocus={() => setChoice('custom')} onChange={(e) => setDim(k, e.target.value)} aria-invalid={!!errors[k]} aria-describedby={`hint-${k}`} />
-                        <em>cm</em>
-                      </div>
-                      <small id={`hint-${k}`}>{errors[k] || `${min}~${max}cm`}</small>
+                      <input inputMode="numeric" value={input[k]} onChange={(e) => setDim(k, e.target.value)} aria-invalid={!!errors[k]} aria-describedby={`hint-${k}`} />
+                      <small id={`hint-${k}`}>{errors[k] || `${min}~${max}`}</small>
                     </label>
                   );
                 })}
               </div>
-            </div>
-          )}
-        </section>
+            )}
+            {product.sizeMode === 'custom' && (
+              <details className="measure-tip">
+                <summary>치수 재는 법</summary>
+                <ol>
+                  <li>가구가 놓일 자리의 가로 폭을 벽에서 벽까지 잽니다.</li>
+                  <li>걸레받이, 콘센트, 창틀처럼 튀어나온 부분을 빼고 깊이를 잽니다.</li>
+                  <li>창문 아래나 선반 밑이라면 높이 제한을 확인합니다.</li>
+                  <li>문이나 서랍이 열릴 공간으로 5cm 정도 여유를 둡니다.</li>
+                </ol>
+              </details>
+            )}
+          </section>
 
-        <section className="step">
-          <h2><b>요청 사항</b> <span className="muted small">선택</span></h2>
-          <textarea value={memo} onChange={(e) => setMemo(e.target.value.slice(0, 200))} placeholder="예: 벽 쪽 뒷면은 마감하지 않아도 돼요" rows={4} />
-          <details className="measure-tip">
-            <summary>치수 재는 법</summary>
-            <ol>
-              <li>가구가 놓일 자리의 가로 폭을 벽에서 벽까지 잽니다.</li>
-              <li>걸레받이, 콘센트, 창틀처럼 튀어나온 부분을 빼고 깊이를 잽니다.</li>
-              <li>창문 아래나 선반 밑이라면 높이 제한을 확인합니다.</li>
-              <li>문이나 서랍이 열릴 공간으로 5cm 정도 여유를 둡니다.</li>
-            </ol>
-          </details>
-          <p className="muted small">화면의 색은 모니터에 따라 실제와 조금 다르게 보일 수 있어요. <Link to={sampleLink(Object.values(colors))} className="text-link">지금 고른 색 샘플칩 무료로 받기 →</Link></p>
-        </section>
+          {/* 가격 · 주문 */}
+          <section className="cfg-price" aria-label="가격">
+            <div className="price-info">
+              <p className="summary-spec">{findPreset(product, size)?.label ?? '맞춤 사이즈'} · {size.w}×{size.d}×{size.h}cm · 제작 {product.leadTime}</p>
+              <p className="summary-price">{won(unitPrice * qty)}</p>
+              <p className="muted small">컬러·마감 추가 금액 없음</p>
+            </div>
+            <div className="summary-actions">
+              <div className="qty" aria-label="수량">
+                <button onClick={() => setQty((q) => Math.max(1, q - 1))} aria-label="수량 줄이기">−</button>
+                <span>{qty}</span>
+                <button onClick={() => setQty((q) => Math.min(10, q + 1))} aria-label="수량 늘리기">+</button>
+              </div>
+              <button className="btn" disabled={!valid} onClick={() => addToCart(false)}>장바구니 담기</button>
+              <button className="btn primary" disabled={!valid} onClick={() => addToCart(true)}>바로 주문</button>
+            </div>
+            <button className="link-btn share" onClick={copyLink}>내 조합 링크 복사해서 저장·공유하기</button>
+            {!valid && <p className="error-text">사이즈를 제작 가능한 범위로 입력해 주세요.</p>}
+          </section>
+        </div>
       </div>
 
       {/* 실물 사진: 대표 사진 + 이 가구가 놓인 고객 집 */}
