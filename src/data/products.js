@@ -19,7 +19,7 @@ export const PRODUCTS = [
     id: 'sofa',
     name: '소프트 소파',
     category: '소파',
-    summary: '몸통·쿠션·팔걸이·다리를 각각 다른 색으로 조합하는 소파',
+    summary: '몸통·쿠션, 팔걸이, 다리를 각각 다른 색으로 조합하는 소파',
     sizeMode: 'fixed',
     sizes: [
       { label: '2인', w: 160, d: 88, h: 80, price: 1050000 },

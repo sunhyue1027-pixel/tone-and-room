@@ -17,8 +17,8 @@ const FIXED_PARTS = {
     { id: 'legs', name: '원목 프레임', wood: true },
   ],
   sofa: [
-    { id: 'frame', name: '몸통', fabric: true },
-    { id: 'cushion', name: '쿠션', fabric: true },
+    // 몸통과 쿠션(등받이·좌석)은 한 번에 같은 색으로 바뀌어요
+    { id: 'frame', name: '몸통·쿠션', fabric: true },
     { id: 'arm', name: '팔걸이', fabric: true },
     { id: 'legs', name: '다리', wood: true },
   ],

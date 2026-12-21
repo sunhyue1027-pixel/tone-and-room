@@ -122,21 +122,21 @@ export function Sofa3D({ size, ctx }) {
         ))}
       </Part>
       <Part id="frame" ctx={ctx}>
-        <RoundedBox args={[W - 0.02, baseH, D]} radius={0.04} smoothness={4} position={[0, legH + baseH / 2, 0]} material={mat(ctx, 'frame', 'fabric')} castShadow receiveShadow />
-        <RoundedBox args={[innerW + 0.06, H - legH, backT]} radius={0.05} smoothness={4} position={[0, legH + (H - legH) / 2, -D / 2 + backT / 2]} material={mat(ctx, 'frame', 'fabric')} castShadow receiveShadow />
+        <RoundedBox args={[innerW + 0.04, baseH, D - 0.02]} radius={0.04} smoothness={4} position={[0, legH + baseH / 2, 0]} material={mat(ctx, 'frame', 'fabric')} castShadow receiveShadow />
+        <RoundedBox args={[innerW + 0.04, H - legH, backT]} radius={0.05} smoothness={4} position={[0, legH + (H - legH) / 2, -D / 2 + backT / 2]} material={mat(ctx, 'frame', 'fabric')} castShadow receiveShadow />
       </Part>
       <Part id="arm" ctx={ctx}>
         {[-1, 1].map((s) => (
           <RoundedBox key={s} args={[armW, armH - legH, D]} radius={0.06} smoothness={5} position={[s * (W / 2 - armW / 2), legH + (armH - legH) / 2, 0]} material={mat(ctx, 'arm', 'fabric')} castShadow receiveShadow />
         ))}
       </Part>
-      <Part id="cushion" ctx={ctx}>
+      <Part id="frame" ctx={ctx}>
         {Array.from({ length: seats }, (_, i) => {
           const x = -innerW / 2 + cw * (i + 0.5);
           return (
             <group key={i}>
-              <RoundedBox args={[cw - 0.012, seatT, cushD]} radius={0.05} smoothness={5} position={[x, seatY + seatT / 2, -D / 2 + backT + cushD / 2]} material={mat(ctx, 'cushion', 'fabric')} castShadow receiveShadow />
-              <RoundedBox args={[cw - 0.016, backCushH, 0.17]} radius={0.06} smoothness={5} position={[x, seatY + seatT + backCushH / 2, -D / 2 + backT + 0.07]} rotation={[-0.12, 0, 0]} material={mat(ctx, 'cushion', 'fabric')} castShadow receiveShadow />
+              <RoundedBox args={[cw - 0.012, seatT, cushD]} radius={0.05} smoothness={5} position={[x, seatY + seatT / 2, -D / 2 + backT + cushD / 2]} material={mat(ctx, 'frame', 'fabric')} castShadow receiveShadow />
+              <RoundedBox args={[cw - 0.016, backCushH, 0.17]} radius={0.06} smoothness={5} position={[x, seatY + seatT + backCushH / 2, -D / 2 + backT + 0.07]} rotation={[-0.12, 0, 0]} material={mat(ctx, 'frame', 'fabric')} castShadow receiveShadow />
             </group>
           );
         })}

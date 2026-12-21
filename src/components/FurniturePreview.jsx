@@ -162,11 +162,11 @@ function Sofa({ x, f, W, H, c, p, size, ctx }) {
       <Part id="frame" ctx={ctx}>
         <rect x={x - W / 2 + armW / 2} y={top} width={W - armW} height={f - legH - top} rx="14" fill={p.frame} />
       </Part>
-      <Part id="cushion" ctx={ctx}>
+      <Part id="frame" ctx={ctx}>
         {Array.from({ length: seats }, (_, i) => (
           <g key={i}>
-            <rect x={innerX + i * cw + 2} y={top + 4} width={cw - 4} height={seatTop - top - 2} rx="10" fill={p.cushion.startsWith("url") ? p.cushion : shade(c.cushion, 0.04)} />
-            <rect x={innerX + i * cw + 2} y={seatTop} width={cw - 4} height={(f - legH - seatTop) * 0.55} rx="8" fill={p.cushion.startsWith("url") ? p.cushion : shade(c.cushion, 0.12)} />
+            <rect x={innerX + i * cw + 2} y={top + 4} width={cw - 4} height={seatTop - top - 2} rx="10" fill={p.frame.startsWith("url") ? p.frame : shade(c.frame, 0.04)} />
+            <rect x={innerX + i * cw + 2} y={seatTop} width={cw - 4} height={(f - legH - seatTop) * 0.55} rx="8" fill={p.frame.startsWith("url") ? p.frame : shade(c.frame, 0.12)} />
           </g>
         ))}
       </Part>
