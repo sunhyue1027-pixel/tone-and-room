@@ -64,7 +64,7 @@ export default function Contact() {
       </section>
 
       <section className="section" id="consult">
-        <div className="container contact-grid">
+        <div className="container contact-single">
           <div className="panel">
             <h2>상담 신청</h2>
             {sent ? (
@@ -98,19 +98,14 @@ export default function Contact() {
                 <p className="muted small full demo-note">포트폴리오용 데모라 신청 내용은 실제로 전송되지 않아요.</p>
               </form>
             )}
+            {/* 간단한 연락처 */}
+            <ul className="contact-brief" aria-label="연락처">
+              <li><b>카카오톡</b><span>@toneandroom <span className="muted">(예시)</span></span></li>
+              <li><b>운영</b><span>평일 10:00–18:00 <span className="muted">· 점심 12:30–13:30 · 주말·공휴일 휴무</span></span></li>
+              <li><b>쇼룸</b><span>방문 상담은 예약제</span></li>
+            </ul>
           </div>
 
-          <div>
-            <div className="contact-info panel">
-              <h2>연락처</h2>
-              <dl>
-                <div><dt>카카오톡</dt><dd>@toneandroom <span className="muted small">(포트폴리오용 예시 ID)</span></dd></div>
-                <div><dt>운영 시간</dt><dd>평일 10:00 – 18:00 · 점심 12:30 – 13:30</dd></div>
-                <div><dt>쇼룸</dt><dd>방문 상담은 예약제로 운영해요</dd></div>
-                <div><dt>휴무</dt><dd>주말 · 공휴일</dd></div>
-              </dl>
-            </div>
-          </div>
         </div>
       </section>
 

@@ -1052,3 +1052,10 @@ a.card.product-card:hover, .product-card:has(a:hover) { transform: none; box-sha
   .cfg-side .cfg-price .summary-actions .qty { grid-column: 1 / -1; justify-self: start; height: 40px; }
   .cfg-side .cfg-price .summary-actions .btn { white-space: nowrap; }
 }
+
+/* 상담 신청: 한 칸으로 가운데, 아래에 간단한 연락처 */
+.contact-single { max-width: 760px; margin-top: 24px; }
+.contact-brief { list-style: none; margin: 20px 0 0; padding: 16px 0 0; border-top: 1px solid var(--line); display: flex; flex-direction: column; gap: 6px; font-size: 0.9rem; }
+.contact-brief b { display: inline-block; min-width: 64px; color: var(--ink); font-weight: 700; }
+.contact-brief li { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 8px; }
+.contact-brief b { min-width: 0; }
