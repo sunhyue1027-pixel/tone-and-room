@@ -71,7 +71,8 @@ export default function Header() {
         <div className="header-actions">
           <Link to="/wishlist" className="icon-link" aria-label={`찜한 가구, ${ids.length}개`}>
             <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
-              <path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10Z" />
+              {/* 장바구니 아이콘과 같은 폭(3.5~20.5) · 높이로 맞춘 하트 */}
+              <path d="M12 20.5s-8.5-5-8.5-11.2A4.7 4.7 0 0 1 12 6.3a4.7 4.7 0 0 1 8.5 3c0 6.2-8.5 11.2-8.5 11.2Z" />
             </svg>
             {ids.length > 0 && <span className="badge">{ids.length}</span>}
           </Link>
