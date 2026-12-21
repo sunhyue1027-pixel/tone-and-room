@@ -252,3 +252,160 @@ export const DECOR = {
   mushroomtable: { C: MushroomTableLamp, size: { w: 34, d: 34, h: 38 } },
   pedestal: { C: PedestalTable, size: { w: 90, d: 90, h: 38 } },
 };
+
+// ── 방 둘러보기용 소품 ──
+// 원목 마루 텍스처: 폭 18cm 정도의 오크 판재가 엇갈려 깔린 바닥
+export function plankTexture() {
+  const c = document.createElement('canvas');
+  c.width = 1024;
+  c.height = 1024;
+  const x = c.getContext('2d');
+  const tones = ['#c9a57a', '#c29d71', '#cfac82', '#bd9668', '#c6a175'];
+  const rows = 12;
+  const h = 1024 / rows;
+  let seed = 7;
+  const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+  for (let r = 0; r < rows; r++) {
+    let px = -rnd() * 400;
+    while (px < 1024) {
+      const len = 300 + rnd() * 380;
+      x.fillStyle = tones[Math.floor(rnd() * tones.length)];
+      x.fillRect(px, r * h, len, h);
+      x.strokeStyle = 'rgba(80, 50, 25, 0.06)';
+      for (let k = 0; k < 4; k++) {
+        x.beginPath();
+        const y = r * h + 6 + rnd() * (h - 12);
+        x.moveTo(px, y);
+        x.bezierCurveTo(px + len * 0.3, y + 4, px + len * 0.6, y - 4, px + len, y + 2);
+        x.stroke();
+      }
+      x.fillStyle = 'rgba(70, 45, 25, 0.35)';
+      x.fillRect(px, r * h, 2, h);
+      px += len;
+    }
+    x.fillStyle = 'rgba(70, 45, 25, 0.3)';
+    x.fillRect(0, r * h, 1024, 2);
+  }
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  t.anisotropy = 8;
+  return t;
+}
+
+// 멤피스 풍 추상화: 동그라미 · 반원 · 물결 · 점
+export function artTexture(variant = 0) {
+  const c = document.createElement('canvas');
+  c.width = 600;
+  c.height = 800;
+  const x = c.getContext('2d');
+  const P = { cream: '#f4ede1', red: '#c4523a', blue: '#2f4f8f', sky: '#9fb7cc', mustard: '#d9a441', pink: '#e2a7a0', ink: '#1f1b18' };
+  x.fillStyle = P.cream;
+  x.fillRect(0, 0, 600, 800);
+  if (variant === 0) {
+    x.fillStyle = P.blue;
+    x.beginPath(); x.arc(300, 560, 230, Math.PI, 0); x.fill();
+    x.fillStyle = P.red;
+    x.beginPath(); x.arc(410, 250, 120, 0, Math.PI * 2); x.fill();
+    x.strokeStyle = P.ink; x.lineWidth = 16; x.lineCap = 'round';
+    x.beginPath();
+    for (let i = 0; i <= 8; i++) x[i ? 'lineTo' : 'moveTo'](80 + i * 40, 160 + (i % 2 ? -30 : 30));
+    x.stroke();
+    x.fillStyle = P.mustard; x.fillRect(70, 600, 460, 90);
+  } else if (variant === 1) {
+    x.fillStyle = P.mustard; x.fillRect(0, 0, 600, 380);
+    x.fillStyle = P.pink;
+    x.beginPath(); x.arc(300, 380, 200, Math.PI, 0); x.fill();
+    x.fillStyle = P.sky; x.fillRect(0, 380, 600, 420);
+    x.fillStyle = P.ink;
+    for (let i = 0; i < 6; i++) for (let j = 0; j < 4; j++) { x.beginPath(); x.arc(120 + i * 72, 500 + j * 70, 9, 0, Math.PI * 2); x.fill(); }
+  } else {
+    for (let i = 0; i < 6; i++) for (let j = 0; j < 8; j++) { x.fillStyle = (i + j) % 2 ? P.ink : P.cream; x.fillRect(i * 100, j * 100, 100, 100); }
+    x.fillStyle = P.red;
+    x.beginPath(); x.arc(300, 400, 190, 0, Math.PI * 2); x.fill();
+    x.fillStyle = P.cream;
+    x.font = 'bold 120px Arial Black, Impact, sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle';
+    x.fillText('T&R', 300, 410);
+  }
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  return t;
+}
+
+export function Frame({ w, h, variant, color = '#1f1b18' }) {
+  const tex = useMemo(() => artTexture(variant), [variant]);
+  return (
+    <group>
+      <mesh castShadow>
+        <boxGeometry args={[w, h, 0.03]} />
+        <meshStandardMaterial color={color} roughness={0.5} />
+      </mesh>
+      <mesh position={[0, 0, 0.016]}>
+        <planeGeometry args={[w - 0.05, h - 0.05]} />
+        <meshStandardMaterial map={tex} roughness={0.85} />
+      </mesh>
+    </group>
+  );
+}
+
+// 바니 귀 선인장 화분: 광택 화분 + 통통한 캡슐 모양 줄기
+export function CactusPot({ pot = '#EFE8DA', scale = 1 }) {
+  const potMat = useMemo(() => lacquer(pot), [pot]);
+  const green = useMemo(() => new THREE.MeshStandardMaterial({ color: '#5b7a4f', roughness: 0.7 }), []);
+  const pads = [
+    [0, 0.42, 0, 0, 0.13], [0.09, 0.6, 0.02, -0.5, 0.1], [-0.1, 0.58, -0.02, 0.55, 0.1], [0.14, 0.78, 0.03, -0.25, 0.075], [-0.04, 0.76, 0, 0.15, 0.08],
+  ];
+  return (
+    <group scale={scale}>
+      <mesh position={[0, 0.16, 0]} material={potMat} castShadow receiveShadow>
+        <cylinderGeometry args={[0.17, 0.13, 0.32, 48]} />
+      </mesh>
+      {pads.map(([x, y, z, rz, r], i) => (
+        <mesh key={i} position={[x, y, z]} rotation={[0, i * 0.7, rz]} material={green} castShadow>
+          <capsuleGeometry args={[r, r * 1.4, 8, 24]} />
+        </mesh>
+      ))}
+    </group>
+  );
+}
+
+// 둥근 체커 러그
+export function CheckerRug({ rx = 1.2, rz = 0.85, a = '#9fb3c3', b = '#f2ebdf' }) {
+  const tex = useMemo(() => {
+    const t = checkerTexture(a, b, 8);
+    t.repeat.set(1.6, 1.6);
+    t.rotation = Math.PI / 4;
+    return t;
+  }, [a, b]);
+  return (
+    <mesh rotation-x={-Math.PI / 2} position={[0, 0.006, 0]} scale={[rx, rz, 1]} receiveShadow>
+      <circleGeometry args={[1, 96]} />
+      <meshStandardMaterial map={tex} roughness={0.95} />
+    </mesh>
+  );
+}
+
+// 천장에 매다는 버섯 펜던트
+export function MushroomPendant({ color = '#C46A4A', drop = 1.0 }) {
+  const shell = useMemo(() => lacquer(color), [color]);
+  const inner = useMemo(() => new THREE.MeshStandardMaterial({ color: '#fff3df', emissive: '#ffcf8a', emissiveIntensity: 0.6, side: THREE.BackSide }), []);
+  return (
+    <group>
+      <mesh position={[0, drop / 2, 0]}>
+        <cylinderGeometry args={[0.004, 0.004, drop, 8]} />
+        <meshStandardMaterial color="#222" />
+      </mesh>
+      <mesh material={shell} castShadow>
+        <sphereGeometry args={[0.24, 64, 24, 0, Math.PI * 2, 0, Math.PI / 2]} />
+      </mesh>
+      <mesh material={inner}>
+        <sphereGeometry args={[0.235, 64, 24, 0, Math.PI * 2, 0, Math.PI / 2]} />
+      </mesh>
+      <pointLight position={[0, -0.05, 0]} intensity={1.2} distance={2.5} color="#ffd59a" />
+      <mesh position={[0, 0.01, 0]}>
+        <sphereGeometry args={[0.05, 24, 16]} />
+        <meshBasicMaterial color="#fff1d6" toneMapped={false} />
+      </mesh>
+    </group>
+  );
+}

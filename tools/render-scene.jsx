@@ -9,7 +9,7 @@ import { Canvas, useThree } from '@react-three/fiber';
 import { ContactShadows, Environment, Lightformer } from '@react-three/drei';
 import * as THREE from 'three';
 import { MODELS } from '../src/components/three/models.jsx';
-import { DECOR, MushroomTableLamp, WavyMirror, checkerTexture } from '../src/components/three/decor.jsx';
+import { DECOR, MushroomTableLamp, MushroomFloorLamp, PedestalTable, WavyMirror, Frame, CactusPot, CheckerRug, MushroomPendant, plankTexture, checkerTexture } from '../src/components/three/decor.jsx';
 import { getColor } from '../src/data/colors.js';
 
 const hex = (id) => getColor(id).hex;
@@ -28,6 +28,11 @@ export const SHOTS = {
   'cut-coffeetable': { decor: 'pedestal', props: { color: hex('warmwhite') } },
   'room-90': { room: 90 },
   'room-112': { room: 112 },
+  // 방 둘러보기: 같은 방을 네 군데에서 찍어요
+  'tour-1': { tour: 0 },
+  'tour-2': { tour: 1 },
+  'tour-3': { tour: 2 },
+  'tour-4': { tour: 3 },
 };
 
 const name = new URLSearchParams(location.search).get('shot') || 'cut-sofa';
@@ -265,4 +270,173 @@ function RoomShot() {
   );
 }
 
-createRoot(document.getElementById('stage')).render(!shot ? <p>unknown shot</p> : shot.room ? <RoomShot /> : <Cutout />);
+
+// ── 방 둘러보기: 서랍장 코너(테라코타 아치) · 거실(네이비 소파, 체커 러그) · 다이닝(하늘색 아치) 이 한 벽을 따라 이어진 방
+const ROOM_W = 7.4, ROOM_D = 5.5, ROOM_H = 2.8;
+const TOUR_VIEWS = [
+  { pos: [0, 1.55, 7.4], look: [0, 0.95, 0.8], fov: 46 },
+  { pos: [0.55, 1.2, 3.9], look: [0.1, 0.75, 0.6], fov: 44 },
+  { pos: [-1.0, 1.3, 3.0], look: [-2.45, 0.95, 0.3], fov: 44 },
+  { pos: [1.0, 1.35, 3.6], look: [2.5, 0.8, 1.0], fov: 44 },
+];
+// 화면 위에 표시할 가구 자리 (방 좌표)
+const ANCHORS = [
+  ['sideboard', [-2.45, 0.55, 0.47]],
+  ['tablelamp', [-2.0, 1.05, 0.2]],
+  ['floorlamp', [-1.35, 1.45, 0.45]],
+  ['sofa', [0.25, 0.62, 0.65]],
+  ['coffeetable', [0.25, 0.4, 1.85]],
+  ['table', [2.5, 0.76, 1.4]],
+  ['armchair', [2.5, 0.62, 2.1]],
+];
+
+function TourRoom() {
+  const wall = useMemo(() => new THREE.MeshStandardMaterial({ color: '#f3ece0', roughness: 0.95 }), []);
+  const floor = useMemo(() => {
+    const t = plankTexture();
+    t.repeat.set(ROOM_W / 2.2, ROOM_D / 2.2);
+    return new THREE.MeshStandardMaterial({ map: t, roughness: 0.6 });
+  }, []);
+  const trim = useMemo(() => new THREE.MeshStandardMaterial({ color: '#faf6f0', roughness: 0.6 }), []);
+  const archA = useMemo(() => new THREE.ShapeGeometry(archShape(1.55, 2.25), 48), []);
+  const archB = useMemo(() => new THREE.ShapeGeometry(archShape(1.7, 2.1), 48), []);
+  const terracotta = useMemo(() => new THREE.MeshStandardMaterial({ color: hex('terracotta'), roughness: 0.9 }), []);
+  const sky = useMemo(() => new THREE.MeshStandardMaterial({ color: '#aebfcc', roughness: 0.9 }), []);
+  return (
+    <group>
+      {/* 바닥 · 벽 · 걸레받이 */}
+      <mesh rotation-x={-Math.PI / 2} position={[0, 0, ROOM_D / 2]} material={floor} receiveShadow>
+        <planeGeometry args={[ROOM_W, ROOM_D]} />
+      </mesh>
+      <mesh position={[0, ROOM_H / 2, 0]} material={wall} receiveShadow>
+        <planeGeometry args={[ROOM_W, ROOM_H]} />
+      </mesh>
+      {[-1, 1].map((k) => (
+        <mesh key={k} position={[(k * ROOM_W) / 2, ROOM_H / 2, ROOM_D / 2]} rotation-y={-k * Math.PI / 2} material={wall} receiveShadow>
+          <planeGeometry args={[ROOM_D, ROOM_H]} />
+        </mesh>
+      ))}
+      <mesh position={[0, 0.05, 0.006]} material={trim}>
+        <boxGeometry args={[ROOM_W, 0.1, 0.012]} />
+      </mesh>
+      <mesh rotation-x={Math.PI / 2} position={[0, ROOM_H, ROOM_D / 2]}>
+        <planeGeometry args={[ROOM_W, ROOM_D]} />
+        <meshBasicMaterial color="#efe7db" />
+      </mesh>
+
+      {/* 서랍장 코너: 테라코타 아치 + 물결 거울 + 버섯 테이블 램프 */}
+      <mesh geometry={archA} position={[-2.45, 0, 0.004]} material={terracotta} receiveShadow />
+      <group position={[-2.45, 0, 0.012 + 0.225]}>
+        <MODELS.drawer size={{ w: 125, d: 45, h: 75 }} ctx={{ colors: SHOTS['cut-sideboard'].colors }} numbers={false} />
+      </group>
+      <group position={[-2.0, 0.75, 0.2]}>
+        <MushroomTableLamp color={hex('rose')} />
+      </group>
+      <group position={[-2.6, 1.5, 0.012]}>
+        <WavyMirror color={hex('mustard')} w={0.5} h={0.7} />
+      </group>
+
+      {/* 거실: 네이비 소파, 그림 두 점, 버섯 플로어 램프, 체커 러그 위 받침 테이블, 선인장 */}
+      <group position={[-1.35, 0, 0.45]}>
+        <MushroomFloorLamp color={hex('mustard')} />
+      </group>
+      <group position={[0.25, 0, 0.48]}>
+        <MODELS.sofa size={{ w: 210, d: 92, h: 80 }} ctx={{ colors: SHOTS['cut-sofa'].colors }} numbers={false} />
+      </group>
+      <group position={[-0.25, 1.62, 0.02]}>
+        <Frame w={0.62} h={0.82} variant={0} />
+      </group>
+      <group position={[0.75, 1.55, 0.02]}>
+        <Frame w={0.5} h={0.66} variant={1} color="#c9a57a" />
+      </group>
+      <group position={[0.25, 0, 1.9]}>
+        <CheckerRug rx={1.35} rz={0.95} />
+        <PedestalTable color={hex('warmwhite')} />
+      </group>
+      <group position={[1.62, 0, 0.42]}>
+        <CactusPot pot={hex('terracotta')} />
+      </group>
+
+      {/* 다이닝: 하늘색 아치, 하늘색 상판 식탁, 테라코타 암체어 두 개, 버섯 펜던트 */}
+      <mesh geometry={archB} position={[2.6, 0, 0.004]} material={sky} receiveShadow />
+      <group position={[2.6, 1.75, 0.02]}>
+        <Frame w={0.46} h={0.6} variant={2} color="#faf6f0" />
+      </group>
+      <group position={[2.5, 0, 1.4]}>
+        <MODELS.table size={{ w: 120, d: 80, h: 74 }} ctx={{ colors: SHOTS['cut-table'].colors }} numbers={false} />
+      </group>
+      <group position={[2.5, 0, 0.72]}>
+        <MODELS.chair size={{ w: 62, d: 55, h: 80 }} ctx={{ colors: SHOTS['cut-armchair'].colors }} numbers={false} />
+      </group>
+      <group position={[2.5, 0, 2.1]} rotation-y={Math.PI}>
+        <MODELS.chair size={{ w: 62, d: 55, h: 80 }} ctx={{ colors: SHOTS['cut-armchair'].colors }} numbers={false} />
+      </group>
+      <group position={[2.5, 1.72, 1.4]}>
+        <MushroomPendant color={hex('terracotta')} drop={ROOM_H - 1.72} />
+      </group>
+      <group position={[3.4, 0, 0.35]}>
+        <CactusPot pot={hex('mustard')} scale={1.25} />
+      </group>
+    </group>
+  );
+}
+
+function TourCapture() {
+  const { gl, scene, camera } = useThree();
+  useEffect(() => {
+    const v = TOUR_VIEWS[shot.tour];
+    camera.fov = v.fov;
+    camera.position.set(...v.pos);
+    camera.lookAt(...v.look);
+    camera.updateProjectionMatrix();
+    let f = 0;
+    const step = () => {
+      gl.render(scene, camera);
+      if (++f < 30) {
+        setTimeout(step, 40);
+        return;
+      }
+      const c = document.createElement('canvas');
+      c.width = 1920;
+      c.height = 1200;
+      c.getContext('2d').drawImage(gl.domElement, 0, 0, c.width, c.height);
+      // 이 시점에서 보이는 가구 자리 (이미지 폭 · 높이 대비 0~1)
+      const spots = [];
+      for (const [id, p] of ANCHORS) {
+        const q = new THREE.Vector3(...p).project(camera);
+        const x = (q.x + 1) / 2, y = (1 - q.y) / 2;
+        if (q.z < 1 && x > 0.05 && x < 0.95 && y > 0.06 && y < 0.94) spots.push({ id, x: Math.round(x * 1000) / 1000, y: Math.round(y * 1000) / 1000 });
+      }
+      out({ name, w: c.width, h: c.height, spots, data: c.toDataURL('image/webp', 0.86) });
+    };
+    const t = setTimeout(() => {
+      try { step(); } catch (e) { out({ error: e.message }); }
+    }, 400);
+    return () => clearTimeout(t);
+  }, [gl, scene, camera]);
+  return null;
+}
+
+function TourShot() {
+  return (
+    <Canvas shadows dpr={2} camera={{ fov: 44, near: 0.05, far: 60 }} gl={{ antialias: true, preserveDrawingBuffer: true, toneMapping: THREE.ACESFilmicToneMapping, toneMappingExposure: 1.0 }}>
+      <color attach="background" args={['#f3ece0']} />
+      <hemisphereLight intensity={0.65} color="#ffffff" groundColor="#d8c6ad" />
+      <directionalLight position={[-3, 5.5, 6]} intensity={1.5} castShadow shadow-mapSize={[4096, 4096]} shadow-bias={-0.0003}>
+        <orthographicCamera attach="shadow-camera" args={[-6, 6, 6, -6, 0.1, 20]} />
+      </directionalLight>
+      <directionalLight position={[4, 3, 4]} intensity={0.35} />
+      {/* 왼쪽 벽이 어둡지 않게 오른쪽에서 채워 주는 빛, 천장 쪽 은은한 빛 */}
+      <directionalLight position={[6, 2.5, 2.5]} intensity={0.7} />
+      <pointLight position={[0, 2.5, 2.5]} intensity={1.2} distance={9} color="#fff4e6" />
+      <Environment resolution={256} frames={1}>
+        <Lightformer form="rect" intensity={2.2} position={[0, 4, 5]} scale={[10, 3, 1]} />
+        <Lightformer form="rect" intensity={1.0} position={[-5, 1.5, 2]} rotation-y={Math.PI / 2} scale={[6, 2, 1]} />
+      </Environment>
+      <TourRoom />
+      <TourCapture />
+    </Canvas>
+  );
+}
+
+createRoot(document.getElementById('stage')).render(!shot ? <p>unknown shot</p> : shot.tour !== undefined ? <TourShot /> : shot.room ? <RoomShot /> : <Cutout />);
