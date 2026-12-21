@@ -4,16 +4,15 @@ import PageHero from '../components/PageHero.jsx';
 import Photo from '../components/Photo.jsx';
 import { photo } from '../data/photos.js';
 import FurniturePreview from '../components/FurniturePreview.jsx';
-import { COLORS, COMBOS, TONES, WOODS, getColor, swatchBg } from '../data/colors.js';
+import { COLORS, COMBOS, WOODS, getColor, swatchBg } from '../data/colors.js';
 import { PRODUCTS, baseSize, getProduct } from '../data/products.js';
 import { itemLink } from '../data/rooms.js';
 import { comboLook, configLink, defaultColors } from '../lib/parts.js';
 import { sampleLink } from '../lib/sample.js';
 
 export default function ColorPage() {
-  const [tone, setTone] = useState('전체');
   const [picked, setPicked] = useState('terracotta');
-  const list = tone === '전체' ? COLORS : COLORS.filter((c) => c.tone === tone);
+  const list = COLORS;
   const pc = getColor(picked);
 
   return (
@@ -23,17 +22,12 @@ export default function ColorPage() {
       <section className="section">
         <div className="container color-lab">
           <div>
-            <div className="chips filter" role="group" aria-label="톤">
-              {['전체', ...TONES].map((t) => (
-                <button key={t} className={`chip ${tone === t ? 'on' : ''}`} onClick={() => setTone(t)}>{t}</button>
-              ))}
-            </div>
             <div className="palette">
               {list.map((c) => (
                 <button key={c.id} className={`palette-chip ${picked === c.id ? 'on' : ''}`} onClick={() => setPicked(c.id)} aria-pressed={picked === c.id}>
                   <span style={{ background: c.hex }} />
                   <b>{c.name}</b>
-                  <em>{c.tone} · {c.hex}</em>
+                  <em>{c.hex}</em>
                 </button>
               ))}
             </div>

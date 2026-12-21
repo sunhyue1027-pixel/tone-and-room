@@ -1180,3 +1180,29 @@ a.card.product-card:hover, .product-card:has(a:hover) { transform: none; box-sha
 .dp-preset:hover { border-color: var(--accent); }
 .dp-mini { display: grid; gap: 1.5px; padding: 2px; width: 30px; border-radius: 4px; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.12); }
 .dp-mini i { height: 6px; border-radius: 1px; }
+
+/* 완성 사례: 카드 넘기듯 옆으로 */
+.works-slider { padding-bottom: 72px; }
+.ws-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+.ws-count { font-family: var(--display); font-size: 1.4rem; color: var(--ink); }
+.ws-arrows { display: flex; gap: 8px; }
+.ws-arrows button { width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--line); background: var(--surface); font-size: 1.1rem; cursor: pointer; transition: background 0.2s, color 0.2s; }
+.ws-arrows button:hover:not(:disabled) { background: var(--ink); color: var(--surface); }
+.ws-arrows button:disabled { opacity: 0.35; cursor: default; }
+.ws-track { --card: min(380px, 80vw); position: relative; display: flex; gap: 22px; overflow-x: auto; scroll-snap-type: x mandatory; padding: 28px calc(50% - var(--card) / 2) 36px; scrollbar-width: none; cursor: grab; outline: none; }
+.ws-track::-webkit-scrollbar { display: none; }
+.ws-track.dragging { cursor: grabbing; scroll-snap-type: none; user-select: none; }
+.ws-track.dragging * { pointer-events: none; }
+.ws-slide { flex: none; width: var(--card); scroll-snap-align: center; transition: transform 0.45s cubic-bezier(0.2, 0.7, 0.2, 1), opacity 0.45s, filter 0.45s; }
+.ws-slide.before { transform: scale(0.9) rotate(-2.5deg) translateY(10px); opacity: 0.55; }
+.ws-slide.after { transform: scale(0.9) rotate(2.5deg) translateY(10px); opacity: 0.55; }
+.ws-slide.on { transform: none; opacity: 1; }
+.ws-slide .work-card { height: 100%; box-shadow: 0 14px 34px rgba(59, 47, 42, 0.14); }
+.ws-slide.on .work-card { box-shadow: 0 22px 48px rgba(59, 47, 42, 0.22); }
+.ws-dots { display: flex; justify-content: center; gap: 8px; }
+.ws-dots button { width: 8px; height: 8px; padding: 0; border: 0; border-radius: 999px; background: var(--line); cursor: pointer; transition: width 0.3s, background 0.3s; }
+.ws-dots button.on { width: 26px; background: var(--ink); }
+@media (prefers-reduced-motion: reduce) { .ws-slide { transition: none; } }
+
+/* 고객 집 카드의 후기: 베이지 바탕 없이 */
+.work-review { background: none; border: 0; padding: 0; border-radius: 0; }

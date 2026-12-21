@@ -4,7 +4,7 @@ import Photo from './Photo.jsx';
 import { workPhoto } from '../data/photos.js';
 import { Stars } from './ReviewCard.jsx';
 import { getProduct } from '../data/products.js';
-import { getRoom, itemLink } from '../data/rooms.js';
+import { getRoom } from '../data/rooms.js';
 import { reviewOfWork } from '../data/content.js';
 
 export default function WorkCard({ work, highlight = false }) {
@@ -32,7 +32,6 @@ export default function WorkCard({ work, highlight = false }) {
             <Link to={`/review#r${review.id}`} className="small review-link">후기 전체 보기 →</Link>
           </div>
         )}
-        <Link className="btn small-btn" to={itemLink(work)}>이 구성으로 만들기</Link>
       </div>
     </article>
   );
