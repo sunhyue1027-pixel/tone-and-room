@@ -2,9 +2,6 @@ import { Suspense, lazy, useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import FurniturePreview from '../components/FurniturePreview.jsx';
 import HeartButton from '../components/HeartButton.jsx';
-import Photo from '../components/Photo.jsx';
-import { productPhoto, workPhoto } from '../data/photos.js';
-import { WORKS } from '../data/content.js';
 import NotFound from './NotFound.jsx';
 import { getProduct } from '../data/products.js';
 import { COLORS, TONES, WOODS, getColor, isWood, swatchBg } from '../data/colors.js';
@@ -304,23 +301,6 @@ function Configurator({ product }) {
           </section>
         </div>
       </div>
-
-      {/* 실물 사진: 대표 사진 + 이 가구가 놓인 고객 집 */}
-      <section className="cfg-photos" aria-label="실물 사진">
-        <h2 className="section-title">실물 사진</h2>
-        <div className="photo-grid">
-          <figure className="photo-tile main">
-            <Photo src={productPhoto(product.id)} alt={product.name} className="cutout" />
-            <figcaption>{product.name}</figcaption>
-          </figure>
-          {WORKS.filter((w) => w.productId === product.id).map((w) => (
-            <Link key={w.id} to={`/works#w${w.id}`} className="photo-tile">
-              <Photo src={workPhoto(w)} alt={w.title} />
-              <span>{w.title}</span>
-            </Link>
-          ))}
-        </div>
-      </section>
 
       {toast && <div className="toast" role="status">{toast}</div>}
     </div>
