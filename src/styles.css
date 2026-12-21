@@ -977,3 +977,20 @@ a.card.product-card:hover, .product-card:has(a:hover) { transform: none; box-sha
 .hit-label { font-size: 0.75rem; font-weight: 600; color: var(--muted); }
 .color-hits .text-link { align-self: flex-start; }
 .product-card .card-media .preview-svg { width: 100%; height: 100%; display: block; }
+
+/* 히어로 가구: 실제 가구처럼 바닥에 똑바로 (떠다니거나 기울지 않게), 마우스를 올리면 아주 살짝만 */
+.hero-collage .hc-item { animation: none; }
+.hero-collage .hc-grab { transform-origin: 50% 100%; }
+.hero-collage .hc-grab:hover, .hero-collage .hc-grab.dragging { transform: scale(1.03); }
+/* 서브 페이지 머리 그림도 기울지 않고 위아래로만 살짝 */
+@keyframes hc-float { from { transform: translateY(-6px); } to { transform: translateY(6px); } }
+/* PC: 실제 크기로 놓인 가구 위로 벽이 너무 비어 보이지 않게 히어로를 조금 낮게 */
+.hero-collage { height: min(76vh, 740px); }
+/* 벽 · 바닥 경계는 가구 배치(한 줄 80% / 두 줄 62%)에 맞춰 --floor 로 받아요 */
+.hero-collage {
+  --floor: 80%;
+  background:
+    linear-gradient(180deg, transparent 0 var(--floor), rgba(59, 48, 42, 0.08) var(--floor) calc(var(--floor) + 0.4%), transparent calc(var(--floor) + 0.4%)),
+    linear-gradient(180deg, #ddd2c3 0%, #d4c7b6 var(--floor), #c6b6a1 var(--floor), #bfae98 100%);
+}
+@media (max-width: 760px) { .hero-collage { height: 78vh; } }
