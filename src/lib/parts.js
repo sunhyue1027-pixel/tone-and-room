@@ -12,8 +12,8 @@ export function drawerLayout(size) {
 const FIXED_PARTS = {
   // fabric = 천을 씌우는 부분 → 원목·금속은 고를 수 없어요
   chair: [
-    { id: 'back', name: '등받이 쿠션', fabric: true },
-    { id: 'seat', name: '좌석 쿠션', fabric: true },
+    // 등받이와 좌석 쿠션은 한 번에 같은 색으로 바뀌어요
+    { id: 'cushion', name: '쿠션 (등받이·좌석)', fabric: true },
     { id: 'legs', name: '원목 프레임', wood: true },
   ],
   sofa: [
@@ -52,6 +52,8 @@ export function normalizeColors(productId, size, colors = {}) {
   const out = {};
   for (const part of parts) {
     let v = colors[part.id];
+    // 예전 링크(의자 등받이 back / 좌석 seat 따로)는 좌석 색, 없으면 등받이 색으로 쿠션을 맞춰요
+    if (!getColor(v) && part.id === 'cushion') v = getColor(colors.seat) ? colors.seat : colors.back;
     if (!getColor(v)) {
       // 새로 생긴 서랍은 1번 서랍 색(없으면 몸체 색)을 따라갑니다
       if (part.drawer) v = getColor(colors.d1) ? colors.d1 : getColor(colors.body) ? colors.body : base[part.id];

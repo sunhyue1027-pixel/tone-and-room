@@ -92,11 +92,11 @@ export function Chair3D({ size, ctx }) {
           <Beam key={"rail" + k} size={[s * 0.7, s * 0.7, D - s * 2]} pos={[k * px, H * 0.2, 0]} material={wood} />
         ))}
       </Part>
-      <Part id="seat" ctx={ctx}>
-        <RoundedBox args={[W - s * 2 + 0.02, cushT, D - s * 0.6]} radius={0.03} smoothness={5} position={[0, seatBase + cushT / 2, s * 0.25]} material={mat(ctx, "seat", "fabric")} castShadow receiveShadow />
+      <Part id="cushion" ctx={ctx}>
+        <RoundedBox args={[W - s * 2 + 0.02, cushT, D - s * 0.6]} radius={0.03} smoothness={5} position={[0, seatBase + cushT / 2, s * 0.25]} material={mat(ctx, "cushion", "fabric")} castShadow receiveShadow />
       </Part>
-      <Part id="back" ctx={ctx}>
-        <RoundedBox args={[W + 0.01, backH, 0.075]} radius={0.034} smoothness={5} position={[0, armTop - 0.03 + backH / 2, -pz + 0.006]} rotation={[-0.07, 0, 0]} material={mat(ctx, "back", "fabric")} castShadow receiveShadow />
+      <Part id="cushion" ctx={ctx}>
+        <RoundedBox args={[W + 0.01, backH, 0.075]} radius={0.034} smoothness={5} position={[0, armTop - 0.03 + backH / 2, -pz + 0.006]} rotation={[-0.07, 0, 0]} material={mat(ctx, "cushion", "fabric")} castShadow receiveShadow />
       </Part>
     </group>
   );

@@ -58,11 +58,11 @@ function Chair({ x, f, W, H, c, p, ctx }) {
         <rect x={x - W / 2} y={armY} width={W} height={s * 0.9} rx="1.5" fill={shade(c.legs, -0.15)} />
         <rect x={x - W / 2 + s} y={f - H * 0.3} width={W - 2 * s} height={s * 0.6} fill={shade(c.legs, -0.08)} />
       </Part>
-      <Part id="back" ctx={ctx}>
-        <rect x={x - W * 0.47} y={top} width={W * 0.94} height={backH} rx={Math.min(16, backH / 2.4)} fill={p.back} />
+      <Part id="cushion" ctx={ctx}>
+        <rect x={x - W * 0.47} y={top} width={W * 0.94} height={backH} rx={Math.min(16, backH / 2.4)} fill={p.cushion} />
       </Part>
-      <Part id="seat" ctx={ctx}>
-        <rect x={x - W / 2 + s * 0.7} y={seatY} width={W - s * 1.4} height={seatH} rx={Math.min(8, seatH / 2)} fill={p.seat} />
+      <Part id="cushion" ctx={ctx}>
+        <rect x={x - W / 2 + s * 0.7} y={seatY} width={W - s * 1.4} height={seatH} rx={Math.min(8, seatH / 2)} fill={p.cushion} />
       </Part>
       <Part id="legs" ctx={ctx}>
         {/* 앞다리 = 팔걸이 기둥 */}
