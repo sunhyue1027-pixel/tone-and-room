@@ -1,10 +1,12 @@
 // 홈 '주문부터 설치까지' 서랍장의 01번 서랍: 누르면 서랍처럼 앞으로 빠지면서
 // 안쪽에 샘플칩 신청서(전화번호 · 주소 · 받고 싶은 컬러 최대 6가지)가 나와요.
 // 포트폴리오용이라 신청 내용은 화면에서만 접수 처리해요.
-import { useId, useRef, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
+import { useLocation } from 'react-router-dom';
+import { SAMPLE_MAX } from '../lib/sample.js';
 import { COLORS, WOODS, swatchBg } from '../data/colors.js';
 
-const MAX = 6;
+const MAX = SAMPLE_MAX;
 const GROUPS = [
   { label: '도장 컬러', list: COLORS },
   { label: '원목 · 금속', list: WOODS },
@@ -20,6 +22,16 @@ export default function SampleDrawer({ no, title, desc }) {
   const [sent, setSent] = useState(null);
   const panelId = useId();
   const frontRef = useRef(null);
+  const location = useLocation();
+
+  // 다른 페이지의 '샘플칩 받기' 링크(/#sample, /?sample=oak,sage#sample)로 오면 서랍을 열고 컬러를 미리 골라 둬요
+  useEffect(() => {
+    if (location.hash !== '#sample') return;
+    setOpen(true);
+    setSent(null);
+    const ids = (new URLSearchParams(location.search).get('sample') || '').split(',').filter((id) => NAME[id]);
+    if (ids.length) setPicked((p) => [...new Set([...p, ...ids])].slice(0, MAX));
+  }, [location.key, location.hash, location.search]);
 
   const update = (k) => (e) => setForm((f) => ({ ...f, [k]: e.target.type === 'checkbox' ? e.target.checked : e.target.value }));
 
@@ -57,7 +69,7 @@ export default function SampleDrawer({ no, title, desc }) {
   };
 
   return (
-    <div className={`drawer sample-drawer ${open ? 'open' : ''}`}>
+    <div id="sample" data-scroll="start" className={`drawer sample-drawer ${open ? 'open' : ''}`}>
       <button
         ref={frontRef}
         type="button"

@@ -8,6 +8,7 @@ import { COLORS, COMBOS, TONES, WOODS, getColor, swatchBg } from '../data/colors
 import { PRODUCTS, baseSize, getProduct } from '../data/products.js';
 import { itemLink } from '../data/rooms.js';
 import { comboLook, configLink, defaultColors } from '../lib/parts.js';
+import { sampleLink } from '../lib/sample.js';
 
 export default function ColorPage() {
   const [tone, setTone] = useState('전체');
@@ -64,7 +65,7 @@ export default function ColorPage() {
                 );
               })}
             </div>
-            <Link to="/contact" className="btn block">이 색 샘플칩 무료로 받기</Link>
+            <Link to={sampleLink([picked])} className="btn block">이 색 샘플칩 무료로 받기</Link>
           </aside>
         </div>
       </section>

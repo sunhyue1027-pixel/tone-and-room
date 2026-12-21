@@ -12,6 +12,7 @@ import { DIM_LABEL, calcPrice, findPreset, validateSize, won } from '../lib/pric
 import { configLink, decodeColors, drawerLayout, normalizeColors, partsFor } from '../lib/parts.js';
 import { useCart } from '../lib/cart.jsx';
 import { absUrl } from '../lib/site.js';
+import { sampleLink } from '../lib/sample.js';
 
 // 3D는 무거워서 가구 상세 페이지에 들어올 때만 따로 불러옵니다
 const Stage3D = lazy(() => import('../components/three/Stage3D.jsx'));
@@ -308,7 +309,7 @@ function Configurator({ product }) {
               <li>문이나 서랍이 열릴 공간으로 5cm 정도 여유를 둡니다.</li>
             </ol>
           </details>
-          <p className="muted small">화면의 색은 모니터에 따라 실제와 조금 다르게 보일 수 있어요. 실물 샘플칩은 서비스 페이지에서 무료로 신청할 수 있어요.</p>
+          <p className="muted small">화면의 색은 모니터에 따라 실제와 조금 다르게 보일 수 있어요. <Link to={sampleLink(Object.values(colors))} className="text-link">지금 고른 색 샘플칩 무료로 받기 →</Link></p>
         </section>
       </div>
 

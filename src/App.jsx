@@ -47,7 +47,7 @@ function DocumentTitle() {
 }
 
 function ScrollToTop() {
-  const { pathname, hash } = useLocation();
+  const { pathname, hash, key } = useLocation();
   useEffect(() => {
     if (!hash) {
       window.scrollTo(0, 0);
@@ -57,12 +57,14 @@ function ScrollToTop() {
     const t = setTimeout(() => {
       const el = document.getElementById(hash.slice(1));
       if (!el) return;
-      el.scrollIntoView({ behavior: "smooth", block: "center" });
+      // data-scroll="start"인 곳(홈 샘플칩 서랍)은 윗부분이 보이게, 나머지는 가운데로
+      el.scrollIntoView({ behavior: "smooth", block: el.dataset.scroll || "center" });
       el.classList.add("flash");
       setTimeout(() => el.classList.remove("flash"), 2200);
     }, 120);
     return () => clearTimeout(t);
-  }, [pathname, hash]);
+    // 같은 주소 링크를 다시 눌러도(예: 홈에서 샘플칩 링크) 다시 움직이도록 key도 봐요
+  }, [pathname, hash, key]);
   return null;
 }
 

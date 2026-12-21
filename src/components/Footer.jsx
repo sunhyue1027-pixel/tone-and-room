@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import Photo from './Photo.jsx';
 import { photo } from '../data/photos.js';
+import { sampleLink } from '../lib/sample.js';
 
 // 짙은 바탕 푸터: 위 칸(사진 · 메뉴 · 상담 안내) + 맨 아래 화면 폭을 채우는 큰 글자
 export default function Footer() {
@@ -35,7 +36,7 @@ export default function Footer() {
       <div className="container footer-news">
         <p className="footer-news-title">어떤 색이 내 방에 어울릴지 고민된다면, 샘플칩부터 받아 보세요.</p>
         <div className="footer-cta">
-          <Link to="/contact" className="footer-cta-link">무료 샘플칩 · 치수 상담 신청 →</Link>
+          <Link to={sampleLink()} className="footer-cta-link">무료 샘플칩 신청하기 →</Link>
           <span className="small muted">평일 10:00 – 18:00 · 신청 후 2~3일 도착</span>
         </div>
       </div>
