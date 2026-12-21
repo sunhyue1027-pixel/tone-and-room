@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <title>누끼 · 장면 렌더러</title>
+    <style>
+      body { margin: 0; background: transparent; }
+      #stage { width: 1200px; height: 900px; }
+      .room #stage { width: 750px; height: 600px; }
+    </style>
+    <script>
+      if ((new URLSearchParams(location.search).get('shot') || '').startsWith('room')) document.documentElement.className = 'room';
+    </script>
+  </head>
+  <body>
+    <!-- 개발용: npm run dev 후 node scripts/render-scene.mjs 로 누끼와 비교 장면을 만들어요. 배포 빌드에는 들어가지 않습니다. -->
+    <div id="stage"></div>
+    <pre id="out"></pre>
+    <script type="module" src="./render-scene.jsx"></script>
+  </body>
+</html>

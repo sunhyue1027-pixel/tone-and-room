@@ -1,9 +1,12 @@
-// 홈 맨 위 히어로: 웜 베이지 벽 위에 화면 폭을 꽉 채운 큰 TONE & ROOM 글자, 그 앞에 린넨 원단과 원목으로
-// 오려 낸 가구 실루엣이 놓이고, 바닥 왼쪽에 한 줄 소개와 버튼이 있어요. (h1 제목은 화면 낭독기용)
+// 홈 맨 위 히어로: 웜 베이지 벽 위에 화면 폭을 꽉 채운 큰 TONE & ROOM 글자, 그 앞에 3D로 렌더링한
+// 실물 같은 가구 누끼(서랍장 · 버섯 램프 2종 · 소파 · 받침 커피 테이블 · 암체어 · 식탁)가 놓이고,
+// 가구마다 부분별로 다른 컬러를 입혀 '색을 고르는 가구'라는 점이 바로 보이게 했어요. 벽엔 아치, 바닥은 체커 무늬예요. 바닥 왼쪽에 한 줄 소개와 버튼이 있어요. (h1 제목은 화면 낭독기용)
 // 가구는 실제 크기 비율로 바닥에 똑바로 서 있고, 끌어서 원하는 자리로 옮기며 배치해 볼 수 있어요. 두 번 누르면 그 가구로 이동해요.
 // 옮긴 배치는 이 브라우저에 저장되고, '처음 배치로'를 누르면 되돌아가요.
 import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import CUTS from '../data/cutouts.json';
+import { photo } from '../data/photos.js';
 
 // PC는 가로로 넓은 판(1440×820), 모바일은 세로로 긴 판(600×1000)에 따로 배치해요
 const VIEW = { desk: [1440, 820], mobile: [600, 1000] };
@@ -140,24 +143,27 @@ export const Stool = () => (
 );
 
 // ─── 실제 가구 크기로 배치 ───
-// 그림마다 실제 높이(cm)를 정해 두고, 모든 가구에 같은 'cm당 크기'를 써서 서로 크기가 실제처럼 맞아요.
-// 가구는 기울이지 않고, 벽과 바닥이 만나는 선(히어로 높이의 80%) 위에 똑바로 세워요.
-// box: 그림 좌표계에서 가구가 차지하는 범위 [왼쪽 x, 위 y, 폭, 높이]
+// 누끼마다 '이미지 높이가 실제로 몇 cm인지'(cmH)와 바닥선 위치(floorY)를 렌더링할 때 재 두었어요 (src/data/cutouts.json).
+// 모든 가구에 같은 'cm당 크기'를 써서 서로 크기가 실제처럼 맞고, 바닥선을 벽과 바닥이 만나는 선에 맞춰 세워요.
 const ITEMS = [
-  { id: 'sideboard', C: Sideboard, cm: 75, box: [0, 0, 420, 252], to: '/shop/drawer', label: '서랍장 (폭 약 125cm)' },
-  { id: 'sofa', C: ModularSofa, cm: 80, box: [-20, 0, 594, 228], to: '/shop/sofa', label: '3인 소파 (폭 약 210cm)' },
-  { id: 'stool', C: Stool, cm: 45, box: [0, 0, 160, 150], to: '/shop/chair', label: '스툴 (높이 45cm)' },
-  { id: 'lounge', C: LoungeChair, cm: 80, box: [-10, 0, 300, 338], to: '/shop/chair', label: '1인 소파 (폭 약 70cm)' },
-  { id: 'table', C: WavyTable, cm: 74, box: [-18, -4, 396, 248], to: '/shop/table', label: '식탁 (폭 약 120cm)' },
-  { id: 'armchair', C: FrameArmchair, cm: 78, box: [-6, 0, 284, 324], to: '/shop/chair', label: '암체어 (폭 약 68cm)' },
+  { id: 'sideboard', cut: 'cut-sideboard', to: '/shop/drawer', label: '서랍장 (폭 125cm)' },
+  { id: 'tablelamp', cut: 'cut-tablelamp', to: '/shop/drawer', label: '버섯 테이블 램프', on: 'sideboard' },
+  { id: 'floorlamp', cut: 'cut-floorlamp', to: '/shop/sofa', label: '버섯 플로어 램프' },
+  { id: 'sofa', cut: 'cut-sofa', to: '/shop/sofa', label: '3인 소파 (폭 210cm)' },
+  { id: 'coffeetable', cut: 'cut-coffeetable', to: '/shop/table', label: '받침 커피 테이블 (지름 90cm)', front: 'sofa' },
+  { id: 'armchair', cut: 'cut-armchair', to: '/shop/chair', label: '암체어 (폭 62cm)' },
+  { id: 'table', cut: 'cut-table', to: '/shop/table', label: '식탁 (폭 120cm)' },
 ];
 const BY_ID = Object.fromEntries(ITEMS.map((it) => [it.id, it]));
-const widthCm = (it) => (it.box[2] * it.cm) / it.box[3];
-// 한 줄 배치(넓은 화면): 왼쪽부터 순서와 다음 가구까지 간격(cm)
-const ROW = [['sideboard', 34], ['sofa', 8], ['stool', 14], ['lounge', 46], ['table', 6], ['armchair', 0]];
-// 두 줄 배치(좁은 화면): 뒤쪽 줄은 벽에 붙이고, 앞쪽 줄은 바닥 앞쪽에 (조금 겹쳐 보여 깊이감이 나요)
-const BACK = [['sideboard', 16], ['sofa', 0]];
-const FRONT = [['lounge', 6], ['stool', 14], ['table', 4], ['armchair', 0]];
+const meta = (it) => CUTS[it.cut];
+// 이미지 폭(cm) · 가구 자체 폭(이미지 양옆 여백 5%씩을 뺀 값)
+const imgWcm = (it) => (meta(it).cmH * meta(it).w) / meta(it).h;
+const widthCm = (it) => imgWcm(it) / 1.1;
+// 한 줄 배치(넓은 화면): 왼쪽부터 순서와 다음 가구까지 간격(cm). 테이블 램프는 서랍장 위, 커피 테이블은 소파 앞에 놓여요
+const ROW = [['sideboard', 16], ['floorlamp', 0], ['sofa', 26], ['armchair', 34], ['table', 0]];
+// 두 줄 배치(좁은 화면): 뒤쪽 줄은 벽에 붙이고, 앞쪽 줄은 바닥 앞쪽에
+const BACK = [['sideboard', 4], ['floorlamp', 0], ['sofa', 0]];
+const FRONT = [['armchair', 10], ['coffeetable', 10], ['table', 0]];
 // 벽과 바닥이 만나는 높이: 한 줄이면 80%, 두 줄이면 앞 줄이 설 바닥이 넓게 보이도록 62% (CSS 배경도 이 값을 따라가요)
 const FLOOR = { row: 0.8, two: 0.62 };
 
@@ -175,32 +181,44 @@ function computeLayout(VB_W, VB_H, view) {
   const floorY = top + vh * floor;
   const margin = vw * 0.045;
   const out = {};
-  const place = (row, k, bottom, shift = 0) => {
+  // 가구 하나를 바닥선 bottom 위, 가운데 cx 에 세워요 (k: cm당 크기)
+  const stand = (id, cx, bottom, k) => {
+    const it = BY_ID[id];
+    const m = meta(it);
+    const h = m.cmH * k;
+    const w = (h * m.w) / m.h;
+    out[id] = { x: cx - w / 2, y: bottom - h * m.floorY, w, h };
+  };
+  const place = (row, k, bottom) => {
     const total = rowCm(row) * k;
-    let x = left + (vw - total) / 2 + shift;
+    let x = left + (vw - total) / 2;
     for (const [id, gap] of row) {
-      const it = BY_ID[id];
-      const s = (it.cm * k) / it.box[3];
-      out[id] = { x: x - it.box[0] * s, y: bottom - (it.box[1] + it.box[3]) * s, s };
-      x += widthCm(it) * k + gap * k;
+      const wc = widthCm(BY_ID[id]) * k;
+      stand(id, x + wc / 2, bottom, k);
+      x += wc + gap * k;
     }
   };
+  let k;
   if (kind === 'row') {
-    // 넓은 화면: 모두 벽에 붙여 한 줄로
-    const k = Math.min(2.4, (vw - margin * 2) / rowCm(ROW));
+    k = Math.min(2.6, (vw - margin * 2) / rowCm(ROW));
     place(ROW, k, floorY);
   } else {
-    // 좁은 화면: 뒤 줄은 벽에 붙이고, 앞 줄은 바닥 앞쪽으로
-    const k = Math.min((vw - margin * 2) / rowCm(BACK), (vw - margin * 2) / rowCm(FRONT), 2.4);
+    k = Math.min((vw - margin * 2) / rowCm(BACK), (vw - margin * 2) / rowCm(FRONT), 2.6);
     place(BACK, k, floorY);
-    // 앞 줄은 바닥 위 앞쪽에 (뒤 줄과 겹치지 않을 만큼 앞으로)
     place(FRONT, k, floorY + vh * (1 - floor) * 0.55);
+  }
+  // 테이블 램프: 서랍장 상판 위 오른쪽 / 커피 테이블: 넓은 화면에선 소파 앞 바닥 (좁은 화면에선 앞 줄에 함께 놓여요)
+  const sb = out.sideboard;
+  stand('tablelamp', sb.x + sb.w * 0.7, sb.y + sb.h * 0.115, k);
+  if (kind === 'row') {
+    const so = out.sofa;
+    stand('coffeetable', so.x + so.w * 0.5, floorY + Math.min(vh * (1 - floor) * 0.3, 40 * k), k);
   }
   return { items: out, floor };
 }
 
 // 끌어서 옮긴 자리는 '처음 자리에서 얼마나 옮겼는지'로 저장해요 (화면 크기가 바뀌어도 자연스럽게)
-const storeKey = (mode) => `tone-and-room:hero-layout-v5${mode === 'mobile' ? '-mobile' : ''}`;
+const storeKey = (mode) => `tone-and-room:hero-layout-v6${mode === 'mobile' ? '-mobile' : ''}`;
 function loadMoves(mode) {
   try {
     const saved = JSON.parse(localStorage.getItem(storeKey(mode)));
@@ -244,7 +262,7 @@ export default function HeroCollage() {
   const pos = Object.fromEntries(ITEMS.map((it) => {
     const b = base[it.id];
     const m = moves[it.id];
-    return [it.id, { x: b.x + (m?.dx || 0), y: b.y + (m?.dy || 0), s: b.s }];
+    return [it.id, { ...b, x: b.x + (m?.dx || 0), y: b.y + (m?.dy || 0) }];
   }));
   // 나중에 옮긴 가구가 위로 오도록 그리는 순서
   const [order, setOrder] = useState(() => ITEMS.map((it) => it.id));
@@ -297,6 +315,11 @@ export default function HeroCollage() {
     <section className="hero-collage" aria-label="TONE & ROOM 소개" style={{ '--floor': `${floor * 100}%` }}>
       <h1 className="sr-only">TONE &amp; ROOM · 내 방의 치수와 취향 그대로 만드는 맞춤 컬러 가구</h1>
       {/* 벽 · 바닥은 CSS 배경, 큰 글자는 그 위, 가구(svg)는 글자 앞에 놓여요 */}
+      {/* 도파민 인테리어: 벽에 칠한 아치 두 개 + 체커 무늬 바닥 */}
+      <div className="hc-decor" aria-hidden="true">
+        <span className="hc-arch a" />
+        <span className="hc-arch b" />
+      </div>
       <p className="hc-wordmark" aria-hidden="true">TONE&amp;ROOM</p>
       <svg
         ref={svgRef}
@@ -307,13 +330,11 @@ export default function HeroCollage() {
         onPointerUp={onUp}
         onPointerCancel={onUp}
       >
-        <Patterns />
         {order.map((id) => {
-          const i = ITEMS.findIndex((it) => it.id === id);
-          const { C, to, label } = ITEMS[i];
-          const { x, y, s } = pos[id];
+          const { cut, to, label } = BY_ID[id];
+          const { x, y, w, h } = pos[id];
           return (
-            <g key={id} transform={`translate(${x} ${y}) scale(${s})`}>
+            <g key={id} transform={`translate(${x} ${y})`}>
               {/* 마우스를 올리면 살짝 커져서 움직일 수 있다는 걸 알려 줘요 (떠다니는 움직임과 따로 겹치도록 한 겹 더) */}
               <g className={`hc-grab${dragging === id ? ' dragging' : ''}`}>
                 <g
@@ -324,7 +345,7 @@ export default function HeroCollage() {
                   aria-label={`${label}: 끌어서 옮기고, 두 번 누르면 보러 가기`}
                 >
                   <title>{label} · 끌어서 옮기기 / 두 번 누르면 보러 가기</title>
-                  <C />
+                  <image href={photo(cut)} width={w} height={h} preserveAspectRatio="none" />
                 </g>
               </g>
             </g>

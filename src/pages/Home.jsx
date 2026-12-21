@@ -22,12 +22,12 @@ const SERVICES = [
   { t: '하자 보증 2년', d: '제작 하자가 생기면 무상으로 고치거나 교환해 드려요.' },
 ];
 
-// 어두운 소개 구역: 아래 칩을 누르면 가운데 사진과 설명이 바뀌어요
+// 어두운 소개 구역(잡지 레이아웃): 왼쪽 큰 흰 판에 3D 누끼(첫 칸은 기성품 vs 맞춤 비교), 오른쪽에 번호 목록과 실제 공간 사진
 const CRAFT = [
-  { k: '맞춤 치수', s: '1cm 단위로 가로·깊이·높이', compare: true, t: '벽 사이 112cm, 빈틈 없이 꼭 맞게', d: '가운데 손잡이를 좌우로 끌어 기성품과 비교해 보세요. 서랍장과 식탁은 1cm 단위로 치수를 정해요.', to: '/shop/drawer' },
-  { k: '부분별 컬러', s: '쿠션·다리·서랍 한 칸까지', photo: 'work-6', t: '쿠션은 머스타드, 프레임은 월넛', d: '쿠션 · 팔걸이 · 다리 · 서랍 한 칸까지 부분마다 다른 색과 소재를 골라요.', to: '/shop/sofa' },
-  { k: '공방 제작', s: '주문서 그대로 3~6주', photo: 'work-8', t: '주문서 그대로, 한 점씩', d: '결제 후 공방에서 3~6주 동안 입력한 치수와 색 그대로 만들어요.', to: '/shop' },
-  { k: '오래 쓰는 원목', s: '오크·월넛·티크 등 8종', photo: 'work-9', t: '원목 결을 살린 마감', d: '오크 · 월넛 · 티크 등 원목 8종 중에서 다리와 프레임을 골라요.', to: '/shop/table' },
+  { k: '맞춤 치수', s: '1cm 단위로 가로·깊이·높이', compare: true, room: 'work-5', t: '벽 사이 112cm, 빈틈 없이 꼭 맞게', d: '그림 가운데 손잡이를 좌우로 끌어 기성품과 비교해 보세요. 서랍장과 식탁은 1cm 단위로 치수를 정해요.', to: '/shop/drawer' },
+  { k: '부분별 컬러', s: '쿠션·다리·서랍 한 칸까지', cut: 'cut-sofa-parts', tint: 'blue', head: ['MUSTARD', 'SEAT,', 'TERRACOTTA', 'ARMS.'], room: 'work-6', t: '몸통은 머스타드, 팔걸이는 테라코타', d: '쿠션 · 팔걸이 · 다리 · 서랍 한 칸까지 부분마다 다른 색과 소재를 골라요.', to: '/shop/sofa' },
+  { k: '공방 제작', s: '주문서 그대로 3~6주', cut: 'cut-armchair', tint: 'butter', head: ['MADE', 'ONE BY ONE,', 'EXACTLY AS', 'ORDERED.'], room: 'work-8', t: '주문서 그대로, 한 점씩', d: '결제 후 공방에서 3~6주 동안 입력한 치수와 색 그대로 만들어요.', to: '/shop/chair' },
+  { k: '오래 쓰는 원목', s: '오크·월넛·티크 등 8종', cut: 'cut-table', tint: 'pink', head: ['BLUE TOP,', 'SOLID', 'WALNUT', 'LEGS.'], room: 'work-9', t: '하늘색 상판, 월넛 원목 다리', d: '상판은 도장 컬러 19가지, 다리는 오크 · 월넛 · 티크 등 원목 · 금속 8종 중에서 골라요.', to: '/shop/table' },
 ];
 
 const avgRating = REVIEWS.reduce((t, r) => t + r.rating, 0) / REVIEWS.length;
@@ -77,53 +77,77 @@ export default function Home() {
 
       {/* 3. 어두운 모카 바탕 소개 구역 */}
       <section className="craft" aria-labelledby="craft-title">
-        <div className="container craft-grid">
-          <div className="craft-cell craft-head">
-            <h2 id="craft-title">
-              치수와 색을 고르면 <span>하나뿐인 가구가 돼요</span>
-            </h2>
-          </div>
+        <div className="container">
+          <header className="cx-head">
+            <div>
+              <p className="cx-eyebrow">MADE TO FIT · 맞춤 제작</p>
+              <h2 id="craft-title">
+                치수와 색을 고르면<br />
+                <span>하나뿐인 가구가 돼요</span>
+              </h2>
+            </div>
+            <div className="cx-intro">
+              <p>기성품 크기에 방을 맞추지 마세요. 내 방에 맞는 크기와 색으로 처음부터 만들어요.</p>
+              <dl className="cx-stats">
+                <div><dd>{COLORS.length}</dd><dt>도장 컬러</dt></div>
+                <div><dd>{WOODS.length}</dd><dt>원목 · 금속</dt></div>
+                <div><dd>1<small>cm</small></dd><dt>치수 단위</dt></div>
+              </dl>
+            </div>
+          </header>
 
-          <div className="craft-cell craft-side">
-            <p>기성품 크기에 방을 맞추지 마세요. 내 방에 맞는 크기와 색으로 처음부터 만들어요.</p>
-            <div className="craft-chips" role="tablist" aria-label="만드는 방식">
-              {CRAFT.map((x, i) => (
-                <button
-                  key={x.k}
-                  type="button"
-                  role="tab"
-                  aria-selected={craft === i}
-                  className={craft === i ? 'on' : ''}
-                  onClick={() => setCraft(i)}
-                >
-                  <span className="craft-num">{String(i + 1).padStart(2, '0')}</span>
-                  <span className="craft-chip-text"><b>{x.k}</b><small>{x.s}</small></span>
-                </button>
-              ))}
+          <div className="cx-grid">
+            {/* 왼쪽 큰 판: 흰 바탕 포스터 */}
+            <figure className="cx-poster" role="tabpanel" aria-live="polite" aria-label={c.t}>
+              {c.compare ? (
+                <FitCompare />
+              ) : (
+                <div className={`cx-sheet tint-${c.tint}`} key={c.cut}>
+                  <div className="cx-sheet-top">
+                    <span>TONE &amp; ROOM</span>
+                    <span>{String(craft + 1).padStart(2, '0')} / {String(CRAFT.length).padStart(2, '0')}</span>
+                  </div>
+                  <p className="cx-sheet-head" aria-hidden="true">
+                    {c.head.map((l) => <span key={l}>{l}</span>)}
+                  </p>
+                  <img className="cx-sheet-img" src={photo(c.cut)} alt={c.t} />
+                  <p className="cx-sheet-foot">{c.k} — {c.s}</p>
+                </div>
+              )}
+            </figure>
+
+            {/* 오른쪽: 번호 목록 + 실제 공간 사진 + 설명 */}
+            <div className="cx-side">
+              <div className="cx-list" role="tablist" aria-label="만드는 방식">
+                {CRAFT.map((x, i) => (
+                  <button
+                    key={x.k}
+                    type="button"
+                    role="tab"
+                    aria-selected={craft === i}
+                    className={craft === i ? 'on' : ''}
+                    onClick={() => setCraft(i)}
+                  >
+                    <span className="cx-num">{String(i + 1).padStart(2, '0')}</span>
+                    <span className="cx-list-text"><b>{x.k}</b><small>{x.s}</small></span>
+                    <span className="cx-arrow" aria-hidden="true">→</span>
+                  </button>
+                ))}
+              </div>
+              <div className="cx-detail">
+                <div className="cx-room">
+                  <Photo key={c.room} src={photo(c.room)} alt="" />
+                </div>
+                <div className="cx-copy">
+                  <b>{c.t}</b>
+                  <p>{c.d}</p>
+                  <Link to={c.to} className="cx-cta">이 방식으로 만들어 보기 →</Link>
+                </div>
+              </div>
             </div>
           </div>
 
-          <figure className="craft-cell craft-card" role="tabpanel" aria-live="polite">
-            <div className="craft-photo">
-              {c.compare ? <FitCompare /> : <Photo key={c.photo} src={photo(c.photo)} alt={c.t} />}
-            </div>
-            <figcaption>
-              <b>{c.t}</b>
-              <span>{c.d}</span>
-              <Link to={c.to} className="craft-cta">이 방식으로 만들어 보기 →</Link>
-            </figcaption>
-          </figure>
-
-          <div className="craft-cell craft-side right">
-            <p className="craft-eyebrow">숫자로 보는 맞춤</p>
-            <dl className="craft-stats">
-              <div><dd>{COLORS.length}</dd><dt>도장 컬러</dt></div>
-              <div><dd>{WOODS.length}</dd><dt>원목 · 금속</dt></div>
-              <div><dd>1<small>cm</small></dd><dt>치수 단위</dt></div>
-            </dl>
-          </div>
-
-          <div className="craft-cell craft-foot">
+          <div className="cx-foot">
             <p>모든 가구는 주문서 그대로 만들어, 도착한 날부터 2년 동안 무상으로 보증해요.</p>
             <Link to="/about" className="link-more">TONE &amp; ROOM 이야기 →</Link>
           </div>
