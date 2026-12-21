@@ -1,34 +1,31 @@
-// 서브 페이지 맨 위 띠: 홈 히어로와 같은 베이지 벽 + 뒤에 큰 영문 머리말 + 양옆에 가구 실루엣 두어 개
-import { ArchChair, FrameArmchair, LoungeChair, ModularSofa, Patterns, Sideboard, Stool, TubChair, WavyTable } from './HeroCollage.jsx';
+// 서브 페이지 맨 위 띠: 홈 히어로와 같은 베이지 벽 · 큰 영문 머리말 · 3D 누끼 가구(정면, 부분별 컬러)
+// 가구는 홈과 같은 'cm당 크기'로 실제 비율대로 오른쪽 바닥선 위에 서고, 뒤 벽에 아치가 칠해져 있어요.
+import CUTS from '../data/cutouts.json';
+import { photo } from '../data/photos.js';
 
-const ART = { ArchChair, FrameArmchair, LoungeChair, ModularSofa, Sideboard, Stool, TubChair, WavyTable };
+const ARCH = { terracotta: '#cf8466', sky: '#aebfcc', butter: '#e6c98f' };
 
-// 실루엣 배치: 왼쪽 위·오른쪽 아래 등 (viewBox 1440×420 기준)
-const SPOTS = [
-  { x: -130, y: 170, r: -8, s: 0.62 },
-  { x: 1180, y: 60, r: 10, s: 0.7 },
-  { x: 1040, y: 300, r: -4, s: 0.6 },
-];
-
-export default function PageHero({ eyebrow, title, lead, art = ['LoungeChair', 'FrameArmchair'], children }) {
+export default function PageHero({ eyebrow, title, lead, art = ['cut-sofa', 'cut-armchair'], arch = 'terracotta', children }) {
   return (
     <section className="page-hero">
-      {/* 홈 히어로처럼: 베이지 벽(CSS 배경) 위에 영문 머리말을 큰 글자로 깔고, 그 앞에 가구와 제목 */}
       {eyebrow && <p className="ph-wordmark" aria-hidden="true">{eyebrow}</p>}
-      <svg className="ph-art" viewBox="0 0 1440 420" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-        <Patterns />
-        {art.map((name, i) => {
-          const C = ART[name];
-          const p = SPOTS[i];
+      <div className="ph-furniture" aria-hidden="true">
+        <span className="ph-arch" style={{ background: ARCH[arch] || arch }} />
+        {art.map((cut) => {
+          const m = CUTS[cut];
+          if (!m) return null;
+          // 이미지 아래쪽 여백(바닥 그림자 자리)만큼 내려서 가구 발이 바닥선에 닿게
           return (
-            <g key={name} transform={`translate(${p.x} ${p.y}) rotate(${p.r}) scale(${p.s})`}>
-              <g className="hc-item" style={{ animationDuration: `${8 + i * 1.5}s`, animationDelay: `${-i * 2}s`, cursor: 'default' }}>
-                <C />
-              </g>
-            </g>
+            <img
+              key={cut}
+              className="ph-item"
+              src={photo(cut)}
+              alt=""
+              style={{ '--cm': m.cmH, '--drop': `${((1 - m.floorY) * 100).toFixed(1)}%`, aspectRatio: `${m.w} / ${m.h}` }}
+            />
           );
         })}
-      </svg>
+      </div>
       <div className="container ph-copy">
         {eyebrow && <p className="hc-eyebrow">{eyebrow}</p>}
         <h1>{title}</h1>

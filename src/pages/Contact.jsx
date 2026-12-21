@@ -27,7 +27,7 @@ export default function Contact() {
 
   return (
     <>
-      <PageHero eyebrow="SERVICE" title="고르는 순간부터 놓이는 순간까지" lead="치수 재는 법부터 컬러 샘플, 배송과 설치까지 함께해요." art={['Sideboard', 'Stool']} />
+      <PageHero eyebrow="SERVICE" title="고르는 순간부터 놓이는 순간까지" lead="치수 재는 법부터 컬러 샘플, 배송과 설치까지 함께해요." art={['cut-sideboard', 'cut-floorlamp']} />
 
       <section className="section">
         <div className="container">

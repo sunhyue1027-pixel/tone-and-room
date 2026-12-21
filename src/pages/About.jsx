@@ -29,7 +29,7 @@ export default function About() {
   const showcaseColors = { ...defaultColors('drawer', SHOWCASE, 'oatmeal', 'oak'), d1: 'sage', d4: 'terracotta', d5: 'mustard', d8: 'dustyblue' };
   return (
     <>
-      <PageHero eyebrow="ABOUT" title="가구가 공간에 맞춰야 한다고 생각했어요" lead="마음에 드는 가구는 있는데, 우리 집에 맞는 색과 크기가 없었던 경험에서 TONE & ROOM이 시작됐어요." art={['TubChair', 'Sideboard']} />
+      <PageHero eyebrow="ABOUT" title="가구가 공간에 맞춰야 한다고 생각했어요" lead="마음에 드는 가구는 있는데, 우리 집에 맞는 색과 크기가 없었던 경험에서 TONE & ROOM이 시작됐어요." art={['cut-floorlamp', 'cut-sideboard']} arch="sky" />
 
       <section className="section">
         <div className="container about-story">

@@ -25,6 +25,15 @@ function hasWebGL() {
 }
 
 
+// 서랍장 '한 번에 칠하기' 조합: 서랍 자리(줄 r, 칸 c)마다 색을 정해요. 몸체 · 손잡이(다리)도 함께 바뀌어요
+const DRAWER_PRESETS = [
+  { id: 'checker', name: '체커 3색', body: 'warmwhite', handle: 'gold', f: (r, c) => ['terracotta', 'dustyblue', 'mustard'][(r + c * 2) % 3] },
+  { id: 'blue', name: '블루 그라데이션', body: 'warmwhite', handle: 'oak', f: (r, c, rows) => ['lightgray', 'dustyblue', 'navy'][Math.round((r / Math.max(1, rows - 1)) * 2)] },
+  { id: 'sage', name: '세이지 투톤', body: 'sage', handle: 'whiteoak', f: (r, c) => ((r + c) % 2 ? 'sage' : 'warmwhite') },
+  { id: 'warm', name: '웜 컬러', body: 'oatmeal', handle: 'walnut', f: (r) => ['rose', 'terracotta', 'mustard', 'clay', 'burgundy', 'sand'][r % 6] },
+  { id: 'mono', name: '한 가지 색', body: 'greige', handle: 'black', f: () => 'greige' },
+];
+
 export default function Product() {
   const { id } = useParams();
   const product = getProduct(id);
@@ -123,7 +132,17 @@ function Configurator({ product }) {
     : active.fabric
       ? paintGroups
       : [...paintGroups, { tone: '원목', list: WOODS.filter((w) => !w.metal) }];
-  const { cols } = isDrawer ? drawerLayout(size) : { cols: 1 };
+  const { cols, rows } = isDrawer ? drawerLayout(size) : { cols: 1, rows: 1 };
+  // 조합을 이 서랍장 크기(줄 · 칸 수)에 맞춰 칠한 결과
+  const presetColors = (pr) => {
+    const next = { ...colors, body: pr.body, handle: pr.handle };
+    parts.filter((pt) => pt.drawer).forEach((pt, i) => (next[pt.id] = pr.f(Math.floor(i / cols), i % cols, rows)));
+    return next;
+  };
+  const applyPreset = (pr) => {
+    setRawColors(presetColors(pr));
+    flash(`'${pr.name}'으로 칠했어요`);
+  };
 
   return (
     <div className="configurator container">
@@ -159,27 +178,53 @@ function Configurator({ product }) {
             <h2 className="cfg-label">컬러</h2>
             <div className="part-row" role="tablist" aria-label="색을 바꿀 부분">
               {isDrawer ? (
-                <>
-                  <div className="drawer-map mini" style={{ gridTemplateColumns: `repeat(${cols}, 1fr)` }} role="group" aria-label="서랍 번호">
-                    {parts.filter((p) => p.drawer).map((p) => (
-                      <button
-                        key={p.id}
-                        className={`drawer-cell ${active.id === p.id ? 'on' : ''}`}
-                        style={{ background: swatchBg(getColor(colors[p.id])) }}
-                        onClick={() => setActivePart(p.id)}
-                        aria-label={`${p.name}, ${getColor(colors[p.id]).name}`}
-                        aria-pressed={active.id === p.id}
-                      >
-                        <span>{p.short}</span>
-                      </button>
-                    ))}
+                <div className="drawer-picker">
+                  <p className="dp-steps"><b>1</b> 색을 바꿀 서랍을 누르고 <b>2</b> 아래 팔레트에서 색을 골라요</p>
+                  <div className="dp-body">
+                    <div className="dp-map" style={{ gridTemplateColumns: `repeat(${cols}, 1fr)`, background: swatchBg(getColor(colors.body)) }} role="group" aria-label="서랍 번호">
+                      {parts.filter((p) => p.drawer).map((p) => {
+                        const c = getColor(colors[p.id]);
+                        return (
+                          <button
+                            key={p.id}
+                            type="button"
+                            className={`dp-cell ${active.id === p.id ? 'on' : ''}`}
+                            style={{ background: swatchBg(c) }}
+                            onClick={() => setActivePart(p.id)}
+                            aria-label={`${p.name}, ${c.name}`}
+                            aria-pressed={active.id === p.id}
+                          >
+                            <span className="dp-no">{p.short}</span>
+                            <span className="dp-name">{c.name}</span>
+                          </button>
+                        );
+                      })}
+                    </div>
+                    <div className="dp-others">
+                      {parts.filter((p) => !p.drawer).map((p) => (
+                        <button key={p.id} type="button" role="tab" aria-selected={active.id === p.id} className={`chip ${active.id === p.id ? 'on' : ''}`} onClick={() => setActivePart(p.id)}>
+                          <i style={{ background: swatchBg(getColor(colors[p.id])) }} /> {p.name}
+                        </button>
+                      ))}
+                    </div>
                   </div>
-                  {parts.filter((p) => !p.drawer).map((p) => (
-                    <button key={p.id} role="tab" aria-selected={active.id === p.id} className={`chip ${active.id === p.id ? 'on' : ''}`} onClick={() => setActivePart(p.id)}>
-                      <i style={{ background: swatchBg(getColor(colors[p.id])) }} /> {p.name}
-                    </button>
-                  ))}
-                </>
+                  <div className="dp-presets" aria-label="한 번에 칠하기">
+                    <span className="dp-label">한 번에 칠하기</span>
+                    <div className="dp-preset-row">
+                      {DRAWER_PRESETS.map((pr) => {
+                        const pc = presetColors(pr);
+                        return (
+                          <button key={pr.id} type="button" className="dp-preset" onClick={() => applyPreset(pr)}>
+                            <span className="dp-mini" style={{ gridTemplateColumns: `repeat(${cols}, 1fr)`, background: swatchBg(getColor(pc.body)) }} aria-hidden="true">
+                              {parts.filter((p) => p.drawer).map((p) => <i key={p.id} style={{ background: swatchBg(getColor(pc[p.id])) }} />)}
+                            </span>
+                            {pr.name}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                </div>
               ) : (
                 parts.map((p) => (
                   <button key={p.id} role="tab" aria-selected={active.id === p.id} className={`chip ${active.id === p.id ? 'on' : ''}`} onClick={() => setActivePart(p.id)}>

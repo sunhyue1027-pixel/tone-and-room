@@ -1147,3 +1147,36 @@ a.card.product-card:hover, .product-card:has(a:hover) { transform: none; box-sha
   .al-big .photo { max-height: 60vh; }
 }
 @media (prefers-reduced-motion: reduce) { .al-open .photo { transition: none; } }
+
+/* 서브 페이지 띠: 홈과 같은 3D 누끼 가구가 오른쪽 바닥선 위에 */
+.page-hero { --ph-k: 1.3px; background: linear-gradient(180deg, #ddd2c3 0%, #d4c7b6 84%, #c6b6a1 84%, #bfae98 100%); }
+.ph-furniture { position: absolute; right: max(3vw, calc((100vw - 1440px) / 2)); bottom: 16%; z-index: 1; display: flex; align-items: flex-end; gap: calc(var(--ph-k) * 14); pointer-events: none; }
+.ph-item { position: relative; z-index: 1; height: calc(var(--ph-k) * var(--cm)); width: auto; transform: translateY(var(--drop)); animation: hc-rise 0.9s 0.15s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+.ph-arch { position: absolute; left: 16%; right: 16%; bottom: 0; height: calc(var(--ph-k) * 175); border-radius: 999px 999px 0 0; z-index: 0; }
+@media (max-width: 1100px) { .page-hero { --ph-k: 1px; } }
+/* 가구가 오른쪽에 서니 큰 영문 글자는 빼고, 글은 왼쪽 절반 안에 */
+.page-hero .ph-wordmark { display: none; }
+@media (min-width: 761px) { .page-hero .ph-copy { max-width: min(520px, 44vw); margin-left: max(24px, calc((100vw - 1180px) / 2)); } }
+@media (max-width: 760px) { .ph-furniture { display: none; } }
+@media (prefers-reduced-motion: reduce) { .ph-item { animation: none; } }
+
+/* 서랍장 컬러 고르기: 큰 서랍 지도 + 순서 안내 + 한 번에 칠하기 */
+.drawer-picker { width: 100%; display: flex; flex-direction: column; gap: 14px; }
+.dp-steps { margin: 0; font-size: 0.86rem; color: var(--muted); }
+.dp-steps b { display: inline-grid; place-items: center; width: 20px; height: 20px; margin: 0 4px 0 0; border-radius: 50%; background: var(--ink); color: #fff; font-size: 0.72rem; }
+.dp-steps b + b, .dp-steps b:not(:first-child) { margin-left: 6px; }
+.dp-body { display: flex; gap: 16px; align-items: flex-start; flex-wrap: wrap; }
+.dp-map { display: grid; gap: 6px; padding: 8px; border-radius: 10px; flex: 1 1 240px; max-width: 340px; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.1), 0 6px 16px rgba(59, 47, 42, 0.1); }
+.dp-cell { position: relative; min-height: 46px; display: flex; align-items: center; gap: 8px; padding: 6px 10px; border: 0; border-radius: 6px; cursor: pointer; text-align: left; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.1); transition: transform 0.15s; }
+.dp-cell:hover { transform: translateY(-1px); }
+.dp-cell.on { box-shadow: 0 0 0 3px var(--surface), 0 0 0 5px var(--ink); z-index: 1; }
+.dp-no { width: 22px; height: 22px; flex: none; display: grid; place-items: center; border-radius: 50%; background: rgba(255, 255, 255, 0.9); color: var(--ink); font-size: 0.75rem; font-weight: 800; }
+.dp-name { font-size: 0.74rem; font-weight: 700; color: var(--ink); background: rgba(255, 255, 255, 0.82); padding: 2px 7px; border-radius: 999px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.dp-others { display: flex; flex-direction: column; gap: 8px; }
+.dp-presets { display: flex; flex-direction: column; gap: 8px; }
+.dp-label { font-size: 0.78rem; font-weight: 700; color: var(--muted); }
+.dp-preset-row { display: flex; gap: 8px; flex-wrap: wrap; }
+.dp-preset { display: flex; align-items: center; gap: 8px; padding: 6px 12px 6px 6px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); font-size: 0.8rem; font-weight: 600; color: var(--ink); cursor: pointer; transition: border-color 0.2s; }
+.dp-preset:hover { border-color: var(--accent); }
+.dp-mini { display: grid; gap: 1.5px; padding: 2px; width: 30px; border-radius: 4px; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.12); }
+.dp-mini i { height: 6px; border-radius: 1px; }

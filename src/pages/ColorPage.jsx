@@ -18,7 +18,7 @@ export default function ColorPage() {
 
   return (
     <>
-      <PageHero eyebrow="COLOR" title="색을 고르면, 방이 달라져요" lead={`가구 매장에서 많이 쓰는 컬러 ${COLORS.length}가지와 원목·금속 ${WOODS.length}가지를 부분마다 조합할 수 있어요.`} art={['ArchChair', 'Stool']} />
+      <PageHero eyebrow="COLOR" title="색을 고르면, 방이 달라져요" lead={`가구 매장에서 많이 쓰는 컬러 ${COLORS.length}가지와 원목·금속 ${WOODS.length}가지를 부분마다 조합할 수 있어요.`} art={['cut-armchair', 'cut-coffeetable']} arch="butter" />
 
       <section className="section">
         <div className="container color-lab">

@@ -12,7 +12,7 @@ export default function Works() {
 
   return (
     <>
-      <PageHero eyebrow="WORKS" title="고객 집에 놓인 가구들" lead="각자의 공간에 맞춰 만든 가구와, 그 집에 사는 고객이 직접 남긴 후기예요. 마음에 드는 집이 있다면 같은 구성으로 바로 시작할 수 있어요." art={['ModularSofa', 'FrameArmchair']} />
+      <PageHero eyebrow="WORKS" title="고객 집에 놓인 가구들" lead="각자의 공간에 맞춰 만든 가구와, 그 집에 사는 고객이 직접 남긴 후기예요. 마음에 드는 집이 있다면 같은 구성으로 바로 시작할 수 있어요." art={['cut-floorlamp', 'cut-sofa', 'cut-armchair']} />
 
       <div className="container page">
         <div className="filter-bar">
