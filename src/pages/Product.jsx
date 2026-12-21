@@ -2,8 +2,9 @@ import { Suspense, lazy, useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import FurniturePreview from '../components/FurniturePreview.jsx';
 import HeartButton from '../components/HeartButton.jsx';
+import ProductCard from '../components/ProductCard.jsx';
 import NotFound from './NotFound.jsx';
-import { getProduct } from '../data/products.js';
+import { PRODUCTS, getProduct } from '../data/products.js';
 import { COLORS, TONES, WOODS, getColor, isWood, swatchBg } from '../data/colors.js';
 import { DIM_LABEL, calcPrice, findPreset, validateSize, won } from '../lib/price.js';
 import { decodeColors, drawerLayout, normalizeColors, partsFor } from '../lib/parts.js';
@@ -331,6 +332,14 @@ function Configurator({ product }) {
           </section>
         </div>
       </div>
+
+      {/* 다른 추천 가구 */}
+      <section className="related" aria-labelledby="related-title">
+        <h2 id="related-title" className="section-title">함께 보면 좋은 가구</h2>
+        <div className="grid-3">
+          {PRODUCTS.filter((p) => p.id !== product.id).map((p) => <ProductCard key={p.id} product={p} />)}
+        </div>
+      </section>
 
       {toast && <div className="toast" role="status">{toast}</div>}
     </div>

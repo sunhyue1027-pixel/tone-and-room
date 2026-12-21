@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
+import { Navigate, Route, Routes, useLocation, useParams } from 'react-router-dom';
 import Header from './components/Header.jsx';
 import Intro from './components/Intro.jsx';
 import Footer from './components/Footer.jsx';
@@ -85,6 +85,12 @@ function Prefetch3D() {
   return null;
 }
 
+// 다른 가구로 옮겨 가면 사이즈 · 컬러 선택을 처음부터 (가구마다 새 화면)
+function ProductPage() {
+  const { id } = useParams();
+  return <Product key={id} />;
+}
+
 export default function App() {
   return (
     <>
@@ -98,7 +104,7 @@ export default function App() {
           <Route path="/" element={<Home />} />
           <Route path="/about" element={<About />} />
           <Route path="/shop" element={<Shop />} />
-          <Route path="/shop/:id" element={<Product />} />
+          <Route path="/shop/:id" element={<ProductPage />} />
           {/* 예전 공간 페이지 주소는 제품 목록으로 보냅니다 */}
           <Route path="/rooms/*" element={<Navigate to="/shop" replace />} />
           <Route path="/wishlist" element={<Wishlist />} />
