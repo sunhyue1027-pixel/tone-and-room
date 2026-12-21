@@ -1294,3 +1294,9 @@ a.card.product-card:hover, .product-card:has(a:hover) { transform: none; box-sha
   .al-card { width: calc(var(--al-h) * var(--ar) + 20px); padding: 10px 10px 14px; }
 }
 @media (prefers-reduced-motion: reduce) { .al-card { transition: none; } }
+
+/* 고객 방 앨범: 기울기 · 떠오름 · 확대 같은 움직임 없이 반듯하게 */
+.al-card, .al-card:nth-child(n) { --tilt: 0deg; transform: none; transition: none; }
+.al-card:hover { transform: none; box-shadow: 0 2px 4px rgba(31, 27, 24, 0.06), 0 14px 30px rgba(31, 27, 24, 0.14); }
+.al-card:hover .al-open .photo, .al-open .photo { transform: none; transition: none; }
+.al-like:hover { transform: none; }
