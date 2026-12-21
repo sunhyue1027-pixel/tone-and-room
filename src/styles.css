@@ -1254,3 +1254,25 @@ a.card.product-card:hover, .product-card:has(a:hover) { transform: none; box-sha
 .auth-switch a { font-weight: 700; color: var(--ink); text-decoration: underline; }
 .auth-done p { margin: 0 0 8px; }
 .auth-done-actions { display: flex; gap: 8px; margin-top: 14px; }
+
+/* 고객 방 앨범: 옆으로 넘기는 사진첩 (높이는 같게, 폭은 사진 비율대로) */
+.al-stage { --al-h: 360px; position: relative; }
+.al-grid { columns: auto; display: flex; gap: 18px; overflow-x: auto; scroll-snap-type: x proximity; scrollbar-width: none; padding: 4px 2px 8px; cursor: grab; }
+.al-grid::-webkit-scrollbar { display: none; }
+.al-grid.dragging { cursor: grabbing; scroll-snap-type: none; user-select: none; }
+.al-grid.dragging * { pointer-events: none; }
+.al-card { flex: none; width: calc(var(--al-h) * var(--ar)); margin: 0; scroll-snap-align: start; }
+.al-photo { height: var(--al-h); }
+.al-arrow { position: absolute; top: calc(var(--al-h) / 2 + 4px); z-index: 3; width: 48px; height: 48px; margin-top: -24px; border-radius: 50%; border: 1px solid var(--line); background: var(--surface); color: var(--ink); font-size: 1.1rem; cursor: pointer; box-shadow: 0 6px 18px rgba(59, 47, 42, 0.18); transition: background 0.2s, color 0.2s, opacity 0.2s; }
+.al-arrow.prev { left: -24px; }
+.al-arrow.next { right: -24px; }
+.al-arrow:hover:not(:disabled) { background: var(--ink); color: var(--surface); }
+.al-arrow:disabled { opacity: 0; pointer-events: none; }
+@media (max-width: 760px) {
+  .al-stage { --al-h: 260px; }
+  .al-grid { gap: 12px; }
+  .al-card { margin: 0; }
+  .al-arrow { width: 40px; height: 40px; margin-top: -20px; }
+  .al-arrow.prev { left: 4px; }
+  .al-arrow.next { right: 4px; }
+}

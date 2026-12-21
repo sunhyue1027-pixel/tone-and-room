@@ -1,7 +1,7 @@
-// 고객 방 앨범: 고객 집에 놓인 가구 사진을 사진첩처럼 크기를 섞어 늘어놓아요 (오늘의집 '사진' 피드 느낌).
+// 고객 방 앨범: 고객 집에 놓인 가구 사진을 사진첩처럼 비율을 섞어 옆으로 늘어놓고, 밀거나 끌어서 · 양옆 버튼으로 넘겨 봐요.
 // 사진을 누르면 크게 보며 그 고객의 후기 · 들인 가구의 치수와 컬러 · 같은 구성으로 만들기 링크를 볼 수 있어요.
 // 마음에 드는 사진은 하트로 표시해 두면 이 브라우저에 저장돼요.
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import Photo from './Photo.jsx';
 import { Stars } from './ReviewCard.jsx';
@@ -13,7 +13,7 @@ import { WORKS, reviewOfWork } from '../data/content.js';
 
 const LIKE_KEY = 'tone-and-room:album-likes';
 // 사진첩처럼 세로 · 정사각 · 가로 비율을 섞어요
-const SHAPES = ['4 / 5', '1 / 1', '3 / 4', '4 / 3', '4 / 5', '1 / 1'];
+const SHAPES = [4 / 5, 1, 3 / 4, 4 / 3, 4 / 5, 1];
 const AVATAR = ['#C46A4A', '#8EA3B4', '#D2A14A', '#A3B18A', '#D7A6A0', '#2F3D55'];
 
 function loadLikes() {
@@ -113,6 +113,51 @@ export default function CustomerAlbum() {
   const [likes, setLikes] = useState(loadLikes);
   const rooms = ['all', ...new Set(WORKS.map((w) => w.room))];
   const list = WORKS.filter((w) => room === 'all' || w.room === room);
+  const trackRef = useRef(null);
+  const [edge, setEdge] = useState({ start: true, end: false });
+  const drag = useRef(null);
+  const dragged = useRef(false);
+
+  // 양 끝에 닿았는지 (버튼 감추기용)
+  const onScroll = useCallback(() => {
+    const el = trackRef.current;
+    if (!el) return;
+    setEdge({ start: el.scrollLeft <= 4, end: el.scrollLeft + el.clientWidth >= el.scrollWidth - 4 });
+  }, []);
+  useEffect(() => {
+    const el = trackRef.current;
+    if (el) el.scrollLeft = 0;
+    onScroll();
+    window.addEventListener('resize', onScroll);
+    return () => window.removeEventListener('resize', onScroll);
+  }, [room, onScroll]);
+  const page = (dir) => {
+    const el = trackRef.current;
+    el.scrollBy({ left: dir * el.clientWidth * 0.8, behavior: 'smooth' });
+  };
+  // 마우스로 끌어 넘기기 (터치는 기본 스크롤)
+  const onDown = (e) => {
+    if (e.pointerType !== 'mouse' || e.button !== 0) return;
+    drag.current = { x: e.clientX, left: trackRef.current.scrollLeft, moved: false };
+  };
+  const onMove = (e) => {
+    const d = drag.current;
+    if (!d) return;
+    const dx = e.clientX - d.x;
+    if (Math.abs(dx) > 5) {
+      d.moved = true;
+      trackRef.current.classList.add('dragging');
+    }
+    trackRef.current.scrollLeft = d.left - dx;
+  };
+  const onUp = () => {
+    const d = drag.current;
+    if (!d) return;
+    drag.current = null;
+    dragged.current = d.moved;
+    setTimeout(() => (dragged.current = false), 0);
+    trackRef.current.classList.remove('dragging');
+  };
 
   const toggle = (id) => {
     setLikes((prev) => {
@@ -148,13 +193,30 @@ export default function CustomerAlbum() {
           ))}
         </div>
 
-        <div className="al-grid">
+        <div className="al-stage">
+          <button type="button" className="al-arrow prev" onClick={() => page(-1)} disabled={edge.start} aria-label="이전 사진들">←</button>
+          <button type="button" className="al-arrow next" onClick={() => page(1)} disabled={edge.end} aria-label="다음 사진들">→</button>
+        <div
+          className="al-grid"
+          ref={trackRef}
+          onScroll={onScroll}
+          onPointerDown={onDown}
+          onPointerMove={onMove}
+          onPointerUp={onUp}
+          onPointerLeave={onUp}
+          onClickCapture={(e) => {
+            if (dragged.current) {
+              e.preventDefault();
+              e.stopPropagation();
+            }
+          }}
+        >
           {list.map((w, i) => {
             const p = getProduct(w.productId);
             const liked = likes.has(w.id);
             return (
-              <article key={w.id} className="al-card">
-                <div className="al-photo" style={{ aspectRatio: SHAPES[(w.id + i) % SHAPES.length] }}>
+              <article key={w.id} className="al-card" style={{ '--ar': SHAPES[(w.id + i) % SHAPES.length] }}>
+                <div className="al-photo">
                   <button type="button" className="al-open" onClick={() => setOpen(i)} aria-label={`${w.title} 크게 보기`}>
                     <Photo src={workPhoto(w)} alt={w.title} />
                   </button>
@@ -172,6 +234,7 @@ export default function CustomerAlbum() {
               </article>
             );
           })}
+        </div>
         </div>
       </div>
       {open !== null && list[open] && <Viewer list={list} index={open} setIndex={setOpen} likes={likes} toggle={toggle} />}
