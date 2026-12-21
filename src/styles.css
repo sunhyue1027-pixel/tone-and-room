@@ -860,6 +860,11 @@ a.card.product-card:hover, .product-card:has(a:hover) { transform: none; box-sha
   .craft-chips { flex-direction: row; flex-wrap: wrap; }
   .craft-side.right { flex-direction: column; align-items: flex-start; }
   .craft-stats div { justify-content: flex-start; flex-direction: row-reverse; }
+  .craft-stats div { display: grid; grid-template-columns: 2.8ch auto; align-items: baseline; gap: 12px; }
+  .craft-stats dd { grid-column: 1; grid-row: 1; min-width: 0; }
+  .craft-stats dt { grid-column: 2; grid-row: 1; }
+  /* 주문 순서 4단계: 2칸씩 두 줄로 (04만 혼자 떨어지지 않게) */
+  .hp-steps { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 12px; }
   .footer-grid { grid-template-columns: 1fr 1fr; }
   .footer-news { grid-template-columns: minmax(0, 1fr); gap: 18px; }
 }

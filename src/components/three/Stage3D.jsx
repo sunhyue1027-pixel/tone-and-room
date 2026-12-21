@@ -18,13 +18,17 @@ function Dims({ size }) {
 }
 
 // 가구 크기가 바뀌면 카메라 거리를 맞춰 화면에 꽉 차게 (보는 방향은 그대로)
+// 화면이 좁으면(모바일 세로) 좌우의 치수 글자까지 들어오도록 가로 폭 기준으로도 거리를 재서 더 먼 쪽을 써요
 function Fit({ size, controls }) {
-  const { camera, invalidate } = useThree();
+  const { camera, invalidate, size: view } = useThree();
+  const aspect = view.width / Math.max(view.height, 1);
   useEffect(() => {
     const c = controls.current;
     if (!c) return;
-    const W = size.w / 100, H = size.h / 100;
-    const dist = Math.max(W, H * 1.3) * 1.25 + 0.85;
+    const W = size.w / 100, H = size.h / 100, D = size.d / 100;
+    const halfFrame = (W + D * 0.35 + 0.95) / 2; // 가구 폭 + 비스듬한 깊이 + 좌우 치수 글자 여유
+    const tanH = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * aspect;
+    const dist = Math.max(Math.max(W, H * 1.3) * 1.25 + 0.85, halfFrame / tanH);
     const target = new THREE.Vector3(0, H * 0.45, 0);
     const dir = camera.position.clone().sub(c.target).normalize();
     c.target.copy(target);
@@ -32,7 +36,7 @@ function Fit({ size, controls }) {
     c.update();
     c.saveState(); // "처음 각도로"도 이 크기에 맞춤
     invalidate();
-  }, [size.w, size.h, camera, controls, invalidate]);
+  }, [size.w, size.h, size.d, aspect, camera, controls, invalidate]);
   return null;
 }
 
