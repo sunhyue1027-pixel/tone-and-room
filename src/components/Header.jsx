@@ -33,7 +33,7 @@ export default function Header() {
       <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
         <circle cx="11" cy="11" r="6.5" /><path d="m16 16 4 4" />
       </svg>
-      <input id={id} type="search" enterKeyHint="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="무엇을 찾으세요?" aria-label="가구 검색" />
+      <input id={id} type="search" enterKeyHint="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="가구나 색 이름으로 찾기" aria-label="가구 검색" />
     </form>
   );
 

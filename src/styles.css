@@ -968,3 +968,12 @@ a.card.product-card:hover, .product-card:has(a:hover) { transform: none; box-sha
 .sample-drawer { scroll-margin-top: 120px; }
 .sample-drawer.flash { animation: none; }
 .sample-drawer.flash .drawer-front { animation: card-flash 2.2s ease; }
+
+/* 컬러 검색 결과 */
+.color-hits { display: flex; flex-direction: column; gap: 12px; padding: 18px 20px; margin: 0 0 20px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); }
+.color-hits-text b { color: var(--ink); }
+.color-hits-text p { margin: 2px 0 0; }
+.hit-row { display: flex; flex-direction: column; gap: 6px; }
+.hit-label { font-size: 0.75rem; font-weight: 600; color: var(--muted); }
+.color-hits .text-link { align-self: flex-start; }
+.product-card .card-media .preview-svg { width: 100%; height: 100%; display: block; }
