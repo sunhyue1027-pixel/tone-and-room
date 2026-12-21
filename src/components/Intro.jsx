@@ -1,5 +1,5 @@
-// 첫 방문 인트로: TONE & ROOM이 크게 나타났다가, 화면이 두 짝 문처럼 양쪽으로 열리며 사이트가 보입니다.
-// 왼쪽 문은 왼쪽 경첩, 오른쪽 문은 오른쪽 경첩을 축으로 안쪽으로 젖혀집니다.
+// 첫 방문 인트로: 두 짝 미닫이문(슬라이딩 도어)이 닫혀 있다가 양옆으로 스르륵 밀려 열리며 사이트가 보입니다.
+// 위쪽 레일을 따라 왼쪽 문은 왼쪽으로, 오른쪽 문은 오른쪽으로 미끄러져 들어가요.
 // 한 번 본 뒤(같은 탭)에는 다시 나오지 않고, 화면을 누르면 바로 건너뜁니다. 움직임 줄이기 설정이면 생략합니다.
 import { useEffect, useState } from 'react';
 
@@ -18,9 +18,6 @@ function shouldShow() {
 function Mark() {
   return (
     <div className="intro-mark">
-      <p className="intro-logo">
-        TONE <span className="intro-and">&amp;</span> ROOM
-      </p>
       <p className="intro-sub">나만의 취향으로 완성하는 단 하나의 공간.</p>
     </div>
   );
@@ -44,8 +41,8 @@ export default function Intro() {
     if (stage !== 'show') return undefined;
     sessionStorage.setItem(KEY, '1');
     document.body.style.overflow = 'hidden';
-    const t1 = setTimeout(() => setStage('split'), 1400);
-    const t2 = setTimeout(() => setStage('done'), 2800);
+    const t1 = setTimeout(() => setStage('split'), 1000);
+    const t2 = setTimeout(() => setStage('done'), 2300);
     return () => {
       clearTimeout(t1);
       clearTimeout(t2);
@@ -71,6 +68,7 @@ export default function Intro() {
     <div className={`intro ${stage}`} onClick={() => setStage('done')} aria-hidden="true">
       <Door side="left" />
       <Door side="right" />
+      <span className="intro-rail" aria-hidden="true" />
       <span className="intro-skip">건너뛰기 →</span>
     </div>
   );

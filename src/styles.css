@@ -386,8 +386,8 @@ textarea:focus { outline: 0; border-color: var(--accent); }
 .custom-head { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; border: 0; background: none; padding: 0 0 12px; cursor: pointer; text-align: left; width: 100%; }
 
 /* ───── 인트로: 두 짝 문 ───── */
-.intro { position: fixed; inset: 0; z-index: 1000; cursor: pointer; perspective: 1600px; perspective-origin: 50% 50%; }
-.intro-half { position: absolute; top: 0; bottom: 0; width: 50%; overflow: hidden; background: var(--surface); backface-visibility: hidden; transition: transform 1.3s cubic-bezier(0.65, 0, 0.25, 1), opacity 0.45s 0.9s ease, box-shadow 1.3s ease; }
+.intro { position: fixed; inset: 0; z-index: 1000; cursor: pointer; }
+.intro-half { position: absolute; top: 0; bottom: 0; width: 50%; overflow: hidden; background: var(--surface); transition: transform 1.2s cubic-bezier(0.7, 0, 0.2, 1); }
 .intro-half.left { left: 0; transform-origin: left center; box-shadow: inset -1px 0 0 rgba(0, 0, 0, 0.12); }
 .intro-half.right { right: 0; transform-origin: right center; box-shadow: inset 1px 0 0 rgba(0, 0, 0, 0.12); }
 .intro-inner { position: absolute; top: 0; width: 100vw; height: 100%; display: grid; place-items: center; }
@@ -406,8 +406,12 @@ textarea:focus { outline: 0; border-color: var(--accent); }
 .intro-and { color: var(--accent); margin: 0 0.02em; }
 .intro-sub { margin: 20px 0 0; color: var(--muted); font-size: clamp(14px, 1.6vw, 20px); animation: intro-fade 0.8s 0.6s ease both; }
 /* 열릴 때: 각자 바깥쪽 경첩을 축으로 안쪽으로 젖혀집니다 */
-.intro.split .intro-half.left { transform: rotateY(88deg); opacity: 0; box-shadow: inset -60px 0 80px rgba(0, 0, 0, 0.25); }
-.intro.split .intro-half.right { transform: rotateY(-88deg); opacity: 0; box-shadow: inset 60px 0 80px rgba(0, 0, 0, 0.25); }
+/* 열릴 때: 미닫이문처럼 양옆으로 밀려 들어가요 */
+.intro.split .intro-half.left { transform: translateX(-101%); }
+.intro.split .intro-half.right { transform: translateX(101%); }
+/* 문 위 레일 */
+.intro-rail { position: absolute; left: 0; right: 0; top: 0; z-index: 2; height: 10px; background: linear-gradient(180deg, #6f5a47, #8c7560); box-shadow: 0 2px 6px rgba(0, 0, 0, 0.18); transition: opacity 0.4s 0.9s ease; }
+.intro.split .intro-rail { opacity: 0; }
 @keyframes intro-in { from { opacity: 0; transform: scale(0.92); letter-spacing: 0.3em; filter: blur(6px); } }
 @keyframes intro-fade { from { opacity: 0; transform: translateY(8px); } }
 .intro-skip { position: absolute; right: 24px; bottom: 22px; z-index: 2; padding: 8px 14px; border-radius: 999px; font-size: 0.82rem; font-weight: 600; color: var(--muted); background: rgba(255, 255, 255, 0.55); animation: intro-fade 0.5s 0.4s ease both; }
