@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import PageHero from '../components/PageHero.jsx';
-import { FAQ, PROCESS, SERVICES } from '../data/content.js';
+import { FAQ, SERVICES } from '../data/content.js';
 
 const TOPICS = ['치수 상담', '컬러 상담', '샘플칩 신청', '주문 · 배송 문의', '쇼룸 방문 예약'];
 
@@ -41,21 +41,6 @@ export default function Contact() {
               </div>
             ))}
           </div>
-        </div>
-      </section>
-
-      <section className="section alt">
-        <div className="container">
-          <h2 className="section-title">이렇게 진행돼요</h2>
-          <ol className="process">
-            {PROCESS.map((p) => (
-              <li key={p.n}>
-                <b>{p.n}</b>
-                <h3>{p.t}</h3>
-                <p className="muted small">{p.d}</p>
-              </li>
-            ))}
-          </ol>
         </div>
       </section>
 
