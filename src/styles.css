@@ -904,3 +904,15 @@ a.card.product-card:hover, .product-card:has(a:hover) { transform: none; box-sha
 @media (max-width: 760px) { .ph-wordmark { font-size: 4.6rem; right: 14px; bottom: -0.15em; } }
 @media (prefers-reduced-motion: reduce) { .ph-wordmark { animation: none; } }
 .demo-note { margin: 0; text-align: center; }
+
+/* 검색: 모바일은 메뉴 맨 위, 태블릿은 헤더에 좁게, PC는 그대로 */
+.nav .nav-search { display: none; }
+.search input::-webkit-search-cancel-button { cursor: pointer; }
+@media (min-width: 761px) and (max-width: 1024px) {
+  .header-search { display: flex; flex: 1 1 160px; min-width: 0; max-width: 240px; }
+}
+@media (max-width: 760px) {
+  .header-search { display: none; }
+  .nav .nav-search { display: flex; max-width: none; margin: 8px 0 6px; background: var(--surface); }
+  .nav .nav-search input { font-size: 16px; } /* 아이폰에서 누를 때 화면이 확대되지 않게 */
+}

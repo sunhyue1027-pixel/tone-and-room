@@ -22,7 +22,19 @@ export default function Header() {
   const search = (e) => {
     e.preventDefault();
     navigate(q.trim() ? `/shop?q=${encodeURIComponent(q.trim())}` : '/shop');
+    // 모바일: 같은 /shop 안에서 검색해도 메뉴를 닫고 키보드를 내려요
+    setOpen(false);
+    e.currentTarget.querySelector('input')?.blur();
   };
+
+  const searchForm = (cls, id) => (
+    <form className={cls} role="search" onSubmit={search}>
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+        <circle cx="11" cy="11" r="6.5" /><path d="m16 16 4 4" />
+      </svg>
+      <input id={id} type="search" enterKeyHint="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="무엇을 찾으세요?" aria-label="가구 검색" />
+    </form>
+  );
 
   return (
     <header className="header">
@@ -38,6 +50,8 @@ export default function Header() {
           TONE <span>&amp;</span> ROOM
         </Link>
         <nav className={`nav ${open ? 'open' : ''}`} aria-label="주 메뉴">
+          {/* 모바일 메뉴 맨 위 검색창 (넓은 화면에서는 숨기고 헤더 검색창을 써요) */}
+          {searchForm('search nav-search', 'nav-search')}
           {NAV.map((n) => (
             <NavLink
               key={n.to}
@@ -48,12 +62,7 @@ export default function Header() {
             </NavLink>
           ))}
         </nav>
-        <form className="search" role="search" onSubmit={search}>
-          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
-            <circle cx="11" cy="11" r="6.5" /><path d="m16 16 4 4" />
-          </svg>
-          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="무엇을 찾으세요?" aria-label="가구 검색" />
-        </form>
+        {searchForm('search header-search', 'header-search')}
         <div className="header-actions">
           <Link to="/wishlist" className="icon-link" aria-label={`찜한 가구, ${ids.length}개`}>
             <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
