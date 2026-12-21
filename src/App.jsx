@@ -29,7 +29,7 @@ const TITLES = {
   '/color': '컬러 팔레트',
   '/works': '완성 사례',
   '/review': '고객 후기',
-  '/contact': '상담 · FAQ',
+  '/contact': '서비스 · 상담',
   '/cart': '장바구니',
   '/checkout': '주문 · 결제',
   '/payment/success': '주문 완료',

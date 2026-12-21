@@ -22,7 +22,7 @@ export default function Footer() {
         </div>
         <div className="footer-links-col">
           <h4>고객 지원</h4>
-          <Link to="/contact">상담 · FAQ</Link>
+          <Link to="/contact">서비스 · 상담 · FAQ</Link>
           <Link to="/review">고객 후기</Link>
           <Link to="/works">완성 사례</Link>
         </div>

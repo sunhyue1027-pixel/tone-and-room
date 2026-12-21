@@ -32,6 +32,7 @@ const avgRating = REVIEWS.reduce((t, r) => t + r.rating, 0) / REVIEWS.length;
 
 export default function Home() {
   const [craft, setCraft] = useState(0);
+  const [homeCat, setHomeCat] = useState('전체');
   const c = CRAFT[craft];
   return (
     <>
@@ -42,16 +43,24 @@ export default function Home() {
       <section className="section home-products">
         <div className="container">
           <div className="hp-bar">
-            <nav className="pill-row" aria-label="가구 종류">
-              <Link to="/shop" className="pill on">전체</Link>
-              {PRODUCTS.map((p) => (
-                <Link key={p.id} to={`/shop?cat=${encodeURIComponent(p.category)}`} className="pill">{p.category}</Link>
+            {/* 종류 칩: 누르면 이 자리에서 아래 카드를 걸러 보여요 */}
+            <div className="pill-row" role="group" aria-label="가구 종류로 거르기">
+              {['전체', ...PRODUCTS.map((p) => p.category)].map((cat) => (
+                <button
+                  key={cat}
+                  type="button"
+                  className={`pill ${homeCat === cat ? 'on' : ''}`}
+                  aria-pressed={homeCat === cat}
+                  onClick={() => setHomeCat(cat)}
+                >
+                  {cat}
+                </button>
               ))}
-            </nav>
-            <Link to="/shop" className="pill dark">가구 전체 보기</Link>
+            </div>
+            <Link to="/shop" className="pill dark">가구 전체 보기 →</Link>
           </div>
           <div className="grid-4">
-            {PRODUCTS.map((p) => <ProductCard key={p.id} product={p} />)}
+            {PRODUCTS.filter((p) => homeCat === '전체' || p.category === homeCat).map((p) => <ProductCard key={p.id} product={p} />)}
           </div>
           <div className="hp-note">
             <p className="muted small">가구를 고르고, 부분마다 색과 소재를 바꿔 내 방에 맞게 주문해요.</p>

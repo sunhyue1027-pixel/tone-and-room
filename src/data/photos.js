@@ -2,7 +2,7 @@
 // 공간·사례 사진은 모두 Unsplash(https://unsplash.com/license, 상업적 사용 무료)에서 가져왔고, 출처는 아래 PHOTO_SOURCES에 남겨 둡니다.
 // 색을 고르면 바뀌어야 하는 화면(컬러 조합 미리보기·장바구니·컬러 팔레트)은 그림 미리보기를 그대로 써요.
 
-export const photo = (name) => `${import.meta.env.BASE_URL}photos/${name}.jpg`;
+export const photo = (name) => `${import.meta.env.BASE_URL}photos/${name}.webp`;
 
 // 제품 사진은 3D 모델을 같은 각도·조명·톤(크림 + 내추럴 오크)으로 렌더링한 투명 배경 webp예요 (npm run render:photos)
 export const productPhoto = (productId) => `${import.meta.env.BASE_URL}photos/product-${productId}.webp`;

@@ -423,6 +423,9 @@ textarea:focus { outline: 0; border-color: var(--accent); }
 .intro.split .intro-half.right { transform: translateX(100%); }
 @keyframes intro-in { from { opacity: 0; transform: scale(0.92); letter-spacing: 0.3em; filter: blur(6px); } }
 @keyframes intro-fade { from { opacity: 0; transform: translateY(8px); } }
+.intro-skip { position: absolute; right: 24px; bottom: 22px; z-index: 2; padding: 8px 14px; border-radius: 999px; font-size: 0.82rem; font-weight: 600; color: var(--muted); background: rgba(255, 255, 255, 0.55); animation: intro-fade 0.5s 0.4s ease both; }
+.intro.split .intro-skip { opacity: 0; transition: opacity 0.2s; }
+.intro-skip:hover { color: var(--ink); }
 
 @media (max-width: 760px) {
   .size-cards { grid-template-columns: 1fr 1fr; }
@@ -745,6 +748,7 @@ a.photo-tile:hover .photo { transform: scale(1.04); }
 .hp-bar { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 22px; }
 .pill-row { display: flex; gap: 6px; flex-wrap: wrap; }
 .pill { display: inline-flex; align-items: center; height: 34px; padding: 0 16px; border-radius: 999px; border: 1px solid var(--line); font-size: 0.85rem; font-weight: 600; color: var(--muted); transition: background 0.2s, color 0.2s, border-color 0.2s; }
+button.pill { background: none; cursor: pointer; }
 .pill:hover { border-color: var(--accent); color: var(--ink); }
 .pill.on { background: var(--accent); border-color: var(--accent); color: var(--surface); }
 .pill.dark { background: var(--night); border-color: var(--night); color: var(--surface); }
@@ -894,3 +898,4 @@ a.card.product-card:hover, .product-card:has(a:hover) { transform: none; box-sha
 .page-hero .hc-eyebrow { color: var(--muted); letter-spacing: 0.18em; font-size: 0.78rem; font-weight: 700; }
 @media (max-width: 760px) { .ph-wordmark { font-size: 4.6rem; right: 14px; bottom: -0.15em; } }
 @media (prefers-reduced-motion: reduce) { .ph-wordmark { animation: none; } }
+.demo-note { margin: 0; text-align: center; }

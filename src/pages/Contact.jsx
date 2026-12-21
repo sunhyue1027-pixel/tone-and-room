@@ -70,7 +70,7 @@ export default function Contact() {
             {sent ? (
               <div className="sent">
                 <p className="lead">{form.topic} 신청이 접수됐어요.</p>
-                <p className="muted">운영 시간 안에 {form.contact}로 연락드릴게요.</p>
+                <p className="muted">운영 시간 안에 {form.contact}로 연락드릴게요. <span className="small">(데모라 실제로 전송되지는 않았어요)</span></p>
                 <button className="btn" onClick={() => { setSent(false); setForm((f) => ({ ...f, message: '' })); }}>다른 문의 남기기</button>
               </div>
             ) : (
@@ -95,6 +95,7 @@ export default function Contact() {
                 </label>
                 {error && <p className="error-text full" role="alert">{error}</p>}
                 <button className="btn primary full" type="submit">신청하기</button>
+                <p className="muted small full demo-note">포트폴리오용 데모라 신청 내용은 실제로 전송되지 않아요.</p>
               </form>
             )}
           </div>
@@ -103,7 +104,7 @@ export default function Contact() {
             <div className="contact-info panel">
               <h2>연락처</h2>
               <dl>
-                <div><dt>카카오톡</dt><dd>@toneandroom</dd></div>
+                <div><dt>카카오톡</dt><dd>@toneandroom <span className="muted small">(포트폴리오용 예시 ID)</span></dd></div>
                 <div><dt>운영 시간</dt><dd>평일 10:00 – 18:00 · 점심 12:30 – 13:30</dd></div>
                 <div><dt>쇼룸</dt><dd>방문 상담은 예약제로 운영해요</dd></div>
                 <div><dt>휴무</dt><dd>주말 · 공휴일</dd></div>

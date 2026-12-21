@@ -91,8 +91,8 @@ export default function Intro() {
     if (stage !== 'show') return undefined;
     sessionStorage.setItem(KEY, '1');
     document.body.style.overflow = 'hidden';
-    const t1 = setTimeout(() => setStage('split'), 1900);
-    const t2 = setTimeout(() => setStage('done'), 3300);
+    const t1 = setTimeout(() => setStage('split'), 1300);
+    const t2 = setTimeout(() => setStage('done'), 2500);
     return () => {
       clearTimeout(t1);
       clearTimeout(t2);
@@ -120,7 +120,14 @@ export default function Intro() {
   }, [stage]);
 
   useEffect(() => {
-    if (stage === 'done') document.body.style.overflow = '';
+    if (stage === 'done') {
+      document.body.style.overflow = '';
+      return undefined;
+    }
+    // 아무 키나 눌러도 건너뛰어요
+    const skip = () => setStage('done');
+    window.addEventListener('keydown', skip);
+    return () => window.removeEventListener('keydown', skip);
   }, [stage]);
 
   if (stage === 'done') return null;
@@ -137,6 +144,7 @@ export default function Intro() {
           </svg>
         )}
       </div>
+      <span className="intro-skip">건너뛰기 →</span>
     </div>
   );
 }

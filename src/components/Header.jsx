@@ -68,7 +68,7 @@ export default function Header() {
             </svg>
             {count > 0 && <span className="badge">{count}</span>}
           </Link>
-          <button className="menu-btn" aria-label="메뉴 열기" aria-expanded={open} onClick={() => setOpen((v) => !v)}>
+          <button className="menu-btn" aria-label={open ? "메뉴 닫기" : "메뉴 열기"} aria-expanded={open} onClick={() => setOpen((v) => !v)}>
             <span /><span /><span />
           </button>
         </div>
