@@ -4,7 +4,7 @@
 // 가구는 모두 정면을 보고 거실처럼 놓여요: 벽 쪽에 서랍장 · 플로어 램프 · 소파 · 식탁, 앞쪽에 커피 테이블과 암체어.
 // 끌어서 원하는 자리로 옮겨 볼 수 있고(이 브라우저에 저장), 두 번 누르면 그 가구 페이지로 이동해요.
 import { useEffect, useRef, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import CUTS from '../data/cutouts.json';
 import { photo } from '../data/photos.js';
 
@@ -363,11 +363,6 @@ export default function HeroCollage() {
           );
         })}
       </svg>
-      {/* 왼쪽 아래 바닥 위: 한 줄 소개 + 버튼 */}
-      <div className="hc-cta">
-        <p>치수와 색을 골라 한 점씩 만드는 맞춤 가구</p>
-        <Link to="/shop" className="btn hc-primary">조합해 보기 →</Link>
-      </div>
       <div className="hc-arrange">
         <span>가구를 끌어서 내 방처럼 배치해 보세요</span>
         {moved && (
