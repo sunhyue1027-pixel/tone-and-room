@@ -39,9 +39,9 @@ const name = new URLSearchParams(location.search).get('shot') || 'cut-sofa';
 const shot = SHOTS[name];
 const out = (o) => (document.getElementById('out').textContent = JSON.stringify(o));
 
-// 모든 누끼는 같은 방향: 정면에서 오른쪽으로 24°, 위에서 9° 내려다보기 (벽 앞에 한 줄로 놓았을 때 자연스러운 각도)
-const AZ = THREE.MathUtils.degToRad(24);
-const EL = THREE.MathUtils.degToRad(9);
+// 모든 누끼는 같은 방향: 정면에서, 위에서 8° 살짝 내려다보기 (벽 앞에 놓인 가구를 마주 보는 각도)
+const AZ = 0;
+const EL = THREE.MathUtils.degToRad(8);
 
 function Lights({ shadowBox = 3 }) {
   return (

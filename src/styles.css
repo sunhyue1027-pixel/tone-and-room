@@ -1025,10 +1025,9 @@ a.card.product-card:hover, .product-card:has(a:hover) { transform: none; box-sha
 
 
 
-/* 히어로 가구: 한 줄 정렬, 누르면 제품으로 (끌기 없음) */
-.hero-collage .hc-item { cursor: pointer; touch-action: auto; outline: none; }
-.hero-collage .hc-item:focus-visible { filter: drop-shadow(0 0 0 2px var(--ink)) brightness(1.04); }
-.hero-collage .hc-grab:hover { transform: translateY(-4px); }
+/* 히어로 가구: 끌어서 옮기기 */
+.hero-collage .hc-item { outline: none; }
+.hero-collage .hc-item:focus-visible { filter: drop-shadow(0 0 3px var(--ink)) brightness(1.04); }
 
 /* ───── 방 둘러보기: 스크롤하는 동안 화면이 멈추고 시점이 바뀌어요 ───── */
 .tour { position: relative; height: calc(100vh * var(--steps) * 0.85 + 15vh); background: #f3ece0; }
