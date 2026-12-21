@@ -37,6 +37,8 @@ npm run dev      # http://localhost:5173
 
 ## 배포 (Vercel)
 
+사이트 주소: https://tone-and-room.vercel.app (예전 GitHub Pages 주소로 들어오면 같은 페이지의 새 주소로 이동해요)
+
 1. GitHub에 올린 뒤 Vercel에서 Import
 2. 환경 변수(선택): `VITE_TOSS_CLIENT_KEY`, `TOSS_SECRET_KEY` — 비우면 문서용 테스트 키 사용
 3. `api/confirm.js`가 자동으로 서버 함수로 배포됩니다
