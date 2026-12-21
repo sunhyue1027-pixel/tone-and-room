@@ -33,7 +33,7 @@ export default function Header() {
       <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
         <circle cx="11" cy="11" r="6.5" /><path d="m16 16 4 4" />
       </svg>
-      <input id={id} type="search" enterKeyHint="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="가구나 색 이름으로 찾기" aria-label="가구 검색" />
+      <input id={id} type="search" enterKeyHint="search" value={q} onChange={(e) => setQ(e.target.value)} aria-label="가구나 색 이름으로 찾기" />
     </form>
   );
 
@@ -62,6 +62,10 @@ export default function Header() {
               {n.label}
             </NavLink>
           ))}
+          <div className="nav-auth">
+            <Link to="/login">로그인</Link>
+            <Link to="/signup">회원가입</Link>
+          </div>
         </nav>
         {searchForm('search header-search', 'header-search')}
         <div className="header-actions">
@@ -78,6 +82,10 @@ export default function Header() {
             </svg>
             {count > 0 && <span className="badge">{count}</span>}
           </Link>
+          <div className="auth-links">
+            <Link to="/login">로그인</Link>
+            <Link to="/signup" className="signup">회원가입</Link>
+          </div>
           <button className="menu-btn" aria-label={open ? "메뉴 닫기" : "메뉴 열기"} aria-expanded={open} onClick={() => setOpen((v) => !v)}>
             <span /><span /><span />
           </button>

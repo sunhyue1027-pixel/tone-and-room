@@ -17,6 +17,7 @@ import PaymentSuccess from './pages/PaymentSuccess.jsx';
 import PaymentFail from './pages/PaymentFail.jsx';
 import NotFound from './pages/NotFound.jsx';
 import Wishlist from './pages/Wishlist.jsx';
+import Auth from './pages/Auth.jsx';
 import { getProduct } from './data/products.js';
 
 // 브라우저 탭 제목: 페이지마다 '페이지 이름 · TONE & ROOM'
@@ -106,6 +107,8 @@ export default function App() {
           <Route path="/review" element={<Review />} />
           <Route path="/contact" element={<Contact />} />
           <Route path="/cart" element={<Cart />} />
+          <Route path="/login" element={<Auth mode="login" key="login" />} />
+          <Route path="/signup" element={<Auth mode="signup" key="signup" />} />
           <Route path="/checkout" element={<Checkout />} />
           <Route path="/payment/success" element={<PaymentSuccess />} />
           <Route path="/payment/fail" element={<PaymentFail />} />

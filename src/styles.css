@@ -1219,3 +1219,34 @@ a.card.product-card:hover, .product-card:has(a:hover) { transform: none; box-sha
   .ws-arrow.prev { right: auto; left: 0; }
   .ws-arrow.next { left: auto; right: 0; }
 }
+
+/* 헤더: 장바구니 옆 로그인 · 회원가입 */
+.auth-links { display: flex; align-items: center; gap: 4px; margin-left: 6px; }
+.auth-links a { padding: 7px 12px; border-radius: 999px; font-size: 0.84rem; font-weight: 600; color: var(--ink); white-space: nowrap; }
+.auth-links a:hover { background: rgba(31, 27, 24, 0.06); }
+.auth-links a.signup { background: var(--accent); color: var(--surface); }
+.auth-links a.signup:hover { background: var(--accent-dark); }
+.nav-auth { display: none; }
+@media (max-width: 760px) {
+  .auth-links { display: none; }
+  .nav-auth { display: flex; gap: 10px; padding-top: 12px; margin-top: 8px; border-top: 1px solid var(--line); }
+  .nav-auth a { flex: 1; text-align: center; padding: 10px; border: 1px solid var(--line); border-radius: 999px; font-weight: 600; }
+}
+
+/* 로그인 · 회원가입 화면 */
+.auth-page { display: grid; place-items: center; padding: 64px 0 96px; }
+.auth-card { width: min(420px, 100%); padding: 36px 32px; border: 1px solid var(--line); border-radius: 18px; background: var(--surface); box-shadow: var(--shadow); }
+.auth-card h1 { margin: 0 0 10px; font-size: 1.6rem; }
+.auth-note { margin: 0 0 22px; padding: 10px 12px; border-radius: 10px; background: var(--cream); font-size: 0.82rem; color: var(--muted); }
+.auth-form { display: flex; flex-direction: column; gap: 14px; }
+.auth-form label { display: flex; flex-direction: column; gap: 6px; font-size: 0.86rem; font-weight: 600; }
+.auth-form label small { font-weight: 400; color: var(--muted); }
+.auth-form input:not([type='checkbox']) { height: 46px; padding: 0 14px; border: 1px solid var(--line); border-radius: 10px; background: #fff; font-size: 0.95rem; }
+.auth-form input:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+.auth-form .auth-check { flex-direction: row; align-items: center; gap: 8px; font-weight: 400; }
+.auth-error { margin: 0; color: #b23b2a; font-size: 0.84rem; }
+.auth-submit { height: 48px; margin-top: 4px; }
+.auth-switch { margin: 18px 0 0; text-align: center; }
+.auth-switch a { font-weight: 700; color: var(--ink); text-decoration: underline; }
+.auth-done p { margin: 0 0 8px; }
+.auth-done-actions { display: flex; gap: 8px; margin-top: 14px; }
