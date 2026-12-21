@@ -1013,15 +1013,10 @@ a.card.product-card:hover, .product-card:has(a:hover) { transform: none; box-sha
 .hero-collage .hc-item.dragging { filter: drop-shadow(0 16px 22px rgba(40, 30, 20, 0.18)); }
 
 /* ───── 도파민 인테리어 터치 ───── */
-/* 히어로: 벽에 칠한 아치 두 개 + 원근감 있는 체커 바닥 */
+/* 히어로: 벽에 칠한 아치 (바닥은 무지)*/
 .hc-decor { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
-.hc-decor::after {
-  content: ''; position: absolute; left: -60%; right: -60%; top: var(--floor); height: 70%;
-  background: repeating-conic-gradient(#ece4d6 0 25%, #bccad4 0 50%) 0 0 / 84px 84px;
-  transform: perspective(520px) rotateX(58deg); transform-origin: top center;
-}
+
 .hc-cta p { background: rgba(250, 246, 240, 0.9); padding: 6px 12px; border-radius: 999px; }
-@media (max-width: 760px) { .hc-decor::after { background-size: 46px 46px; transform: perspective(420px) rotateX(52deg); } }
 
 
 
