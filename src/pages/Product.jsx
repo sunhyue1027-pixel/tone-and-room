@@ -6,9 +6,8 @@ import NotFound from './NotFound.jsx';
 import { getProduct } from '../data/products.js';
 import { COLORS, TONES, WOODS, getColor, isWood, swatchBg } from '../data/colors.js';
 import { DIM_LABEL, calcPrice, findPreset, validateSize, won } from '../lib/price.js';
-import { configLink, decodeColors, drawerLayout, normalizeColors, partsFor } from '../lib/parts.js';
+import { decodeColors, drawerLayout, normalizeColors, partsFor } from '../lib/parts.js';
 import { useCart } from '../lib/cart.jsx';
-import { absUrl } from '../lib/site.js';
 import { sampleLink } from '../lib/sample.js';
 
 // 3D는 무거워서 가구 상세 페이지에 들어올 때만 따로 불러옵니다
@@ -92,7 +91,6 @@ function Configurator({ product }) {
 
   const sizePrice = calcPrice(product, size);
   const unitPrice = sizePrice;
-  const shareUrl = absUrl(configLink(product.id, size, colors));
 
   function flash(msg) {
     setToast(msg);
@@ -116,15 +114,6 @@ function Configurator({ product }) {
     add({ productId: product.id, size, colors, qty });
     if (goCart) navigate('/cart');
     else flash('장바구니에 담았어요');
-  };
-
-  const copyLink = async () => {
-    try {
-      await navigator.clipboard.writeText(shareUrl);
-      flash('내 조합 링크를 복사했어요');
-    } catch {
-      flash('복사하지 못했어요. 주소창의 링크를 사용해 주세요.');
-    }
   };
 
   // 이 부분에서 고를 수 있는 컬러·소재 묶음
@@ -161,9 +150,6 @@ function Configurator({ product }) {
               <FurniturePreview productId={product.id} size={size} colors={colors} numbers={isDrawer} onPart={setActivePart} active={active.id} showDims={showDims} />
             )}
             {use3D && <button className="stage-reset" onClick={() => setResetKey((k) => k + 1)}>처음 각도로</button>}
-            <p className="stage-hint-overlay">
-              {use3D ? '드래그해서 돌려 보고, ' : ''}바꾸고 싶은 부분을 눌러 고르세요
-            </p>
           </div>
         </section>
 
@@ -296,7 +282,6 @@ function Configurator({ product }) {
               <button className="btn" disabled={!valid} onClick={() => addToCart(false)}>장바구니 담기</button>
               <button className="btn primary" disabled={!valid} onClick={() => addToCart(true)}>바로 주문</button>
             </div>
-            <button className="link-btn share" onClick={copyLink}>내 조합 링크 복사해서 저장·공유하기</button>
             {!valid && <p className="error-text">사이즈를 제작 가능한 범위로 입력해 주세요.</p>}
           </section>
         </div>
