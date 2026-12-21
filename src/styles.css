@@ -767,10 +767,15 @@ a.card.product-card:hover, .product-card:has(a:hover) { transform: none; box-sha
 .craft-head h2 span { display: block; color: #a8998a; }
 .craft-side { display: flex; flex-direction: column; justify-content: space-between; gap: 28px; }
 .craft-side p { margin: 0; font-size: 0.92rem; color: #b8aa9b; max-width: 260px; }
-.craft-chips { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
-.craft-chips button { border: 1px solid rgba(255, 255, 255, 0.14); background: rgba(255, 255, 255, 0.05); color: #b8aa9b; border-radius: 6px; padding: 7px 14px; font-size: 0.82rem; font-weight: 600; cursor: pointer; transition: background 0.2s, color 0.2s; }
+.craft-chips { display: flex; flex-direction: column; align-items: stretch; gap: 0; border-top: 1px solid rgba(255, 255, 255, 0.1); }
+.craft-chips button { display: flex; align-items: center; gap: 14px; width: 100%; text-align: left; border: 0; border-bottom: 1px solid rgba(255, 255, 255, 0.1); background: none; color: #b8aa9b; padding: 14px 4px; cursor: pointer; transition: color 0.2s, padding 0.25s; }
 .craft-chips button:hover { color: var(--surface); }
-.craft-chips button.on { background: var(--surface); color: var(--ink); border-color: var(--surface); }
+.craft-chips button.on { color: var(--surface); padding-left: 12px; box-shadow: inset 3px 0 0 var(--surface); }
+.craft-num { font-family: var(--display); font-size: 1.3rem; line-height: 1; opacity: 0.55; min-width: 2ch; }
+.craft-chips button.on .craft-num { opacity: 1; }
+.craft-chip-text { display: flex; flex-direction: column; gap: 2px; }
+.craft-chip-text b { font-size: 0.95rem; font-weight: 600; }
+.craft-chip-text small { font-size: 0.78rem; color: #a8998a; }
 .craft-card { margin: 0; border-left: 1px solid rgba(255, 255, 255, 0.1); border-right: 1px solid rgba(255, 255, 255, 0.1); padding: 28px; }
 .craft-card > * { background: var(--surface); }
 .craft-photo { border-radius: 8px 8px 0 0; padding: 8px 8px 0; aspect-ratio: 5 / 4; overflow: hidden; }
@@ -779,16 +784,29 @@ a.card.product-card:hover, .product-card:has(a:hover) { transform: none; box-sha
 .craft-card figcaption { display: flex; flex-direction: column; gap: 4px; padding: 16px 18px 18px; border-radius: 0 0 8px 8px; color: var(--ink); }
 .craft-card figcaption b { font-size: 1.05rem; }
 .craft-card figcaption span { font-size: 0.88rem; color: var(--muted); }
-.craft-side.right { align-items: flex-end; text-align: right; }
+.craft-side.right { align-items: flex-end; justify-content: flex-end; text-align: right; }
 .craft-side.right p { margin-left: auto; }
-.craft-thumbs { display: flex; gap: 6px; }
-.craft-thumbs button { width: 54px; height: 54px; padding: 0; border: 2px solid transparent; border-radius: 6px; overflow: hidden; cursor: pointer; opacity: 0.6; transition: opacity 0.2s, border-color 0.2s; background: none; }
-.craft-thumbs button:hover { opacity: 1; }
-.craft-thumbs button.on { opacity: 1; border-color: var(--surface); }
-.craft-stats { margin: 0; display: flex; flex-direction: column; gap: 10px; }
-.craft-stats div { display: flex; align-items: baseline; justify-content: flex-end; gap: 12px; }
-.craft-stats dt { font-size: 0.8rem; color: #a8998a; }
-.craft-stats dd { margin: 0; font-family: var(--display); font-size: 2.2rem; line-height: 1; color: var(--surface); min-width: 2ch; }
+.craft-eyebrow { font-size: 0.78rem !important; letter-spacing: 0.08em; color: #a8998a !important; }
+.craft-stats { margin: 0; display: flex; flex-direction: column; gap: 22px; }
+.craft-stats div { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
+.craft-stats dd { margin: 0; font-family: var(--display); font-size: clamp(2.6rem, 4.4vw, 3.6rem); line-height: 1; color: var(--surface); }
+.craft-stats dd small { font-size: 0.45em; margin-left: 2px; color: #cbbca9; }
+.craft-stats dt { font-size: 0.82rem; color: #a8998a; }
+.craft-cta { align-self: flex-start; margin-top: 10px; padding: 9px 16px; border-radius: 999px; background: var(--accent); color: var(--surface); font-size: 0.85rem; font-weight: 600; text-decoration: none; transition: background 0.2s; }
+.craft-cta:hover { background: var(--accent-dark); }
+/* 기성품 vs 맞춤 비교 */
+.fit-compare { position: relative; width: 100%; height: 100%; border-radius: 4px; overflow: hidden; animation: craft-in 0.5s ease; user-select: none; }
+.fit-layer, .fit-layer svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.fit-custom { clip-path: inset(0 0 0 var(--pos)); }
+.fit-tag { position: absolute; bottom: 12px; z-index: 1; padding: 4px 10px; border-radius: 999px; font-size: 0.75rem; font-weight: 700; pointer-events: none; }
+.fit-tag.left { left: 12px; background: rgba(255, 255, 255, 0.85); color: var(--muted); }
+.fit-tag.right { right: 12px; background: var(--accent); color: var(--surface); }
+.fit-handle { position: absolute; top: 0; bottom: 0; left: var(--pos); width: 2px; margin-left: -1px; background: var(--surface); box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.12); pointer-events: none; z-index: 1; }
+.fit-handle span { position: absolute; top: 50%; left: 50%; width: 38px; height: 38px; margin: -19px 0 0 -19px; display: grid; place-items: center; border-radius: 50%; background: var(--surface); color: var(--ink); font-size: 1rem; font-weight: 700; box-shadow: 0 2px 10px rgba(0, 0, 0, 0.25); }
+.fit-compare input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: ew-resize; z-index: 2; touch-action: pan-y; }
+.fit-compare input::-webkit-slider-thumb { -webkit-appearance: none; width: 44px; height: 400px; }
+.fit-compare input::-moz-range-thumb { width: 44px; height: 400px; border: 0; }
+.fit-compare:has(input:focus-visible) .fit-handle span { outline: 2px solid var(--ink); outline-offset: 2px; }
 .craft-foot { grid-column: 1 / -1; display: flex; justify-content: center; align-items: center; gap: 20px; flex-wrap: wrap; text-align: center; padding: 26px 20px; border-bottom: 0; }
 .craft-foot p { margin: 0; font-size: 0.9rem; color: #b8aa9b; }
 .craft .link-more { color: var(--surface); }
@@ -830,6 +848,7 @@ a.card.product-card:hover, .product-card:has(a:hover) { transform: none; box-sha
   .craft-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); }
   .craft-side.right { grid-column: 1 / -1; flex-direction: row; justify-content: space-between; align-items: center; text-align: left; border-top: 1px solid rgba(255, 255, 255, 0.1); }
   .craft-card { border-right: 0; }
+  .craft-side.right .craft-stats { flex-direction: row; gap: 36px; }
   .footer-grid { grid-template-columns: repeat(3, 1fr); }
   .footer-brand { grid-column: 1 / -1; }
 }
@@ -844,12 +863,9 @@ a.card.product-card:hover, .product-card:has(a:hover) { transform: none; box-sha
   .craft-head { padding: 52px 8px 32px; }
   .craft-cell { padding: 24px 4px; }
   .craft-card { border: 0; padding: 0 0 24px; }
-  .craft-chips { flex-direction: row; flex-wrap: wrap; }
   .craft-side.right { flex-direction: column; align-items: flex-start; }
-  .craft-stats div { justify-content: flex-start; flex-direction: row-reverse; }
-  .craft-stats div { display: grid; grid-template-columns: 2.8ch auto; align-items: baseline; gap: 12px; }
-  .craft-stats dd { grid-column: 1; grid-row: 1; min-width: 0; }
-  .craft-stats dt { grid-column: 2; grid-row: 1; }
+  .craft-stats { flex-direction: row; gap: 28px; }
+  .craft-stats div { align-items: flex-start; }
   /* 주문 순서 4단계: 2칸씩 두 줄로 (04만 혼자 떨어지지 않게) */
   .hp-steps { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 12px; }
   .footer-grid { grid-template-columns: 1fr 1fr; }

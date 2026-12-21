@@ -9,6 +9,7 @@ import { PRODUCTS } from '../data/products.js';
 import { COLORS, COMBOS, WOODS } from '../data/colors.js';
 import Photo from '../components/Photo.jsx';
 import SampleDrawer from '../components/SampleDrawer.jsx';
+import FitCompare from '../components/FitCompare.jsx';
 import { photo } from '../data/photos.js';
 import { itemLink } from '../data/rooms.js';
 import { comboLook } from '../lib/parts.js';
@@ -23,10 +24,10 @@ const SERVICES = [
 
 // 어두운 소개 구역: 아래 칩을 누르면 가운데 사진과 설명이 바뀌어요
 const CRAFT = [
-  { k: '맞춤 치수', photo: 'work-5', t: '깊이 36cm, 좁은 복도에도 꼭 맞게', d: '서랍장과 식탁은 1cm 단위로 가로·깊이·높이를 정해 주문해요.' },
-  { k: '부분별 컬러', photo: 'work-6', t: '쿠션은 머스타드, 프레임은 월넛', d: '쿠션 · 팔걸이 · 다리 · 서랍 한 칸까지 부분마다 다른 색과 소재를 골라요.' },
-  { k: '공방 제작', photo: 'work-8', t: '주문서 그대로, 한 점씩', d: '결제 후 공방에서 3~6주 동안 입력한 치수와 색 그대로 만들어요.' },
-  { k: '오래 쓰는 원목', photo: 'work-9', t: '원목 결을 살린 마감', d: '오크 · 월넛 · 티크 등 원목 8종 중에서 다리와 프레임을 골라요.' },
+  { k: '맞춤 치수', s: '1cm 단위로 가로·깊이·높이', compare: true, t: '벽 사이 112cm, 빈틈 없이 꼭 맞게', d: '가운데 손잡이를 좌우로 끌어 기성품과 비교해 보세요. 서랍장과 식탁은 1cm 단위로 치수를 정해요.', to: '/shop/drawer' },
+  { k: '부분별 컬러', s: '쿠션·다리·서랍 한 칸까지', photo: 'work-6', t: '쿠션은 머스타드, 프레임은 월넛', d: '쿠션 · 팔걸이 · 다리 · 서랍 한 칸까지 부분마다 다른 색과 소재를 골라요.', to: '/shop/sofa' },
+  { k: '공방 제작', s: '주문서 그대로 3~6주', photo: 'work-8', t: '주문서 그대로, 한 점씩', d: '결제 후 공방에서 3~6주 동안 입력한 치수와 색 그대로 만들어요.', to: '/shop' },
+  { k: '오래 쓰는 원목', s: '오크·월넛·티크 등 8종', photo: 'work-9', t: '원목 결을 살린 마감', d: '오크 · 월넛 · 티크 등 원목 8종 중에서 다리와 프레임을 골라요.', to: '/shop/table' },
 ];
 
 const avgRating = REVIEWS.reduce((t, r) => t + r.rating, 0) / REVIEWS.length;
@@ -95,7 +96,8 @@ export default function Home() {
                   className={craft === i ? 'on' : ''}
                   onClick={() => setCraft(i)}
                 >
-                  {x.k}
+                  <span className="craft-num">{String(i + 1).padStart(2, '0')}</span>
+                  <span className="craft-chip-text"><b>{x.k}</b><small>{x.s}</small></span>
                 </button>
               ))}
             </div>
@@ -103,25 +105,21 @@ export default function Home() {
 
           <figure className="craft-cell craft-card" role="tabpanel" aria-live="polite">
             <div className="craft-photo">
-              <Photo key={c.photo} src={photo(c.photo)} alt={c.t} />
+              {c.compare ? <FitCompare /> : <Photo key={c.photo} src={photo(c.photo)} alt={c.t} />}
             </div>
             <figcaption>
               <b>{c.t}</b>
               <span>{c.d}</span>
+              <Link to={c.to} className="craft-cta">이 방식으로 만들어 보기 →</Link>
             </figcaption>
           </figure>
 
           <div className="craft-cell craft-side right">
-            <div className="craft-thumbs">
-              {CRAFT.map((x, i) => (
-                <button key={x.k} type="button" className={craft === i ? 'on' : ''} onClick={() => setCraft(i)} aria-label={`${x.k} 사진 보기`}>
-                  <Photo src={photo(x.photo)} alt="" />
-                </button>
-              ))}
-            </div>
+            <p className="craft-eyebrow">숫자로 보는 맞춤</p>
             <dl className="craft-stats">
-              <div><dt>도장 컬러</dt><dd>{COLORS.length}</dd></div>
-              <div><dt>원목 · 금속</dt><dd>{WOODS.length}</dd></div>
+              <div><dd>{COLORS.length}</dd><dt>도장 컬러</dt></div>
+              <div><dd>{WOODS.length}</dd><dt>원목 · 금속</dt></div>
+              <div><dd>1<small>cm</small></dd><dt>치수 단위</dt></div>
             </dl>
           </div>
 
