@@ -14,7 +14,7 @@ const GROUPS = [
 const NAME = Object.fromEntries([...COLORS, ...WOODS].map((c) => [c.id, c.name]));
 const EMPTY = { phone: '', address: '', detail: '', agree: false };
 
-export default function SampleDrawer({ no, title, desc }) {
+export default function SampleDrawer({ no, title, desc, note }) {
   const [open, setOpen] = useState(false);
   const [form, setForm] = useState(EMPTY);
   const [picked, setPicked] = useState([]);
@@ -82,6 +82,7 @@ export default function SampleDrawer({ no, title, desc }) {
         <span className="drawer-no" aria-hidden="true">{no}</span>
         <h3>{title}</h3>
         <p className="muted small">{desc}</p>
+        {note && <p className="service-note small">{note}</p>}
         <span className="drawer-pull">{open ? '서랍 닫기 ↑' : '서랍을 열어 신청하기 ↓'}</span>
       </button>
 

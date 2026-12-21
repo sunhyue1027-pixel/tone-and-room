@@ -6,13 +6,8 @@ import { PRODUCTS } from '../data/products.js';
 import SampleDrawer from '../components/SampleDrawer.jsx';
 import RoomTour from '../components/RoomTour.jsx';
 import CustomerAlbum from '../components/CustomerAlbum.jsx';
-
-const SERVICES = [
-  { t: '무료 컬러 샘플칩', d: '화면으로 고르기 어렵다면 실제 색을 집에서 대 보세요.' },
-  { t: '치수 상담', d: '어디를 재야 할지 모르겠다면 사진만 보내 주세요. 함께 정해 드려요.' },
-  { t: '배송 · 설치', d: '제작이 끝나면 원하는 자리에 놓아 드리고 포장재도 가져가요.' },
-  { t: '하자 보증 2년', d: '제작 하자가 생기면 무상으로 고치거나 교환해 드려요.' },
-];
+// 서비스 페이지와 같은 내용 (01 샘플칩 · 02 치수 상담 · 03 주문 제작 · 04 배송 · 설치)
+import { SERVICES } from '../data/content.js';
 
 export default function Home() {
   const [homeCat, setHomeCat] = useState('전체');
@@ -62,13 +57,14 @@ export default function Home() {
             <div className="dresser-top" aria-hidden="true" />
             <div className="dresser-body">
               {SERVICES.map((s, i) => i === 0 ? (
-                <SampleDrawer key={s.t} no="01" title={s.t} desc={s.d} />
+                <SampleDrawer key={s.id} no="01" title={s.t} desc={s.d} note={s.note} />
               ) : (
-                <div key={s.t} className="drawer">
+                <div key={s.id} className="drawer">
                   <span className="drawer-handle" aria-hidden="true" />
                   <span className="drawer-no" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
                   <h3>{s.t}</h3>
                   <p className="muted small">{s.d}</p>
+                  <p className="service-note small">{s.note}</p>
                 </div>
               ))}
             </div>
