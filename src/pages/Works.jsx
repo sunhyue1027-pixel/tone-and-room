@@ -76,16 +76,9 @@ export default function Works() {
       <PageHero eyebrow="WORKS" title="고객 집에 놓인 가구들" lead="각자의 공간에 맞춰 만든 가구와, 그 집에 사는 고객이 직접 남긴 후기예요. 옆으로 넘기며 둘러보세요." art={['cut-floorlamp', 'cut-sofa', 'cut-armchair']} />
 
       <section className="container page works-slider" aria-roledescription="carousel" aria-label="고객 집과 후기">
-        <div className="ws-head">
-          <p className="muted small">
-            <b className="ws-count">{String(index + 1).padStart(2, '0')}</b> / {String(WORKS.length).padStart(2, '0')}
-          </p>
-          <div className="ws-arrows">
-            <button type="button" onClick={() => goTo(index - 1)} disabled={index === 0} aria-label="이전 카드">←</button>
-            <button type="button" onClick={() => goTo(index + 1)} disabled={index === WORKS.length - 1} aria-label="다음 카드">→</button>
-          </div>
-        </div>
-
+        <div className="ws-stage">
+          <button type="button" className="ws-arrow prev" onClick={() => goTo(index - 1)} disabled={index === 0} aria-label="이전 카드">←</button>
+          <button type="button" className="ws-arrow next" onClick={() => goTo(index + 1)} disabled={index === WORKS.length - 1} aria-label="다음 카드">→</button>
         <div
           ref={trackRef}
           className="ws-track"
@@ -111,6 +104,7 @@ export default function Works() {
               <WorkCard work={w} />
             </div>
           ))}
+        </div>
         </div>
 
         <div className="ws-dots" role="group" aria-label="카드 고르기">

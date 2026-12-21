@@ -44,14 +44,6 @@ export default function Home() {
           <div className="grid-4">
             {PRODUCTS.filter((p) => homeCat === '전체' || p.category === homeCat).map((p) => <ProductCard key={p.id} product={p} />)}
           </div>
-          <div className="hp-note">
-            <p className="muted small">가구를 고르고, 부분마다 색과 소재를 바꿔 내 방에 맞게 주문해요.</p>
-            <ol className="hp-steps" aria-label="주문 순서">
-              {['가구 고르기', '치수 정하기', '컬러 조합', '제작 · 설치'].map((s, i) => (
-                <li key={s}><span>{String(i + 1).padStart(2, '0')}</span>{s}</li>
-              ))}
-            </ol>
-          </div>
         </div>
       </section>
 

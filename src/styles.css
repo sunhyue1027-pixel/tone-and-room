@@ -1206,3 +1206,16 @@ a.card.product-card:hover, .product-card:has(a:hover) { transform: none; box-sha
 
 /* 고객 집 카드의 후기: 베이지 바탕 없이 */
 .work-review { background: none; border: 0; padding: 0; border-radius: 0; }
+
+/* 완성 사례: 넘기는 버튼은 가운데 카드 바로 양옆, 세로 가운데 */
+.ws-stage { --card: min(380px, 80vw); position: relative; }
+.ws-arrow { position: absolute; top: 50%; z-index: 3; width: 50px; height: 50px; margin-top: -25px; border-radius: 50%; border: 1px solid var(--line); background: var(--surface); color: var(--ink); font-size: 1.15rem; cursor: pointer; box-shadow: 0 6px 18px rgba(59, 47, 42, 0.16); transition: background 0.2s, color 0.2s, opacity 0.2s; }
+.ws-arrow.prev { right: calc(50% + var(--card) / 2 + 16px); }
+.ws-arrow.next { left: calc(50% + var(--card) / 2 + 16px); }
+.ws-arrow:hover:not(:disabled) { background: var(--ink); color: var(--surface); }
+.ws-arrow:disabled { opacity: 0; pointer-events: none; }
+@media (max-width: 760px) {
+  .ws-arrow { width: 40px; height: 40px; margin-top: -20px; }
+  .ws-arrow.prev { right: auto; left: 0; }
+  .ws-arrow.next { left: auto; right: 0; }
+}
