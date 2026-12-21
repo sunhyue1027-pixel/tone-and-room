@@ -1276,3 +1276,21 @@ a.card.product-card:hover, .product-card:has(a:hover) { transform: none; box-sha
   .al-arrow.prev { left: 4px; }
   .al-arrow.next { right: 4px; }
 }
+
+/* 고객 방 앨범: 폴라로이드 사진처럼 (흰 테두리 + 아래 넓은 여백에 글) */
+.al-grid { gap: 26px; padding: 22px 14px 30px; }
+.al-card { width: calc(var(--al-h) * var(--ar) + 28px); padding: 14px 14px 18px; gap: 8px; background: #fff; border-radius: 3px; box-shadow: 0 2px 4px rgba(31, 27, 24, 0.06), 0 14px 30px rgba(31, 27, 24, 0.14); transform: rotate(var(--tilt, 0deg)); transition: transform 0.35s cubic-bezier(0.2, 0.7, 0.2, 1), box-shadow 0.35s; }
+.al-card:nth-child(4n + 1) { --tilt: -1.6deg; }
+.al-card:nth-child(4n + 2) { --tilt: 1.2deg; }
+.al-card:nth-child(4n + 3) { --tilt: -0.8deg; }
+.al-card:nth-child(4n + 4) { --tilt: 1.8deg; }
+.al-card:hover { transform: rotate(0deg) translateY(-6px); box-shadow: 0 4px 8px rgba(31, 27, 24, 0.08), 0 22px 40px rgba(31, 27, 24, 0.2); }
+.al-card .al-photo { border-radius: 1px; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.04); }
+.al-card .al-author { margin-top: 6px; }
+.al-card .al-title { font-size: 1rem; }
+.al-card .al-chip { background: #faf7f2; }
+@media (max-width: 760px) {
+  .al-grid { gap: 18px; padding: 18px 10px 24px; }
+  .al-card { width: calc(var(--al-h) * var(--ar) + 20px); padding: 10px 10px 14px; }
+}
+@media (prefers-reduced-motion: reduce) { .al-card { transition: none; } }

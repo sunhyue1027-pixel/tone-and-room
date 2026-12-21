@@ -122,7 +122,7 @@ export default function CustomerAlbum() {
   const onScroll = useCallback(() => {
     const el = trackRef.current;
     if (!el) return;
-    setEdge({ start: el.scrollLeft <= 4, end: el.scrollLeft + el.clientWidth >= el.scrollWidth - 4 });
+    setEdge({ start: el.scrollLeft <= 24, end: el.scrollLeft + el.clientWidth >= el.scrollWidth - 24 });
   }, []);
   useEffect(() => {
     const el = trackRef.current;
