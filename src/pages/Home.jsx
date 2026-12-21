@@ -8,6 +8,7 @@ import ProductCard from '../components/ProductCard.jsx';
 import { PRODUCTS } from '../data/products.js';
 import { COLORS, COMBOS, WOODS } from '../data/colors.js';
 import Photo from '../components/Photo.jsx';
+import SampleDrawer from '../components/SampleDrawer.jsx';
 import { photo } from '../data/photos.js';
 import { itemLink } from '../data/rooms.js';
 import { comboLook } from '../lib/parts.js';
@@ -189,7 +190,9 @@ export default function Home() {
           <div className="dresser">
             <div className="dresser-top" aria-hidden="true" />
             <div className="dresser-body">
-              {SERVICES.map((s, i) => (
+              {SERVICES.map((s, i) => i === 0 ? (
+                <SampleDrawer key={s.t} no="01" title={s.t} desc={s.d} />
+              ) : (
                 <div key={s.t} className="drawer">
                   <span className="drawer-handle" aria-hidden="true" />
                   <span className="drawer-no" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
