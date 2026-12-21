@@ -1085,3 +1085,65 @@ a.card.product-card:hover, .product-card:has(a:hover) { transform: none; box-sha
 }
 .hc-arches { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 @media (max-width: 760px) { .hero-collage { height: 60vh; min-height: 440px; } }
+
+/* ───── 고객 방 앨범 (사진첩처럼) ───── */
+.album-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 20px; flex-wrap: wrap; margin-bottom: 18px; }
+.al-eyebrow { margin: 0 0 6px; font-size: 0.74rem; font-weight: 700; letter-spacing: 0.18em; color: var(--muted); }
+.album-head .muted { margin: 6px 0 0; }
+.al-filter { margin-bottom: 22px; }
+.al-grid { columns: 3 260px; column-gap: 20px; }
+.al-card { break-inside: avoid; margin: 0 0 26px; display: flex; flex-direction: column; gap: 10px; }
+.al-photo { position: relative; border-radius: 14px; overflow: hidden; background: var(--cream); }
+.al-open { display: block; width: 100%; height: 100%; padding: 0; border: 0; background: none; cursor: zoom-in; }
+.al-open .photo { width: 100%; height: 100%; object-fit: cover; transition: transform 0.5s cubic-bezier(0.2, 0.7, 0.2, 1); }
+.al-card:hover .al-open .photo { transform: scale(1.04); }
+.al-room { position: absolute; left: 12px; top: 12px; padding: 4px 10px; border-radius: 999px; background: rgba(250, 246, 240, 0.9); font-size: 0.74rem; font-weight: 700; color: var(--ink); pointer-events: none; }
+.al-like { position: absolute; right: 10px; bottom: 10px; width: 38px; height: 38px; border-radius: 50%; border: 0; background: rgba(31, 27, 24, 0.45); color: #fff; font-size: 1.15rem; line-height: 1; cursor: pointer; backdrop-filter: blur(4px); transition: transform 0.15s, background 0.2s; }
+.al-like:hover { transform: scale(1.08); }
+.al-like.on { background: #fff; color: #c4523a; }
+.al-author { display: flex; align-items: center; gap: 10px; }
+.al-avatar { width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; color: #fff; font-weight: 700; font-size: 0.85rem; flex: none; }
+.al-author b { display: block; font-size: 0.88rem; }
+.al-author small { display: block; font-size: 0.76rem; color: var(--muted); }
+.al-title { margin: 0; font-size: 0.95rem; font-weight: 600; line-height: 1.45; }
+.al-chip { align-self: flex-start; display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px 6px 8px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); font-size: 0.78rem; color: var(--ink); text-decoration: none; transition: border-color 0.2s; }
+.al-chip:hover { border-color: var(--accent); }
+.al-swatches { display: inline-flex; }
+.al-swatches i { width: 16px; height: 16px; border-radius: 50%; box-shadow: 0 0 0 2px var(--surface), inset 0 0 0 1px rgba(0, 0, 0, 0.12); }
+.al-swatches i + i { margin-left: -5px; }
+
+/* 크게 보기 */
+.al-viewer { position: fixed; inset: 0; z-index: 900; display: grid; place-items: center; padding: 24px; background: rgba(20, 16, 14, 0.78); animation: intro-fade 0.2s ease both; }
+.al-sheet { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(300px, 1fr); width: min(1100px, 100%); max-height: calc(100vh - 48px); border-radius: 18px; overflow: hidden; background: var(--surface); }
+.al-big { position: relative; background: #111; min-height: 360px; }
+.al-big .photo { width: 100%; height: 100%; max-height: calc(100vh - 48px); object-fit: contain; display: block; }
+.al-nav { position: absolute; top: 50%; transform: translateY(-50%); width: 42px; height: 42px; border-radius: 50%; border: 0; background: rgba(250, 246, 240, 0.9); font-size: 1.6rem; line-height: 1; cursor: pointer; }
+.al-nav.prev { left: 12px; }
+.al-nav.next { right: 12px; }
+.al-count { position: absolute; left: 50%; bottom: 12px; transform: translateX(-50%); padding: 3px 10px; border-radius: 999px; background: rgba(0, 0, 0, 0.5); color: #fff; font-size: 0.75rem; }
+.al-info { position: relative; display: flex; flex-direction: column; gap: 14px; padding: 26px 24px; overflow-y: auto; }
+.al-close { position: absolute; right: 14px; top: 12px; width: 34px; height: 34px; border: 0; border-radius: 50%; background: var(--cream); font-size: 1.3rem; cursor: pointer; }
+.al-info h3 { margin: 0; font-size: 1.15rem; line-height: 1.4; }
+.al-review p { margin: 6px 0 0; font-size: 0.9rem; line-height: 1.65; color: var(--ink); }
+.al-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+.al-tags span { font-size: 0.78rem; color: var(--muted); background: var(--cream); padding: 3px 9px; border-radius: 999px; }
+.al-product { display: flex; flex-direction: column; gap: 10px; padding: 14px; border: 1px solid var(--line); border-radius: 12px; }
+.al-label { font-size: 0.74rem; font-weight: 700; color: var(--muted); letter-spacing: 0.06em; }
+.al-product-row { display: flex; align-items: center; gap: 10px; }
+.al-product-row b { display: block; font-size: 0.92rem; }
+.al-product-row small { display: block; font-size: 0.78rem; color: var(--muted); }
+.al-cta { align-self: stretch; text-align: center; }
+.al-like-wide { border: 1px solid var(--line); background: none; border-radius: 999px; padding: 9px; font-size: 0.86rem; font-weight: 600; cursor: pointer; color: var(--ink); }
+.al-like-wide.on { border-color: #c4523a; color: #c4523a; }
+
+@media (max-width: 760px) {
+  .al-grid { columns: 2; column-gap: 12px; }
+  .al-card { margin-bottom: 18px; gap: 8px; }
+  .al-title { font-size: 0.86rem; }
+  .al-chip { font-size: 0.72rem; }
+  .al-viewer { padding: 0; place-items: stretch; }
+  .al-sheet { grid-template-columns: minmax(0, 1fr); max-height: 100vh; border-radius: 0; overflow-y: auto; }
+  .al-big { min-height: 0; }
+  .al-big .photo { max-height: 60vh; }
+}
+@media (prefers-reduced-motion: reduce) { .al-open .photo { transition: none; } }
