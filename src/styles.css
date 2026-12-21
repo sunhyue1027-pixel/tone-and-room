@@ -1059,3 +1059,8 @@ a.card.product-card:hover, .product-card:has(a:hover) { transform: none; box-sha
 .contact-brief b { display: inline-block; min-width: 64px; color: var(--ink); font-weight: 700; }
 .contact-brief li { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 8px; }
 .contact-brief b { min-width: 0; }
+/* 자주 묻는 질문: 짧게 */
+.faq-wrap { max-width: 760px; }
+.faq details { padding: 13px 0; }
+.faq summary { font-size: 0.95rem; }
+.faq details p { margin: 6px 0 0; font-size: 0.9rem; }

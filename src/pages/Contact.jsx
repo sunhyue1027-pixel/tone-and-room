@@ -3,13 +3,11 @@ import PageHero from '../components/PageHero.jsx';
 import { FAQ, PROCESS, SERVICES } from '../data/content.js';
 
 const TOPICS = ['치수 상담', '컬러 상담', '샘플칩 신청', '주문 · 배송 문의', '쇼룸 방문 예약'];
-const FAQ_CATS = ['전체', ...new Set(FAQ.map((f) => f.cat))];
 
 export default function Contact() {
   const [form, setForm] = useState({ topic: TOPICS[0], name: '', contact: '', message: '', agree: false });
   const [sent, setSent] = useState(false);
   const [error, setError] = useState('');
-  const [faqCat, setFaqCat] = useState('전체');
   const update = (k) => (e) => setForm((f) => ({ ...f, [k]: e.target.type === 'checkbox' ? e.target.checked : e.target.value }));
 
   // 포트폴리오에서는 화면에서만 접수 처리합니다. 실제 운영 시 EmailJS 등으로 전송하도록 연결하세요.
@@ -26,8 +24,6 @@ export default function Contact() {
     setError('');
     setSent(true);
   };
-
-  const faqs = FAQ.filter((f) => faqCat === '전체' || f.cat === faqCat);
 
   return (
     <>
@@ -112,15 +108,10 @@ export default function Contact() {
       <section className="section alt">
         <div className="container faq-wrap">
           <h2 className="section-title">자주 묻는 질문</h2>
-          <div className="chips small" role="group" aria-label="질문 분류">
-            {FAQ_CATS.map((c) => (
-              <button key={c} className={`chip ${faqCat === c ? 'on' : ''}`} onClick={() => setFaqCat(c)}>{c}</button>
-            ))}
-          </div>
           <div className="faq">
-            {faqs.map((f) => (
+            {FAQ.map((f) => (
               <details key={f.q}>
-                <summary><span className="faq-cat">{f.cat}</span>{f.q}</summary>
+                <summary>{f.q}</summary>
                 <p className="muted">{f.a}</p>
               </details>
             ))}
