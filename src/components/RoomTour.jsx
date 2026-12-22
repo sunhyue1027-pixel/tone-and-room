@@ -22,9 +22,6 @@ const SPOTS = {
   tablelamp: { name: '버섯 테이블 램프', parts: [['몸체', 'rose']] },
   coffeetable: { name: '받침 커피 테이블', parts: [['상판·받침', 'warmwhite']] },
 };
-// 데스크톱에서 왼쪽 안내 상자가 덮는 폭(px): 방은 그 오른쪽 가운데에 그려요
-const PANEL_SPACE = 330;
-
 const NAMES = Object.fromEntries(Object.entries(SPOTS).map(([k, v]) => [k, v.name]));
 
 // WebGL 을 못 쓰는 브라우저면 사진만 보여 줘요
@@ -107,7 +104,7 @@ export default function RoomTour() {
             <Fallback>
               <Suspense fallback={null}>
                 <div className={`r3-canvas${ready ? ' on' : ''}`}>
-                  <Room3D selected={selected} onPick={onPick} names={NAMES} running={inView} onReady={() => setReady(true)} reserveLeft={PANEL_SPACE} />
+                  <Room3D selected={selected} onPick={onPick} names={NAMES} running={inView} onReady={() => setReady(true)} />
                 </div>
               </Suspense>
             </Fallback>
@@ -115,10 +112,13 @@ export default function RoomTour() {
           {gl && near && !ready && <p className="r3-loading">3D 방을 불러오는 중…</p>}
         </div>
 
-        <div className="tour-panel">
-          <h2 id="tour-title">방을 둘러보세요</h2>
-          {selected && <SpotCard id={selected} onClose={() => setSelected(null)} />}
-        </div>
+        {/* 제목은 화면에 보이지 않게 (화면 낭독기용) */}
+        <h2 id="tour-title" className="sr-only">방을 둘러보세요</h2>
+        {selected && (
+          <div className="tour-panel">
+            <SpotCard id={selected} onClose={() => setSelected(null)} />
+          </div>
+        )}
 
       </div>
     </section>

@@ -248,15 +248,18 @@ function RoomModel({ onPick }) {
 
 // 방 전체(벽 · 바닥판 포함)가 화면을 최대한 꽉 채우도록 카메라 거리를 정해요.
 // 지금 보는 방향에서 딱 들어오는 거리를 매 순간 다시 재서, 끌어서 돌려도 잘리지 않고 늘 크게 보여요.
-// reserveLeft: 왼쪽 안내 상자가 덮는 폭(px). 그만큼 비우고 나머지 가운데에 방을 놓아요.
+// 바닥판 모서리 4개 + 벽 꼭대기 모서리 4개. 꼭대기 모서리는 그 모서리에 닿은 두 벽이 모두 사라졌을 때(카메라 쪽) 화면에 없으니 빼요
 const CORNERS = [];
-for (const x of [X0 - WT, X1 + WT]) for (const y of [-0.18, RH]) for (const z of [Z0 - WT, Z1 + WT]) CORNERS.push(new THREE.Vector3(x, y, z));
+for (const x of [X0 - WT, X1 + WT]) for (const z of [Z0 - WT, Z1 + WT]) {
+  CORNERS.push({ p: new THREE.Vector3(x, -0.18, z), sx: 0, sz: 0 });
+  CORNERS.push({ p: new THREE.Vector3(x, RH, z), sx: Math.sign(x), sz: Math.sign(z) });
+}
 const LOOK_AT = new THREE.Vector3(0, 0.9, 0);
 const POLAR = { min: 0.92, start: 1.02, max: 1.18 };
 // 처음 보는 방향. 세로로 긴 화면(모바일)은 대각선보다 정면에 가깝게 봐야 방이 더 크게 들어와요
 const startAz = (aspect) => (aspect < 1 ? 0.3 : Math.atan2(7.4, 8.6));
-const MARGIN_X = 0.985;
-const MARGIN_Y = 0.97;
+const MARGIN_X = 0.99;
+const MARGIN_Y = 0.985;
 
 const probe = new THREE.PerspectiveCamera();
 const pv = new THREE.Vector3();
@@ -270,7 +273,9 @@ function fitDistance(dir, fov, aspect) {
     probe.lookAt(LOOK_AT);
     probe.updateMatrixWorld();
     for (const c of CORNERS) {
-      pv.copy(c).project(probe);
+      // 카메라가 그 벽 바깥쪽이면 벽이 사라져요 (두 벽 다 사라진 꼭대기 모서리는 안 보임)
+      if (c.sx && dir.x * c.sx > 0 && dir.z * c.sz > 0) continue;
+      pv.copy(c.p).project(probe);
       if (pv.z > 1 || Math.abs(pv.x) > MARGIN_X || Math.abs(pv.y) > MARGIN_Y) return false;
     }
     return true;
