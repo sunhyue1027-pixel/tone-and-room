@@ -5,7 +5,7 @@ import ProductCard from '../components/ProductCard.jsx';
 import { PRODUCTS } from '../data/products.js';
 import SampleDrawer from '../components/SampleDrawer.jsx';
 import RoomTour from '../components/RoomTour.jsx';
-import CustomerAlbum from '../components/CustomerAlbum.jsx';
+import HouseTour from '../components/HouseTour.jsx';
 // 서비스 페이지와 같은 내용 (01 샘플칩 · 02 치수 상담 · 03 주문 제작 · 04 배송 · 설치)
 import { SERVICES } from '../data/content.js';
 
@@ -45,8 +45,8 @@ export default function Home() {
       {/* 3. 방 둘러보기: 스크롤하면 시점이 바뀌는 3D 인테리어 */}
       <RoomTour />
 
-      {/* 4. 고객 방 앨범: 고객 집 사진을 사진첩처럼 */}
-      <CustomerAlbum />
+      {/* 4. 오늘의 추천 집들이: 실제 집 사진을 옆으로 넘겨 보는 슬라이드 */}
+      <HouseTour />
 
       {/* 5. 서비스 */}
       <section className="section">
