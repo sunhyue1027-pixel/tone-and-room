@@ -8,6 +8,7 @@ import RoomTour from '../components/RoomTour.jsx';
 import HouseTour from '../components/HouseTour.jsx';
 // 서비스 페이지와 같은 내용 (01 샘플칩 · 02 치수 상담 · 03 주문 제작 · 04 배송 · 설치)
 import { SERVICES } from '../data/content.js';
+import { CONTACT_PHONE, KAKAO_URL } from '../lib/site.js';
 
 export default function Home() {
   const [homeCat, setHomeCat] = useState('전체');
@@ -65,6 +66,12 @@ export default function Home() {
                   <h3>{s.t}</h3>
                   <p className="muted small">{s.d}</p>
                   <p className="service-note small">{s.note}</p>
+                  {s.id === 'measure' && (
+                    <p className="drawer-contact">
+                      <a href={`tel:${CONTACT_PHONE.replace(/-/g, '')}`} className="drawer-pull">전화로 상담하기 {CONTACT_PHONE}</a>
+                      <a href={KAKAO_URL} target="_blank" rel="noopener noreferrer" className="drawer-pull">카카오톡으로 상담하기 →</a>
+                    </p>
+                  )}
                 </div>
               ))}
             </div>

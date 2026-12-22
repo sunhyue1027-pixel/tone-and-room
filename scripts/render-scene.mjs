@@ -6,7 +6,7 @@ import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 
 const args = process.argv.slice(2);
 const BASE = args[0]?.startsWith('http') ? args.shift() : 'http://localhost:5173';
-const ALL = ['cut-sideboard', 'cut-sofa', 'cut-armchair', 'cut-table', 'cut-floorlamp', 'cut-tablelamp', 'cut-coffeetable', 'tour-1', 'tour-2', 'tour-3', 'tour-4'];
+const ALL = ['cut-sideboard', 'cut-sofa', 'cut-armchair', 'cut-table', 'cut-floorlamp', 'cut-tablelamp', 'cut-coffeetable'];
 const shots = args.length ? args : ALL;
 const CHROME = [
   process.env.CHROME,

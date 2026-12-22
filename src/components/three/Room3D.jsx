@@ -250,7 +250,7 @@ for (const x of [X0 - WT, X1 + WT]) for (const z of [Z0 - WT, Z1 + WT]) {
   CORNERS.push({ p: new THREE.Vector3(x, RH, z), sx: Math.sign(x), sz: Math.sign(z) });
 }
 const LOOK_AT = new THREE.Vector3(0, 0.9, 0);
-const POLAR = { min: 0.92, start: 1.02, max: 1.18 };
+const POLAR = { min: 0.98, start: 1.2, max: 1.3 };
 // 처음 보는 방향: 정면에서 (뒷벽 · 양옆 벽이 다 보이게)
 const startAz = () => 0;
 const MARGIN_X = 0.99;

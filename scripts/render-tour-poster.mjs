@@ -10,8 +10,8 @@ import { join } from 'node:path';
 
 const BASE = process.argv[2] || 'http://localhost:4179';
 const OUT = 'public/photos/tour-front.webp';
-// 데스크톱 기준 화면 (헤더 101px 아래 1600×1000)
-const W = 1600, H = 1101, PORT = 9334;
+// 데스크톱 기준 화면 (헤더 69px 아래 1600×1000)
+const W = 1600, H = 1069, PORT = 9334;
 
 const CHROME = [
   process.env.CHROME,
@@ -51,7 +51,7 @@ try {
   await sleep(4000);
 
   // 구역을 헤더 바로 아래에 맞추고 3D 가 뜰 때까지 기다려요
-  await evaluate("window.scrollTo({ top: document.querySelector('.tour').getBoundingClientRect().top + scrollY - 101, behavior: 'instant' })");
+  await evaluate("window.scrollTo({ top: document.querySelector('.tour').getBoundingClientRect().top + scrollY - 69, behavior: 'instant' })");
   let ok = false;
   for (let i = 0; i < 60 && !(ok = await evaluate("!!document.querySelector('.r3-canvas.on')")); i++) await sleep(500);
   if (!ok) throw new Error('3D 방이 뜨지 않았어요');
