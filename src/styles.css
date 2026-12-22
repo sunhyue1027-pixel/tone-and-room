@@ -1072,7 +1072,7 @@ a.card.product-card:hover, .product-card:has(a:hover) { transform: none; box-sha
   .r3-view { position: relative; inset: auto; height: clamp(300px, 92vw, 520px); }
   .tour-panel { position: relative; top: auto; left: auto; width: auto; margin: 0 12px 16px; }
   .r3-card { margin-top: 0; padding: 12px 14px; }
-  .r3-drag { bottom: 14px; font-size: 0.76rem; }
+  .r3-drag { top: 12px; bottom: auto; font-size: 0.76rem; } /* 방 위 빈 공간에 (가구를 가리지 않게) */
   .r3-spot { width: 26px; height: 26px; font-size: 1rem; }
 }
 @media (prefers-reduced-motion: reduce) {

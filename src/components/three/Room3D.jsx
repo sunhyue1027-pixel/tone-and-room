@@ -7,7 +7,7 @@ import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { Environment, Html, Lightformer, OrbitControls } from '@react-three/drei';
 import * as THREE from 'three';
 import { MODELS } from './models.jsx';
-import { MushroomTableLamp, MushroomFloorLamp, PedestalTable, WavyMirror, Frame, CactusPot, CheckerRug, plankTexture } from './decor.jsx';
+import { FloorLamp, MushroomTableLamp, MushroomFloorLamp, PedestalTable, WavyMirror, Frame, CactusPot, CheckerRug, plankTexture } from './decor.jsx';
 import { getColor } from '../../data/colors.js';
 
 const hex = (id) => getColor(id).hex;
@@ -126,6 +126,22 @@ function Piece({ id, onPick, position, rotation = 0 }) {
   );
 }
 
+// 무늬 없는 타원 러그: 오트밀 바탕 + 조금 진한 테두리
+function PlainRug({ rx = 1.2, rz = 1.0 }) {
+  const base = useMemo(() => new THREE.MeshStandardMaterial({ color: hex('oatmeal'), roughness: 1 }), []);
+  const edge = useMemo(() => new THREE.MeshStandardMaterial({ color: hex('sand'), roughness: 1 }), []);
+  return (
+    <group scale={[rx, 1, rz]}>
+      <mesh rotation-x={-Math.PI / 2} position={[0, 0.005, 0]} material={edge} receiveShadow>
+        <circleGeometry args={[1, 96]} />
+      </mesh>
+      <mesh rotation-x={-Math.PI / 2} position={[0, 0.007, 0]} material={base} receiveShadow>
+        <circleGeometry args={[0.93, 96]} />
+      </mesh>
+    </group>
+  );
+}
+
 function RoomModel({ onPick }) {
   const floor = useMemo(() => {
     const t = plankTexture();
@@ -210,15 +226,15 @@ function RoomModel({ onPick }) {
         <CactusPot pot={hex('mustard')} scale={1.25} />
       </group>
 
-      {/* 다이닝: 앞쪽으로 당겨 빈 바닥을 채워요. 러그 위 하늘색 식탁 + 테라코타 암체어 두 개, 구석엔 스탠드 조명 */}
+      {/* 다이닝: 앞쪽으로 당겨 빈 바닥을 채워요. 무늬 없는 오트밀 러그 위 하늘색 식탁 + 테라코타 암체어 두 개, 구석엔 린넨 갓 스탠드 */}
       <group position={[1.9, 0, 1.75]}>
-        <CheckerRug rx={1.25} rz={1.05} a="#e3b9a4" b="#f4ece0" />
+        <PlainRug rx={1.2} rz={1.0} />
       </group>
       <Piece id="table" onPick={onPick} position={[1.9, 0, 1.75]} rotation={Math.PI / 2} />
       <Piece id="armchair" onPick={onPick} position={[1.15, 0, 1.75]} rotation={Math.PI / 2} />
       <Piece id="armchair" onPick={onPick} position={[2.65, 0, 1.75]} rotation={-Math.PI / 2} />
       <group position={[X1 - 0.38, 0, 0.45]}>
-        <MushroomFloorLamp color={hex('terracotta')} />
+        <FloorLamp />
       </group>
     </group>
   );
