@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import PageHero from '../components/PageHero.jsx';
+import ConsultLinks from '../components/ConsultLinks.jsx';
 import { FAQ, SERVICES } from '../data/content.js';
 
 const TOPICS = ['치수 상담', '컬러 상담', '샘플칩 신청', '주문 · 배송 문의', '쇼룸 방문 예약'];
@@ -38,6 +39,7 @@ export default function Contact() {
                 <h3>{s.t}</h3>
                 <p className="muted small">{s.d}</p>
                 <p className="service-note small">{s.note}</p>
+                {s.id === 'measure' && <ConsultLinks />}
               </div>
             ))}
           </div>

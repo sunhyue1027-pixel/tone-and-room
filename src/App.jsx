@@ -32,6 +32,8 @@ const TITLES = {
   '/review': '고객 후기',
   '/contact': '서비스 · 상담',
   '/cart': '장바구니',
+  '/login': '로그인',
+  '/signup': '회원가입',
   '/checkout': '주문 · 결제',
   '/payment/success': '주문 완료',
   '/payment/fail': '결제 실패',
