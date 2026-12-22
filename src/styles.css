@@ -1124,16 +1124,13 @@ a.card.product-card:hover, .product-card:has(a:hover) { transform: none; box-sha
 .ws-track::-webkit-scrollbar { display: none; }
 .ws-track.dragging { cursor: grabbing; scroll-snap-type: none; user-select: none; }
 .ws-track.dragging * { pointer-events: none; }
-.ws-slide { flex: none; width: var(--card); scroll-snap-align: center; transition: transform 0.45s cubic-bezier(0.2, 0.7, 0.2, 1), opacity 0.45s, filter 0.45s; }
-.ws-slide.before { transform: scale(0.9) rotate(-2.5deg) translateY(10px); opacity: 0.55; }
-.ws-slide.after { transform: scale(0.9) rotate(2.5deg) translateY(10px); opacity: 0.55; }
-.ws-slide.on { transform: none; opacity: 1; }
+.ws-slide { flex: none; width: var(--card); scroll-snap-align: center; }
+.ws-slide .work-card, .ws-slide .work-card:hover { transform: none; box-shadow: 0 14px 34px rgba(59, 47, 42, 0.14); }
+.ws-slide .work-card:hover .card-media .photo { transform: none; }
 .ws-slide .work-card { height: 100%; box-shadow: 0 14px 34px rgba(59, 47, 42, 0.14); }
-.ws-slide.on .work-card { box-shadow: 0 22px 48px rgba(59, 47, 42, 0.22); }
 .ws-dots { display: flex; justify-content: center; gap: 8px; }
-.ws-dots button { width: 8px; height: 8px; padding: 0; border: 0; border-radius: 999px; background: var(--line); cursor: pointer; transition: width 0.3s, background 0.3s; }
+.ws-dots button { width: 8px; height: 8px; padding: 0; border: 0; border-radius: 999px; background: var(--line); cursor: pointer; }
 .ws-dots button.on { width: 26px; background: var(--ink); }
-@media (prefers-reduced-motion: reduce) { .ws-slide { transition: none; } }
 
 /* 고객 집 카드의 후기: 베이지 바탕 없이 */
 .work-review { background: none; border: 0; padding: 0; border-radius: 0; }

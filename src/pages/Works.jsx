@@ -1,5 +1,5 @@
 // 완성 사례: 고객 집에 놓인 가구 + 그 고객의 후기를 카드 넘기듯 옆으로 넘겨 봐요.
-// 손가락으로 밀거나 마우스로 끌고, 양옆 화살표 · 아래 점 · 키보드 ←→ 로도 넘길 수 있어요. 가운데 카드가 또렷하게 보여요.
+// 손가락으로 밀거나 마우스로 끌고, 양옆 화살표 · 아래 점 · 키보드 ←→ 로도 넘길 수 있어요.
 import { useCallback, useEffect, useRef, useState } from 'react';
 import PageHero from '../components/PageHero.jsx';
 import WorkCard from '../components/WorkCard.jsx';
@@ -97,7 +97,7 @@ export default function Works() {
           {WORKS.map((w, i) => (
             <div
               key={w.id}
-              className={`ws-slide${i === index ? ' on' : ''}${i < index ? ' before' : ''}${i > index ? ' after' : ''}`}
+              className="ws-slide"
               aria-roledescription="slide"
               aria-label={`${i + 1} / ${WORKS.length}`}
             >
