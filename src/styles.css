@@ -1028,64 +1028,73 @@ a.card.product-card:hover, .product-card:has(a:hover) { transform: none; box-sha
 .hero-collage .hc-item { outline: none; }
 .hero-collage .hc-item:focus-visible { filter: drop-shadow(0 0 3px var(--ink)) brightness(1.04); }
 
-/* ───── 방 둘러보기: 스크롤하는 동안 화면이 멈추고 시점이 바뀌어요 ───── */
-.tour { position: relative; height: calc(100vh * var(--steps) * 0.85 + 15vh); background: #f3ece0; }
-.tour-stage { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; }
-.tour-scene { position: absolute; inset: 0; opacity: 0; visibility: hidden; transition: opacity 0.7s ease, visibility 0s 0.7s; }
-.tour-scene.on { opacity: 1; visibility: visible; transition: opacity 0.7s ease; }
-.tour-pan { position: absolute; left: 0; top: 0; }
-.tour-zoom { position: absolute; inset: 0; transform-origin: 50% 60%; }
-.tour-scene.on .tour-zoom { animation: tour-in 7s cubic-bezier(0.2, 0.6, 0.2, 1) both; }
-@keyframes tour-in { from { transform: scale(1.07); } to { transform: scale(1); } }
-.tour-zoom img { width: 100%; height: 100%; display: block; user-select: none; }
+/* ───── 방 둘러보기: 사방을 꾸민 3D 방을 끌어서 돌려 보기 (인형의 집처럼) ───── */
+.tour { position: relative; background: radial-gradient(ellipse at 50% 40%, #f7f1e8 0%, #ece2d4 70%, #e4d8c7 100%); }
+.r3-stage { position: relative; height: 100vh; height: 100svh; min-height: 620px; max-height: 1000px; overflow: hidden; }
+.r3-poster { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; user-select: none; transition: opacity 0.8s ease; }
+.r3-poster.off { opacity: 0; pointer-events: none; }
+.r3-canvas { position: absolute; inset: 0; opacity: 0; transition: opacity 0.8s ease; cursor: grab; }
+.r3-canvas:active { cursor: grabbing; }
+.r3-canvas.on { opacity: 1; }
+.r3-loading { position: absolute; left: 50%; bottom: 24px; transform: translateX(-50%); z-index: 2; margin: 0; padding: 7px 14px; border-radius: 999px; background: rgba(31, 27, 24, 0.75); color: #fff; font-size: 0.8rem; }
 
-/* + 표시와 컬러 카드 */
-.tour-spot { position: absolute; width: 0; height: 0; z-index: 1; }
-.tour-spot.open { z-index: 3; }
-.tour-spot > button { position: absolute; left: -17px; top: -17px; width: 34px; height: 34px; border-radius: 50%; border: 2px solid #fff; background: rgba(31, 27, 24, 0.82); color: #fff; font-size: 1.2rem; font-weight: 600; line-height: 1; cursor: pointer; box-shadow: 0 0 0 0 rgba(255, 255, 255, 0.7); animation: tour-pulse 2.2s ease-out infinite; transition: transform 0.2s, background 0.2s; }
-.tour-spot > button:hover, .tour-spot.open > button { background: var(--ink); transform: scale(1.1) rotate(45deg); animation: none; }
-@keyframes tour-pulse { 0% { box-shadow: 0 0 0 0 rgba(255, 255, 255, 0.7); } 80%, 100% { box-shadow: 0 0 0 14px rgba(255, 255, 255, 0); } }
-.tour-card { position: absolute; left: 26px; top: -20px; width: 230px; padding: 14px 16px; border-radius: 12px; background: rgba(250, 246, 240, 0.97); color: var(--ink); box-shadow: 0 12px 32px rgba(31, 27, 24, 0.22); animation: intro-fade 0.25s ease both; }
-.tour-spot.left .tour-card { left: auto; right: 26px; }
-.tour-card b { display: block; font-size: 0.92rem; margin-bottom: 8px; }
-.tour-card ul { list-style: none; margin: 0 0 10px; padding: 0; display: grid; gap: 6px; }
-.tour-card li { display: grid; grid-template-columns: 16px auto 1fr; align-items: center; gap: 8px; font-size: 0.8rem; }
-.tour-card li i { width: 16px; height: 16px; border-radius: 50%; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.12); }
-.tour-card li span { color: var(--muted); }
-.tour-card li em { font-style: normal; font-weight: 600; text-align: right; }
-.tour-card a { font-size: 0.82rem; font-weight: 700; color: var(--accent); }
-.tour-card small { font-size: 0.75rem; color: var(--muted); }
+/* 3D 안의 + 표시 */
+.r3-spot { width: 30px; height: 30px; padding: 0; border-radius: 50%; border: 2px solid #fff; background: rgba(31, 27, 24, 0.78); color: #fff; font-size: 1.1rem; font-weight: 600; line-height: 1; cursor: pointer; box-shadow: 0 0 0 0 rgba(255, 255, 255, 0.7); animation: tour-pulse 2.4s ease-out infinite; transition: transform 0.2s, background 0.2s; }
+.r3-spot:hover, .r3-spot.on { background: var(--ink); transform: scale(1.12) rotate(45deg); animation: none; }
+@keyframes tour-pulse { 0% { box-shadow: 0 0 0 0 rgba(255, 255, 255, 0.7); } 80%, 100% { box-shadow: 0 0 0 12px rgba(255, 255, 255, 0); } }
 
-/* 왼쪽 위 안내 · 오른쪽 단계 */
-.tour-panel { position: absolute; left: clamp(16px, 4vw, 56px); top: clamp(80px, 12vh, 120px); z-index: 2; width: min(360px, calc(100% - 32px)); padding: 22px 24px; border-radius: 16px; background: rgba(250, 246, 240, 0.9); backdrop-filter: blur(8px); box-shadow: 0 10px 30px rgba(31, 27, 24, 0.12); }
+/* 고른 가구의 부분별 컬러 (안내 상자 안) */
+.r3-card { position: relative; margin-top: 16px; padding: 14px 16px; border-radius: 12px; background: #fff; box-shadow: 0 6px 20px rgba(31, 27, 24, 0.1); animation: intro-fade 0.25s ease both; }
+.r3-card-x { position: absolute; right: 8px; top: 6px; width: 28px; height: 28px; border: 0; border-radius: 50%; background: none; font-size: 1.2rem; color: var(--muted); cursor: pointer; }
+.r3-card b { display: block; font-size: 0.92rem; margin-bottom: 8px; padding-right: 24px; }
+.r3-card ul { list-style: none; margin: 0 0 10px; padding: 0; display: grid; gap: 6px; }
+.r3-card li { display: grid; grid-template-columns: 16px auto 1fr; align-items: center; gap: 8px; font-size: 0.8rem; }
+.r3-card li i { width: 16px; height: 16px; border-radius: 50%; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.12); }
+.r3-card li span { color: var(--muted); }
+.r3-card li em { font-style: normal; font-weight: 600; text-align: right; }
+.r3-card a { font-size: 0.82rem; font-weight: 700; color: var(--accent); }
+.r3-card small { font-size: 0.75rem; color: var(--muted); }
+
+/* 왼쪽 위 안내 · 오른쪽 둘러볼 곳 · 아래 보기 조절 */
+.tour-panel { position: absolute; left: clamp(16px, 4vw, 56px); top: clamp(112px, 14vh, 140px); z-index: 2; width: min(340px, calc(100% - 32px)); padding: 22px 24px; border-radius: 16px; background: rgba(250, 246, 240, 0.9); backdrop-filter: blur(8px); box-shadow: 0 10px 30px rgba(31, 27, 24, 0.12); }
 .tour-eyebrow { margin: 0 0 6px; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.18em; color: var(--muted); }
 .tour-panel h2 { margin: 0 0 14px; font-size: clamp(1.5rem, 2.6vw, 2.1rem); font-weight: 800; letter-spacing: -0.02em; color: var(--ink); }
 .tour-copy { animation: intro-fade 0.5s ease both; }
 .tour-copy b { display: block; font-size: 1.02rem; color: var(--ink); margin-bottom: 4px; }
 .tour-copy p { margin: 0; font-size: 0.88rem; line-height: 1.6; color: var(--muted); }
-.tour-hint { margin: 14px 0 0; font-size: 0.76rem; color: var(--muted); }
-.tour-hint span { display: inline-grid; place-items: center; width: 18px; height: 18px; border-radius: 50%; background: var(--ink); color: #fff; font-weight: 700; }
+.tour-hint { margin: 14px 0 0; font-size: 0.76rem; line-height: 1.7; color: var(--muted); }
+.tour-hint span { display: inline-grid; place-items: center; width: 18px; height: 18px; border-radius: 50%; background: var(--ink); color: #fff; font-weight: 700; font-size: 0.72rem; }
 .tour-steps { position: absolute; right: clamp(16px, 3vw, 48px); top: 50%; transform: translateY(-50%); z-index: 2; list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
-.tour-steps button { display: flex; align-items: center; gap: 10px; width: 100%; padding: 8px 14px 8px 10px; border: 0; border-radius: 999px; background: rgba(250, 246, 240, 0.78); color: var(--muted); font-size: 0.84rem; font-weight: 600; cursor: pointer; backdrop-filter: blur(6px); transition: background 0.2s, color 0.2s; }
+.tour-steps button { display: flex; align-items: center; gap: 10px; width: 100%; padding: 8px 14px 8px 10px; border: 0; border-radius: 999px; background: rgba(250, 246, 240, 0.85); color: var(--muted); font-size: 0.84rem; font-weight: 600; cursor: pointer; backdrop-filter: blur(6px); transition: background 0.2s, color 0.2s; }
 .tour-steps button span { font-family: var(--display); font-size: 0.95rem; }
 .tour-steps button:hover { color: var(--ink); }
 .tour-steps button.on { background: var(--ink); color: var(--surface); }
-.tour-scroll { position: absolute; left: 50%; bottom: 20px; transform: translateX(-50%); z-index: 2; margin: 0; padding: 7px 14px; border-radius: 999px; background: rgba(31, 27, 24, 0.75); color: #fff; font-size: 0.8rem; animation: intro-fade 0.6s ease both; }
+.tour-steps button:disabled { cursor: default; }
+.r3-tools { position: absolute; left: 50%; bottom: 24px; transform: translateX(-50%); z-index: 2; display: flex; gap: 6px; padding: 6px; border-radius: 999px; background: rgba(250, 246, 240, 0.9); backdrop-filter: blur(6px); box-shadow: 0 6px 20px rgba(31, 27, 24, 0.12); }
+.r3-tools button { min-width: 38px; height: 38px; padding: 0 14px; border: 0; border-radius: 999px; background: none; color: var(--ink); font-size: 0.84rem; font-weight: 600; cursor: pointer; transition: background 0.2s, color 0.2s; }
+.r3-tools button:hover { background: var(--cream); }
+.r3-tools button.on { background: var(--ink); color: var(--surface); }
 
 @media (max-width: 760px) {
-  .tour-panel { top: auto; bottom: 64px; left: 12px; right: 12px; width: auto; padding: 14px 16px; }
-  .tour-panel h2 { font-size: 1.2rem; margin-bottom: 8px; }
-  .tour-hint { display: none; }
-  .tour-steps { top: 112px; right: 12px; left: 12px; transform: none; flex-direction: row; overflow-x: auto; gap: 6px; }
+  /* 모바일: 위는 3D 방, 아래는 안내 상자 (방을 가리지 않게) */
+  .r3-stage { --r3-h: 64svh; height: auto; min-height: 0; max-height: none; padding-top: var(--r3-h); }
+  .r3-poster, .r3-canvas { inset: 0 0 auto 0; height: var(--r3-h); }
+  .r3-loading { top: calc(var(--r3-h) - 50px); bottom: auto; }
+  .tour-panel { position: relative; top: auto; left: auto; width: auto; margin: 0 12px 20px; padding: 16px 18px; }
+  .tour-panel h2 { font-size: 1.3rem; margin-bottom: 8px; }
+  .tour-copy p { font-size: 0.84rem; }
+  .r3-hint { display: block; }
+  .r3-card { margin-top: 12px; padding: 12px 14px; }
+  .tour-steps { top: 12px; right: 12px; left: 12px; transform: none; flex-direction: row; overflow-x: auto; gap: 6px; }
   .tour-steps li { flex: none; }
   .tour-steps button { padding: 6px 12px 6px 8px; font-size: 0.78rem; white-space: nowrap; }
-  .tour-scroll { bottom: 16px; font-size: 0.74rem; }
-  .tour-card { width: 200px; }
-  .tour-spot > button { width: 30px; height: 30px; left: -15px; top: -15px; }
+  .r3-tools { top: calc(var(--r3-h) - 56px); bottom: auto; }
+  .r3-tools button { height: 34px; min-width: 34px; padding: 0 10px; font-size: 0.78rem; }
+  .r3-spot { width: 26px; height: 26px; font-size: 1rem; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .tour-scene.on .tour-zoom, .tour-spot > button { animation: none; }
-  .tour-scene { transition: none; }
+  .r3-spot { animation: none; }
+  .r3-poster, .r3-canvas { transition: none; }
 }
 .hc-arches { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 @media (max-width: 760px) { .hero-collage { height: 60vh; min-height: 440px; } }

@@ -1,0 +1,368 @@
+// 방 둘러보기 3D: 사방을 꾸민 방 하나를 인형의 집처럼 바깥에서 돌려 보며 구경해요.
+// - 끌어서 돌리기(OrbitControls), 카메라 쪽 벽은 자동으로 사라져 어느 방향에서든 방 안이 보여요
+// - 가구나 + 표시를 누르면 onPick(id) 으로 알려 주고, view 가 바뀌면 그 자리로 카메라가 날아가요
+// 홈의 RoomTour 에서 화면 가까이 왔을 때만 불러와요 (three.js 덩어리가 커서).
+import { forwardRef, useEffect, useImperativeHandle, useMemo, useRef } from 'react';
+import { Canvas, useFrame, useThree } from '@react-three/fiber';
+import { Environment, Html, Lightformer, OrbitControls } from '@react-three/drei';
+import * as THREE from 'three';
+import { MODELS } from './models.jsx';
+import { MushroomTableLamp, MushroomFloorLamp, PedestalTable, WavyMirror, Frame, CactusPot, CheckerRug, MushroomPendant, plankTexture } from './decor.jsx';
+import { getColor } from '../../data/colors.js';
+
+const hex = (id) => getColor(id).hex;
+const all = (map) => new Proxy(map, { get: (t, k) => (k in t ? t[k] : t.all) });
+
+// 방 안쪽 크기 (m). 가운데가 원점, 바닥 y = 0
+const RW = 6.4, RD = 5.6, RH = 2.6, WT = 0.1;
+const X0 = -RW / 2, X1 = RW / 2, Z0 = -RD / 2, Z1 = RD / 2;
+
+// 가구마다 부분별 색 (모두 실제로 주문할 수 있는 컬러)
+export const LOOK = {
+  sideboard: { model: 'drawer', size: { w: 125, d: 45, h: 75 }, colors: all({ all: 'warmwhite', d1: 'terracotta', d2: 'dustyblue', d3: 'mustard', d4: 'terracotta', d5: 'dustyblue', d6: 'mustard', handle: 'gold' }) },
+  sofa: { model: 'sofa', size: { w: 210, d: 92, h: 80 }, colors: all({ all: 'navy', legs: 'gold' }) },
+  table: { model: 'table', size: { w: 120, d: 80, h: 74 }, colors: all({ top: 'dustyblue', legs: 'walnut' }) },
+  armchair: { model: 'chair', size: { w: 62, d: 55, h: 80 }, colors: all({ all: 'terracotta', legs: 'whiteoak' }) },
+  lounge: { model: 'chair', size: { w: 62, d: 55, h: 80 }, colors: all({ all: 'mustard', legs: 'walnut' }) },
+};
+
+// 둘러볼 자리: 카메라 위치 · 바라보는 곳
+export const VIEWS3D = [
+  { pos: [7.4, 6.4, 8.6], look: [0, 0.5, 0] },
+  { pos: [1.2, 2.3, 3.9], look: [0.1, 0.7, -1.7] },
+  { pos: [2.6, 2.9, 3.4], look: [-2.8, 0.8, 0.6] },
+  { pos: [-1.9, 2.4, 4.9], look: [1.9, 0.8, 1.2] },
+];
+
+// + 표시 자리 (방 좌표)
+const MARKERS = [
+  ['sideboard', [-2.95, 0.95, 0.15]],
+  ['tablelamp', [-2.95, 1.25, 1.0]],
+  ['sofa', [0.3, 1.0, -2.25]],
+  ['floorlamp', [-1.15, 1.75, -2.4]],
+  ['coffeetable', [0.3, 0.55, -0.95]],
+  ['lounge', [-1.75, 1.0, -0.85]],
+  ['table', [1.9, 0.95, 1.3]],
+  ['armchair', [2.65, 1.0, 1.3]],
+];
+
+function archShape(w, h) {
+  const sh = new THREE.Shape();
+  sh.moveTo(-w / 2, 0);
+  sh.lineTo(w / 2, 0);
+  sh.lineTo(w / 2, h - w / 2);
+  sh.absarc(0, h - w / 2, w / 2, 0, Math.PI, false);
+  sh.lineTo(-w / 2, 0);
+  return sh;
+}
+
+// 벽 하나 + 그 벽에 걸린 것들. 카메라가 벽 바깥쪽에 있으면 서서히 사라져요.
+// at = 벽 안쪽 면 위의 한 점, n = 방 안쪽을 향하는 방향
+function Wall({ at, n, len, children }) {
+  const mat = useMemo(() => new THREE.MeshStandardMaterial({ color: '#f3ece0', roughness: 0.95, transparent: true }), []);
+  const top = useMemo(() => new THREE.MeshStandardMaterial({ color: '#e2d6c6', roughness: 0.9, transparent: true }), []);
+  const mesh = useRef(null);
+  const deco = useRef(null);
+  const P = useMemo(() => new THREE.Vector3(...at), [at]);
+  const N = useMemo(() => new THREE.Vector3(...n), [n]);
+  const tmp = useMemo(() => new THREE.Vector3(), []);
+  useFrame(({ camera }, dt) => {
+    const outside = tmp.copy(camera.position).sub(P).dot(N) < 0;
+    const goal = outside ? 0 : 1;
+    const o = THREE.MathUtils.damp(mat.opacity, goal, 10, dt);
+    mat.opacity = o;
+    top.opacity = o;
+    mat.depthWrite = o > 0.95;
+    mesh.current.visible = o > 0.02;
+    mesh.current.castShadow = o > 0.5;
+    if (deco.current) deco.current.visible = o > 0.5;
+  });
+  const rotY = Math.atan2(n[0], n[2]);
+  const pos = [at[0] - (n[0] * WT) / 2, RH / 2, at[2] - (n[2] * WT) / 2];
+  return (
+    <group>
+      <group ref={mesh} position={pos} rotation-y={rotY}>
+        <mesh material={mat} receiveShadow>
+          <boxGeometry args={[len, RH, WT]} />
+        </mesh>
+        <mesh position={[0, RH / 2 + 0.004, 0]} material={top}>
+          <boxGeometry args={[len, 0.008, WT]} />
+        </mesh>
+      </group>
+      <group ref={deco} position={[at[0], 0, at[2]]} rotation-y={rotY}>
+        {children}
+      </group>
+    </group>
+  );
+}
+
+// 앞벽 창문: 하얀 창틀 + 하늘빛 유리
+function Window({ w = 1.5, h = 1.5 }) {
+  const frame = useMemo(() => new THREE.MeshStandardMaterial({ color: '#faf6f0', roughness: 0.5 }), []);
+  const bar = 0.05;
+  return (
+    <group>
+      <mesh position={[0, 0, 0.004]}>
+        <planeGeometry args={[w, h]} />
+        <meshBasicMaterial color="#dfeaf0" toneMapped={false} />
+      </mesh>
+      {[[0, h / 2, w + bar, bar], [0, -h / 2, w + bar, bar], [0, 0, w, bar * 0.6]].map(([x, y, a, b], i) => (
+        <mesh key={`h${i}`} position={[x, y, 0.03]} material={frame} castShadow>
+          <boxGeometry args={[a, b, 0.05]} />
+        </mesh>
+      ))}
+      {[-w / 2, 0, w / 2].map((x, i) => (
+        <mesh key={`v${i}`} position={[x, 0, 0.03]} material={frame} castShadow>
+          <boxGeometry args={[i === 1 ? bar * 0.6 : bar, h, 0.05]} />
+        </mesh>
+      ))}
+      <mesh position={[0, -h / 2 - 0.04, 0.07]} material={frame} castShadow>
+        <boxGeometry args={[w + 0.2, 0.04, 0.14]} />
+      </mesh>
+    </group>
+  );
+}
+
+// 누를 수 있는 가구 (부분을 눌러도 가구 전체가 선택돼요)
+function Piece({ id, onPick, position, rotation = 0 }) {
+  const L = LOOK[id];
+  const Model = MODELS[L.model];
+  const ctx = useMemo(() => ({ colors: L.colors, onPart: () => onPick(id) }), [L, id, onPick]);
+  return (
+    <group position={position} rotation-y={rotation}>
+      <Model size={L.size} ctx={ctx} numbers={false} />
+    </group>
+  );
+}
+
+// 소품도 누르면 선택 (돌리려고 끈 경우는 무시)
+function Pickable({ id, onPick, children, ...rest }) {
+  return (
+    <group
+      {...rest}
+      onClick={(e) => {
+        if (e.delta > 6) return;
+        e.stopPropagation();
+        onPick(id);
+      }}
+      onPointerOver={(e) => {
+        e.stopPropagation();
+        document.body.style.cursor = 'pointer';
+      }}
+      onPointerOut={() => (document.body.style.cursor = '')}
+    >
+      {children}
+    </group>
+  );
+}
+
+function RoomModel({ onPick }) {
+  const floor = useMemo(() => {
+    const t = plankTexture();
+    t.repeat.set(RW / 2.2, RD / 2.2);
+    return new THREE.MeshStandardMaterial({ map: t, roughness: 0.6 });
+  }, []);
+  const slab = useMemo(() => new THREE.MeshStandardMaterial({ color: '#cbb79c', roughness: 0.9 }), []);
+  const trim = useMemo(() => new THREE.MeshStandardMaterial({ color: '#faf6f0', roughness: 0.6 }), []);
+  const archA = useMemo(() => new THREE.ShapeGeometry(archShape(1.55, 2.2), 48), []);
+  const archB = useMemo(() => new THREE.ShapeGeometry(archShape(1.6, 2.05), 48), []);
+  const terracotta = useMemo(() => new THREE.MeshStandardMaterial({ color: hex('terracotta'), roughness: 0.9 }), []);
+  const sky = useMemo(() => new THREE.MeshStandardMaterial({ color: '#aebfcc', roughness: 0.9 }), []);
+  const skirting = (len) => (
+    <mesh position={[0, 0.05, 0.007]} material={trim}>
+      <boxGeometry args={[len, 0.1, 0.014]} />
+    </mesh>
+  );
+  return (
+    <group>
+      {/* 바닥판: 원목 마루 + 두께 있는 받침 (인형의 집처럼) */}
+      <mesh rotation-x={-Math.PI / 2} position={[0, 0.001, 0]} material={floor} receiveShadow>
+        <planeGeometry args={[RW, RD]} />
+      </mesh>
+      <mesh position={[0, -0.09, 0]} material={slab} receiveShadow>
+        <boxGeometry args={[RW + WT * 2, 0.18, RD + WT * 2]} />
+      </mesh>
+
+      {/* 뒷벽: 거실 (그림 두 점) */}
+      <Wall at={[0, 0, Z0]} n={[0, 0, 1]} len={RW + WT * 2}>
+        {skirting(RW)}
+        <group position={[-0.25, 1.62, 0.02]}>
+          <Frame w={0.62} h={0.82} variant={0} />
+        </group>
+        <group position={[0.8, 1.55, 0.02]}>
+          <Frame w={0.5} h={0.66} variant={1} color="#c9a57a" />
+        </group>
+      </Wall>
+      {/* 왼쪽 벽: 서랍장 코너 (테라코타 아치 + 물결 거울) — 벽 기준 x 는 방의 -z 방향 */}
+      <Wall at={[X0, 0, 0]} n={[1, 0, 0]} len={RD}>
+        {skirting(RD)}
+        <mesh geometry={archA} position={[-0.6, 0, 0.004]} material={terracotta} receiveShadow />
+        <group position={[-0.75, 1.5, 0.012]}>
+          <WavyMirror color={hex('mustard')} w={0.5} h={0.7} />
+        </group>
+      </Wall>
+      {/* 오른쪽 벽: 다이닝 (하늘색 아치 + 액자) — 벽 기준 x 는 방의 +z 방향 */}
+      <Wall at={[X1, 0, 0]} n={[-1, 0, 0]} len={RD}>
+        {skirting(RD)}
+        <mesh geometry={archB} position={[1.3, 0, 0.004]} material={sky} receiveShadow />
+        <group position={[1.3, 1.7, 0.02]}>
+          <Frame w={0.46} h={0.6} variant={2} color="#faf6f0" />
+        </group>
+      </Wall>
+      {/* 앞벽: 창문 */}
+      <Wall at={[0, 0, Z1]} n={[0, 0, -1]} len={RW + WT * 2}>
+        {skirting(RW)}
+        <group position={[1.3, 1.45, 0]}>
+          <Window />
+        </group>
+      </Wall>
+
+      {/* 거실: 네이비 소파, 체커 러그 위 받침 테이블, 머스타드 라운지 체어, 버섯 플로어 램프, 선인장 */}
+      <Piece id="sofa" onPick={onPick} position={[0.3, 0, Z0 + 0.48]} />
+      <Pickable id="floorlamp" onPick={onPick} position={[-1.15, 0, Z0 + 0.4]}>
+        <MushroomFloorLamp color={hex('mustard')} />
+      </Pickable>
+      <group position={[0.3, 0, -0.95]}>
+        <CheckerRug rx={1.4} rz={1.0} />
+      </group>
+      <Pickable id="coffeetable" onPick={onPick} position={[0.3, 0, -0.95]}>
+        <PedestalTable color={hex('warmwhite')} />
+      </Pickable>
+      <Piece id="lounge" onPick={onPick} position={[-1.75, 0, -0.85]} rotation={Math.PI / 2} />
+      <group position={[1.75, 0, Z0 + 0.38]}>
+        <CactusPot pot={hex('terracotta')} />
+      </group>
+
+      {/* 서랍장 코너: 왼쪽 벽에 붙인 서랍장 + 버섯 테이블 램프 */}
+      <Piece id="sideboard" onPick={onPick} position={[X0 + 0.012 + 0.225, 0, 0.6]} rotation={Math.PI / 2} />
+      <Pickable id="tablelamp" onPick={onPick} position={[X0 + 0.25, 0.75, 1.0]}>
+        <MushroomTableLamp color={hex('rose')} />
+      </Pickable>
+      <group position={[X0 + 0.4, 0, 2.3]}>
+        <CactusPot pot={hex('mustard')} scale={1.25} />
+      </group>
+
+      {/* 다이닝: 하늘색 상판 식탁 + 테라코타 암체어 두 개 + 버섯 펜던트 */}
+      <Piece id="table" onPick={onPick} position={[1.9, 0, 1.3]} rotation={Math.PI / 2} />
+      <Piece id="armchair" onPick={onPick} position={[1.15, 0, 1.3]} rotation={Math.PI / 2} />
+      <Piece id="armchair" onPick={onPick} position={[2.65, 0, 1.3]} rotation={-Math.PI / 2} />
+      <group position={[1.9, 1.72, 1.3]}>
+        <MushroomPendant color={hex('terracotta')} drop={RH - 1.72} />
+      </group>
+    </group>
+  );
+}
+
+// 카메라를 정해진 자리로 부드럽게 옮겨요. 사람이 직접 돌리기 시작하면 바로 멈춰요.
+// 화면이 좁으면(모바일 세로) 방이 잘리지 않게 그만큼 뒤로 물러나요
+function Flyer({ goal, controls }) {
+  const { camera, size } = useThree();
+  const aspect = size.width / Math.max(size.height, 1);
+  const g = useRef(null);
+  useEffect(() => {
+    if (!goal) return undefined;
+    const look = new THREE.Vector3(...goal.look);
+    const back = Math.max(1, Math.pow(1.3 / aspect, 0.75));
+    const pos = new THREE.Vector3(...goal.pos).sub(look).multiplyScalar(back).add(look);
+    g.current = { pos, look };
+    const c = controls.current;
+    const stop = () => (g.current = null);
+    c?.addEventListener('start', stop);
+    return () => c?.removeEventListener('start', stop);
+  }, [goal, controls, aspect]);
+  useFrame((_, dt) => {
+    const c = controls.current;
+    if (!g.current || !c) return;
+    const k = 1 - Math.exp(-3.2 * dt);
+    camera.position.lerp(g.current.pos, k);
+    c.target.lerp(g.current.look, k);
+    c.update();
+    if (camera.position.distanceTo(g.current.pos) < 0.01 && c.target.distanceTo(g.current.look) < 0.01) g.current = null;
+  });
+  return null;
+}
+
+const Room3D = forwardRef(function Room3D({ view, flyKey, selected, onPick, names, autoRotate, onInteract, running, onReady }, ref) {
+  const controls = useRef(null);
+  const goal = useMemo(() => ({ ...VIEWS3D[view], k: flyKey }), [view, flyKey]);
+
+  // 바깥 버튼: 가까이 / 멀리
+  useImperativeHandle(ref, () => ({
+    zoom(f) {
+      const c = controls.current;
+      if (!c) return;
+      const cam = c.object;
+      const d = cam.position.clone().sub(c.target);
+      const len = THREE.MathUtils.clamp(d.length() * f, c.minDistance, c.maxDistance);
+      cam.position.copy(c.target).add(d.setLength(len));
+      c.update();
+    },
+  }));
+
+  useEffect(() => () => (document.body.style.cursor = ''), []);
+
+  return (
+    <Canvas
+      shadows
+      dpr={[1, 1.75]}
+      frameloop={running ? 'always' : 'never'}
+      camera={{ position: VIEWS3D[0].pos, fov: 36, near: 0.1, far: 80 }}
+      gl={{ antialias: true, toneMapping: THREE.ACESFilmicToneMapping, toneMappingExposure: 1.0 }}
+      onCreated={() => onReady?.()}
+      onPointerMissed={() => onPick(null)}
+    >
+      <hemisphereLight intensity={0.65} color="#ffffff" groundColor="#d8c6ad" />
+      <directionalLight position={[-4, 7, 6]} intensity={1.5} castShadow shadow-mapSize={[2048, 2048]} shadow-bias={-0.0003}>
+        <orthographicCamera attach="shadow-camera" args={[-6, 6, 6, -6, 0.1, 25]} />
+      </directionalLight>
+      <directionalLight position={[6, 3, 3]} intensity={0.6} />
+      <pointLight position={[0, 2.3, 0]} intensity={1.2} distance={8} color="#fff4e6" />
+      <Environment resolution={256} frames={1}>
+        <Lightformer form="rect" intensity={2.2} position={[0, 5, 6]} scale={[10, 3, 1]} />
+        <Lightformer form="rect" intensity={1.0} position={[-6, 2, 2]} rotation-y={Math.PI / 2} scale={[6, 2, 1]} />
+      </Environment>
+
+      <RoomModel onPick={onPick} />
+
+      {MARKERS.map(([id, p]) => (
+        <Html key={id} position={p} center zIndexRange={[20, 0]}>
+          <button
+            type="button"
+            className={`r3-spot${selected === id ? ' on' : ''}`}
+            aria-label={`${names[id]} 컬러 보기`}
+            aria-pressed={selected === id}
+            // 3D 캔버스까지 올라가면 '빈 곳 클릭'으로 처리돼 바로 닫히니 여기서 멈춰요
+            onPointerDown={(e) => e.stopPropagation()}
+            onClick={(e) => {
+              e.stopPropagation();
+              onPick(selected === id ? null : id);
+            }}
+          >
+            +
+          </button>
+        </Html>
+      ))}
+
+      <Flyer goal={goal} controls={controls} />
+      <OrbitControls
+        ref={controls}
+        makeDefault
+        target={VIEWS3D[0].look}
+        enablePan={false}
+        enableZoom={false}
+        enableDamping
+        dampingFactor={0.08}
+        rotateSpeed={0.7}
+        minPolarAngle={0.25}
+        maxPolarAngle={1.32}
+        minDistance={2.2}
+        maxDistance={16}
+        autoRotate={autoRotate}
+        autoRotateSpeed={0.6}
+        onStart={onInteract}
+      />
+    </Canvas>
+  );
+});
+
+export default Room3D;
