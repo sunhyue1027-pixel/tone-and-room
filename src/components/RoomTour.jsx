@@ -10,7 +10,6 @@ import { getColor } from '../data/colors.js';
 
 const Room3D = lazy(() => import('./three/Room3D.jsx'));
 
-const INTRO = { t: '사방을 꾸민 방 하나', d: '서랍장 코너, 거실, 다이닝까지. 끌어서 돌려 보면 가구마다 부분별로 다른 색을 고른 게 보여요.' };
 
 // 가구 정보. parts: [부분, 컬러 id]. to 가 없으면 연출 소품이에요
 const SPOTS = {
@@ -24,7 +23,7 @@ const SPOTS = {
   coffeetable: { name: '받침 커피 테이블', parts: [['상판·받침', 'warmwhite']] },
 };
 // 데스크톱에서 왼쪽 안내 상자가 덮는 폭(px): 방은 그 오른쪽 가운데에 그려요
-const PANEL_SPACE = 410;
+const PANEL_SPACE = 330;
 
 const NAMES = Object.fromEntries(Object.entries(SPOTS).map(([k, v]) => [k, v.name]));
 
@@ -117,19 +116,7 @@ export default function RoomTour() {
         </div>
 
         <div className="tour-panel">
-          <p className="tour-eyebrow">ROOM TOUR</p>
           <h2 id="tour-title">방을 둘러보세요</h2>
-          <div className="tour-copy">
-            <b>{INTRO.t}</b>
-            <p>{INTRO.d}</p>
-          </div>
-          {gl ? (
-            <p className="tour-hint r3-hint">
-              <span aria-hidden="true">↻</span> 끌어서 방을 돌려 보세요 · 가구나 <span aria-hidden="true">+</span> 를 누르면 컬러가 보여요
-            </p>
-          ) : (
-            <p className="tour-hint">이 브라우저에서는 3D 를 볼 수 없어 사진으로 보여 드려요.</p>
-          )}
           {selected && <SpotCard id={selected} onClose={() => setSelected(null)} />}
         </div>
 
