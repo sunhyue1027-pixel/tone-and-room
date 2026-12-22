@@ -265,7 +265,7 @@ function Configurator({ product }) {
                 </div>
               ))}
             </div>
-            <p className="muted small cfg-note">화면의 색은 모니터에 따라 조금 다르게 보일 수 있어요. <Link to={sampleLink(Object.values(colors))} className="text-link">고른 색 샘플칩 무료로 받기 →</Link></p>
+            <p className="muted small cfg-note">화면의 색은 모니터에 따라 조금 다르게 보일 수 있어요.<br /><Link to={sampleLink(Object.values(colors))} className="text-link">고른 색 샘플칩 무료로 받기 →</Link></p>
           </section>
 
           {/* 사이즈: 한 줄로 간단하게 */}
@@ -315,9 +315,8 @@ function Configurator({ product }) {
           {/* 가격 · 주문 */}
           <section className="cfg-price" aria-label="가격">
             <div className="price-info">
-              <p className="summary-spec">{findPreset(product, size)?.label ?? '맞춤 사이즈'} · {size.w}×{size.d}×{size.h}cm · 제작 {product.leadTime}</p>
+              <p className="summary-spec">{findPreset(product, size)?.label ?? '맞춤 사이즈'} · {size.w}×{size.d}×{size.h}cm</p>
               <p className="summary-price">{won(unitPrice * qty)}</p>
-              <p className="muted small">컬러·마감 추가 금액 없음</p>
             </div>
             <div className="summary-actions">
               <div className="qty" aria-label="수량">

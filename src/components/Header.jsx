@@ -2,7 +2,6 @@ import { useEffect, useState } from 'react';
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { useCart } from '../lib/cart.jsx';
 import { useWishlist } from '../lib/wishlist.jsx';
-import { sampleLink } from '../lib/sample.js';
 
 const NAV = [
   { to: '/shop', label: '제품' },
@@ -39,13 +38,6 @@ export default function Header() {
 
   return (
     <header className="header">
-      <div className="topbar">
-        <div className="container topbar-inner">
-          <span>전 제품 맞춤 제작 · 무료 배송</span>
-          <Link to={sampleLink()} className="hide-sm">컬러 샘플칩 무료 발송</Link>
-          <Link to="/contact" className="hide-sm">쇼룸 방문 예약</Link>
-        </div>
-      </div>
       <div className="container header-inner">
         <Link to="/" className="logo" aria-label="TONE & ROOM 홈">
           TONE <span>&amp;</span> ROOM
