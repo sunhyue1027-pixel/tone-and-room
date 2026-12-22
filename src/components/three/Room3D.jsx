@@ -246,36 +246,37 @@ function RoomModel({ onPick }) {
   );
 }
 
-// 방 전체(벽 · 바닥판 포함)가 화면 안에 딱 들어오도록 카메라 거리를 정해요.
-// 끌어서 돌려도 잘리지 않게, 돌릴 수 있는 모든 방향 중 가장 크게 보이는 경우에 맞춰요.
+// 방 전체(벽 · 바닥판 포함)가 화면을 최대한 꽉 채우도록 카메라 거리를 정해요.
+// 지금 보는 방향에서 딱 들어오는 거리를 매 순간 다시 재서, 끌어서 돌려도 잘리지 않고 늘 크게 보여요.
 // reserveLeft: 왼쪽 안내 상자가 덮는 폭(px). 그만큼 비우고 나머지 가운데에 방을 놓아요.
 const CORNERS = [];
 for (const x of [X0 - WT, X1 + WT]) for (const y of [-0.18, RH]) for (const z of [Z0 - WT, Z1 + WT]) CORNERS.push(new THREE.Vector3(x, y, z));
 const LOOK_AT = new THREE.Vector3(0, 0.9, 0);
 const POLAR = { min: 0.92, start: 1.02, max: 1.18 };
-const START_AZ = Math.atan2(7.4, 8.6);
+// 처음 보는 방향. 세로로 긴 화면(모바일)은 대각선보다 정면에 가깝게 봐야 방이 더 크게 들어와요
+const startAz = (aspect) => (aspect < 1 ? 0.3 : Math.atan2(7.4, 8.6));
+const MARGIN_X = 0.985;
+const MARGIN_Y = 0.97;
 
-function fitDistance(fov, aspect) {
-  const cam = new THREE.PerspectiveCamera(fov, aspect, 0.1, 100);
-  const sph = new THREE.Spherical();
-  const v = new THREE.Vector3();
+const probe = new THREE.PerspectiveCamera();
+const pv = new THREE.Vector3();
+// dir(길이 1) 방향에서 방이 화면 안에 들어오는 가장 가까운 거리
+function fitDistance(dir, fov, aspect) {
+  probe.fov = fov;
+  probe.aspect = aspect;
+  probe.updateProjectionMatrix();
   const fits = (d) => {
-    for (const phi of [POLAR.min, POLAR.start, POLAR.max]) {
-      for (let az = 0; az < Math.PI * 2; az += Math.PI / 12) {
-        sph.set(d, phi, az);
-        cam.position.setFromSpherical(sph).add(LOOK_AT);
-        cam.lookAt(LOOK_AT);
-        cam.updateMatrixWorld();
-        for (const c of CORNERS) {
-          v.copy(c).project(cam);
-          if (Math.abs(v.x) > 0.97 || Math.abs(v.y) > 0.95) return false;
-        }
-      }
+    probe.position.copy(dir).multiplyScalar(d).add(LOOK_AT);
+    probe.lookAt(LOOK_AT);
+    probe.updateMatrixWorld();
+    for (const c of CORNERS) {
+      pv.copy(c).project(probe);
+      if (pv.z > 1 || Math.abs(pv.x) > MARGIN_X || Math.abs(pv.y) > MARGIN_Y) return false;
     }
     return true;
   };
-  let lo = 3, hi = 60;
-  for (let i = 0; i < 30; i++) {
+  let lo = 2, hi = 60;
+  for (let i = 0; i < 22; i++) {
     const mid = (lo + hi) / 2;
     if (fits(mid)) hi = mid;
     else lo = mid;
@@ -285,29 +286,42 @@ function fitDistance(fov, aspect) {
 
 function Fit({ controls, reserveLeft }) {
   const { camera, size, invalidate } = useThree();
-  const started = useRef(false);
+  const aspectRef = useRef(1);
+  const dir = useMemo(() => new THREE.Vector3(), []);
+
+  // 화면 크기가 바뀌면: 안내 상자를 피해 방을 오른쪽으로 옮겨 그리고, 바로 맞는 거리로
   useEffect(() => {
     const c = controls.current;
     if (!c) return;
     const W = size.width, H = Math.max(size.height, 1);
-    const left = W > 900 ? Math.min(reserveLeft, W * 0.4) : 0;
-    const d = fitDistance(camera.fov, (W - left) / H);
-    // 지금 보는 방향은 그대로 두고 거리만 맞춰요 (처음엔 비스듬히 내려다보는 방향)
-    const dir = camera.position.clone().sub(c.target);
-    if (dir.lengthSq() < 1e-6 || !started.current) {
-      dir.setFromSpherical(new THREE.Spherical(1, POLAR.start, START_AZ));
-      started.current = true;
-    }
-    c.target.copy(LOOK_AT);
-    camera.position.copy(LOOK_AT).add(dir.setLength(d));
-    c.minDistance = c.maxDistance = d;
-    // 안내 상자를 피해 방을 오른쪽으로 옮겨 그려요
+    const left = W > 900 ? Math.min(reserveLeft, W * 0.35) : 0;
+    aspectRef.current = (W - left) / H;
     if (left) camera.setViewOffset(W, H, -left / 2, 0, W, H);
     else camera.clearViewOffset();
     camera.updateProjectionMatrix();
+    c.target.copy(LOOK_AT);
+    if (!c.userStarted) {
+      dir.setFromSpherical(new THREE.Spherical(1, POLAR.start, startAz(aspectRef.current)));
+      c.userStarted = true;
+    } else {
+      dir.copy(camera.position).sub(LOOK_AT).normalize();
+    }
+    camera.position.copy(LOOK_AT).add(dir.clone().multiplyScalar(fitDistance(dir, camera.fov, aspectRef.current)));
     c.update();
     invalidate();
-  }, [size.width, size.height, reserveLeft, camera, controls, invalidate]);
+  }, [size.width, size.height, reserveLeft, camera, controls, invalidate, dir]);
+
+  // 돌리는 동안: 그 방향에 맞는 거리로 부드럽게
+  useFrame((_, dt) => {
+    const c = controls.current;
+    if (!c) return;
+    dir.copy(camera.position).sub(c.target);
+    const cur = dir.length();
+    dir.normalize();
+    const goal = fitDistance(dir, camera.fov, aspectRef.current);
+    if (Math.abs(goal - cur) < 0.002) return;
+    camera.position.copy(c.target).add(dir.multiplyScalar(THREE.MathUtils.damp(cur, goal, 8, dt)));
+  });
   return null;
 }
 

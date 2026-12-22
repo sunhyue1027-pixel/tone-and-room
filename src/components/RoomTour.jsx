@@ -24,7 +24,7 @@ const SPOTS = {
   coffeetable: { name: '받침 커피 테이블', parts: [['상판·받침', 'warmwhite']] },
 };
 // 데스크톱에서 왼쪽 안내 상자가 덮는 폭(px): 방은 그 오른쪽 가운데에 그려요
-const PANEL_SPACE = 440;
+const PANEL_SPACE = 410;
 
 const NAMES = Object.fromEntries(Object.entries(SPOTS).map(([k, v]) => [k, v.name]));
 
