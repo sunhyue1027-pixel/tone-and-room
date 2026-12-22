@@ -1033,12 +1033,17 @@ a.card.product-card:hover, .product-card:has(a:hover) { transform: none; box-sha
 /* 헤더(띠 32 + 메뉴 68 + 선 1) 아래 화면 한 장에 딱 맞춰요 */
 .r3-stage { --hdr: 101px; position: relative; height: calc(100vh - var(--hdr)); height: calc(100svh - var(--hdr)); min-height: 420px; overflow: hidden; }
 .r3-view { position: absolute; inset: 0; }
-.r3-poster { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; user-select: none; transition: opacity 0.8s ease; }
+.r3-poster { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; user-select: none; transition: opacity 0.8s ease; }
 .r3-poster.off { opacity: 0; pointer-events: none; }
 .r3-canvas { position: absolute; inset: 0; opacity: 0; transition: opacity 0.8s ease; cursor: grab; }
 .r3-canvas:active { cursor: grabbing; }
 .r3-canvas.on { opacity: 1; }
 .r3-loading { position: absolute; left: 50%; bottom: 24px; transform: translateX(-50%); z-index: 2; margin: 0; padding: 7px 14px; border-radius: 999px; background: rgba(31, 27, 24, 0.75); color: #fff; font-size: 0.8rem; }
+
+/* 처음 한 번: 끌어서 돌려 보기 안내 (방을 만지면 사라짐) */
+.r3-drag { position: absolute; left: 50%; bottom: 28px; transform: translateX(-50%); z-index: 2; margin: 0; display: flex; align-items: center; gap: 8px; padding: 8px 16px 8px 12px; border-radius: 999px; background: rgba(31, 27, 24, 0.72); color: #fff; font-size: 0.82rem; font-weight: 600; pointer-events: none; animation: intro-fade 0.5s ease 0.4s both; }
+.r3-drag span { display: inline-block; font-size: 1rem; animation: r3-sway 1.8s ease-in-out infinite; }
+@keyframes r3-sway { 0%, 100% { transform: translateX(-3px); } 50% { transform: translateX(3px); } }
 
 /* 3D 안의 + 표시 */
 .r3-spot { width: 30px; height: 30px; padding: 0; border-radius: 50%; border: 2px solid #fff; background: rgba(31, 27, 24, 0.78); color: #fff; font-size: 1.1rem; font-weight: 600; line-height: 1; cursor: pointer; box-shadow: 0 0 0 0 rgba(255, 255, 255, 0.7); animation: tour-pulse 2.4s ease-out infinite; transition: transform 0.2s, background 0.2s; }
@@ -1062,13 +1067,16 @@ a.card.product-card:hover, .product-card:has(a:hover) { transform: none; box-sha
 .tour-panel .r3-card { margin-top: 0; }
 
 @media (max-width: 760px) {
-  /* 모바일: 방이 화면을 다 쓰고, 고른 가구 컬러는 아래에 겹쳐 보여요 */
-  .tour-panel { top: auto; bottom: 12px; left: 12px; right: 12px; width: auto; max-width: none; padding: 0; background: none; box-shadow: none; backdrop-filter: none; }
+  /* 모바일: 화면 폭에 맞춘 높이로 (위아래 빈 공간 없이), 고른 가구 컬러는 방 아래에 */
+  .r3-stage { height: auto; min-height: 0; }
+  .r3-view { position: relative; inset: auto; height: clamp(300px, 92vw, 520px); }
+  .tour-panel { position: relative; top: auto; left: auto; width: auto; margin: 0 12px 16px; }
   .r3-card { margin-top: 0; padding: 12px 14px; }
+  .r3-drag { bottom: 14px; font-size: 0.76rem; }
   .r3-spot { width: 26px; height: 26px; font-size: 1rem; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .r3-spot { animation: none; }
+  .r3-spot, .r3-drag span { animation: none; }
   .r3-poster, .r3-canvas { transition: none; }
 }
 .hc-arches { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }

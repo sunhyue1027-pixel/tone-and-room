@@ -1,7 +1,9 @@
 // 방 둘러보기: 사방을 꾸민 3D 방을 끌어서 돌려 보며 구경해요 (인형의 집처럼, 카메라 쪽 벽은 자동으로 사라짐).
 // 구역은 헤더 아래 화면 한 장에 딱 맞고, 방 전체가 잘리지 않게 카메라 거리를 자동으로 맞춰요.
 // 가구나 + 표시를 누르면 부분별 컬러가 보여요.
-// 3D 파일(three.js)은 이 구역이 화면 가까이 올 때 불러오고, 그 전에는 같은 방을 찍어 둔 사진(tour-1)을 보여 줘요.
+// 3D 파일(three.js)은 이 구역이 화면 가까이 올 때 불러오고, 그 전에는 같은 방을 같은 정면 구도로 찍어 둔 사진(tour-front)을 보여 줘요.
+// 사진은 scripts/render-tour-poster.mjs 로 다시 찍어요.
+// 처음엔 '끌어서 돌려 보기' 표시가 떠 있다가, 방을 한 번 만지면 사라져요.
 // 장면 자체는 src/components/three/Room3D.jsx
 import { Component, lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
@@ -18,9 +20,6 @@ const SPOTS = {
   table: { name: '식탁 · 폭 120cm', to: '/shop/table', parts: [['상판', 'dustyblue'], ['다리', 'walnut']] },
   armchair: { name: '암체어 · 와이드', to: '/shop/chair', parts: [['쿠션', 'terracotta'], ['프레임', 'whiteoak']] },
   lounge: { name: '라운지 암체어 · 와이드', to: '/shop/chair', parts: [['쿠션', 'mustard'], ['프레임', 'walnut']] },
-  floorlamp: { name: '버섯 플로어 램프', parts: [['갓', 'mustard']] },
-  tablelamp: { name: '버섯 테이블 램프', parts: [['몸체', 'rose']] },
-  coffeetable: { name: '받침 커피 테이블', parts: [['상판·받침', 'warmwhite']] },
 };
 const NAMES = Object.fromEntries(Object.entries(SPOTS).map(([k, v]) => [k, v.name]));
 
@@ -75,6 +74,7 @@ export default function RoomTour() {
   const [ready, setReady] = useState(false);
   const [gl] = useState(() => typeof window !== 'undefined' && canWebGL());
   const [selected, setSelected] = useState(null);
+  const [touched, setTouched] = useState(false);
 
   useEffect(() => {
     const el = sectionRef.current;
@@ -99,17 +99,22 @@ export default function RoomTour() {
     <section ref={sectionRef} className="tour r3" aria-labelledby="tour-title">
       <div className="r3-stage">
         <div className="r3-view">
-          <img className={`r3-poster${ready ? ' off' : ''}`} src={photo('tour-1')} alt="" aria-hidden="true" draggable="false" />
+          <img className={`r3-poster${ready ? ' off' : ''}`} src={photo('tour-front')} alt="" aria-hidden="true" draggable="false" />
           {gl && near && (
             <Fallback>
               <Suspense fallback={null}>
-                <div className={`r3-canvas${ready ? ' on' : ''}`}>
+                <div className={`r3-canvas${ready ? ' on' : ''}`} onPointerDown={() => setTouched(true)}>
                   <Room3D selected={selected} onPick={onPick} names={NAMES} running={inView} onReady={() => setReady(true)} />
                 </div>
               </Suspense>
             </Fallback>
           )}
           {gl && near && !ready && <p className="r3-loading">3D 방을 불러오는 중…</p>}
+          {ready && !touched && !selected && (
+            <p className="r3-drag" aria-hidden="true">
+              <span>↔</span> 끌어서 돌려 보기
+            </p>
+          )}
         </div>
 
         {/* 제목은 화면에 보이지 않게 (화면 낭독기용) */}

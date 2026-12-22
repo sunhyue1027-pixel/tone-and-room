@@ -7,10 +7,12 @@ import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { Environment, Html, Lightformer, OrbitControls } from '@react-three/drei';
 import * as THREE from 'three';
 import { MODELS } from './models.jsx';
-import { MushroomTableLamp, MushroomFloorLamp, PedestalTable, WavyMirror, Frame, CactusPot, CheckerRug, MushroomPendant, plankTexture } from './decor.jsx';
+import { MushroomTableLamp, MushroomFloorLamp, PedestalTable, WavyMirror, Frame, CactusPot, CheckerRug, plankTexture } from './decor.jsx';
 import { getColor } from '../../data/colors.js';
 
 const hex = (id) => getColor(id).hex;
+// ?poster 로 열면 캔버스 그림을 꺼내 쓸 수 있게 (scripts/render-tour-poster.mjs 용)
+const POSTER = typeof location !== 'undefined' && new URLSearchParams(location.search).has('poster');
 const all = (map) => new Proxy(map, { get: (t, k) => (k in t ? t[k] : t.all) });
 
 // 방 안쪽 크기 (m). 가운데가 원점, 바닥 y = 0
@@ -26,17 +28,13 @@ export const LOOK = {
   lounge: { model: 'chair', size: { w: 62, d: 55, h: 80 }, colors: all({ all: 'mustard', legs: 'walnut' }) },
 };
 
-
-// + 표시 자리 (방 좌표)
+// + 표시 자리 (방 좌표). 실제로 주문할 수 있는 가구에만 달아요
 const MARKERS = [
-  ['sideboard', [-2.95, 0.95, 0.15]],
-  ['tablelamp', [-2.95, 1.25, 1.0]],
+  ['sideboard', [-2.95, 0.95, 0.45]],
   ['sofa', [0.3, 1.0, -2.25]],
-  ['floorlamp', [-1.15, 1.75, -2.4]],
-  ['coffeetable', [0.3, 0.55, -0.95]],
-  ['lounge', [-1.75, 1.0, -0.85]],
-  ['table', [1.9, 0.95, 1.3]],
-  ['armchair', [2.65, 1.0, 1.3]],
+  ['lounge', [-1.75, 1.0, -0.5]],
+  ['table', [1.9, 0.95, 1.75]],
+  ['armchair', [2.65, 1.0, 1.75]],
 ];
 
 function archShape(w, h) {
@@ -128,27 +126,6 @@ function Piece({ id, onPick, position, rotation = 0 }) {
   );
 }
 
-// 소품도 누르면 선택 (돌리려고 끈 경우는 무시)
-function Pickable({ id, onPick, children, ...rest }) {
-  return (
-    <group
-      {...rest}
-      onClick={(e) => {
-        if (e.delta > 6) return;
-        e.stopPropagation();
-        onPick(id);
-      }}
-      onPointerOver={(e) => {
-        e.stopPropagation();
-        document.body.style.cursor = 'pointer';
-      }}
-      onPointerOut={() => (document.body.style.cursor = '')}
-    >
-      {children}
-    </group>
-  );
-}
-
 function RoomModel({ onPick }) {
   const floor = useMemo(() => {
     const t = plankTexture();
@@ -189,16 +166,16 @@ function RoomModel({ onPick }) {
       {/* 왼쪽 벽: 서랍장 코너 (테라코타 아치 + 물결 거울) — 벽 기준 x 는 방의 -z 방향 */}
       <Wall at={[X0, 0, 0]} n={[1, 0, 0]} len={RD}>
         {skirting(RD)}
-        <mesh geometry={archA} position={[-0.6, 0, 0.004]} material={terracotta} receiveShadow />
-        <group position={[-0.75, 1.5, 0.012]}>
+        <mesh geometry={archA} position={[-0.9, 0, 0.004]} material={terracotta} receiveShadow />
+        <group position={[-1.05, 1.5, 0.012]}>
           <WavyMirror color={hex('mustard')} w={0.5} h={0.7} />
         </group>
       </Wall>
       {/* 오른쪽 벽: 다이닝 (하늘색 아치 + 액자) — 벽 기준 x 는 방의 +z 방향 */}
       <Wall at={[X1, 0, 0]} n={[-1, 0, 0]} len={RD}>
         {skirting(RD)}
-        <mesh geometry={archB} position={[1.3, 0, 0.004]} material={sky} receiveShadow />
-        <group position={[1.3, 1.7, 0.02]}>
+        <mesh geometry={archB} position={[1.75, 0, 0.004]} material={sky} receiveShadow />
+        <group position={[1.75, 1.7, 0.02]}>
           <Frame w={0.46} h={0.6} variant={2} color="#faf6f0" />
         </group>
       </Wall>
@@ -212,35 +189,36 @@ function RoomModel({ onPick }) {
 
       {/* 거실: 네이비 소파, 체커 러그 위 받침 테이블, 머스타드 라운지 체어, 버섯 플로어 램프, 선인장 */}
       <Piece id="sofa" onPick={onPick} position={[0.3, 0, Z0 + 0.48]} />
-      <Pickable id="floorlamp" onPick={onPick} position={[-1.15, 0, Z0 + 0.4]}>
+      <group position={[-1.15, 0, Z0 + 0.4]}>
         <MushroomFloorLamp color={hex('mustard')} />
-      </Pickable>
-      <group position={[0.3, 0, -0.95]}>
-        <CheckerRug rx={1.4} rz={1.0} />
       </group>
-      <Pickable id="coffeetable" onPick={onPick} position={[0.3, 0, -0.95]}>
+      <group position={[0.3, 0, -0.6]}>
+        <CheckerRug rx={1.45} rz={1.05} />
         <PedestalTable color={hex('warmwhite')} />
-      </Pickable>
-      <Piece id="lounge" onPick={onPick} position={[-1.75, 0, -0.85]} rotation={Math.PI / 2} />
+      </group>
+      <Piece id="lounge" onPick={onPick} position={[-1.75, 0, -0.5]} rotation={Math.PI / 2} />
       <group position={[1.75, 0, Z0 + 0.38]}>
         <CactusPot pot={hex('terracotta')} />
       </group>
 
-      {/* 서랍장 코너: 왼쪽 벽에 붙인 서랍장 + 버섯 테이블 램프 */}
-      <Piece id="sideboard" onPick={onPick} position={[X0 + 0.012 + 0.225, 0, 0.6]} rotation={Math.PI / 2} />
-      <Pickable id="tablelamp" onPick={onPick} position={[X0 + 0.25, 0.75, 1.0]}>
+      {/* 서랍장 코너: 왼쪽 벽에 붙인 서랍장 + 버섯 테이블 램프 + 선인장 */}
+      <Piece id="sideboard" onPick={onPick} position={[X0 + 0.012 + 0.225, 0, 0.9]} rotation={Math.PI / 2} />
+      <group position={[X0 + 0.25, 0.75, 1.3]}>
         <MushroomTableLamp color={hex('rose')} />
-      </Pickable>
+      </group>
       <group position={[X0 + 0.4, 0, 2.3]}>
         <CactusPot pot={hex('mustard')} scale={1.25} />
       </group>
 
-      {/* 다이닝: 하늘색 상판 식탁 + 테라코타 암체어 두 개 + 버섯 펜던트 */}
-      <Piece id="table" onPick={onPick} position={[1.9, 0, 1.3]} rotation={Math.PI / 2} />
-      <Piece id="armchair" onPick={onPick} position={[1.15, 0, 1.3]} rotation={Math.PI / 2} />
-      <Piece id="armchair" onPick={onPick} position={[2.65, 0, 1.3]} rotation={-Math.PI / 2} />
-      <group position={[1.9, 1.72, 1.3]}>
-        <MushroomPendant color={hex('terracotta')} drop={RH - 1.72} />
+      {/* 다이닝: 앞쪽으로 당겨 빈 바닥을 채워요. 러그 위 하늘색 식탁 + 테라코타 암체어 두 개, 구석엔 스탠드 조명 */}
+      <group position={[1.9, 0, 1.75]}>
+        <CheckerRug rx={1.25} rz={1.05} a="#e3b9a4" b="#f4ece0" />
+      </group>
+      <Piece id="table" onPick={onPick} position={[1.9, 0, 1.75]} rotation={Math.PI / 2} />
+      <Piece id="armchair" onPick={onPick} position={[1.15, 0, 1.75]} rotation={Math.PI / 2} />
+      <Piece id="armchair" onPick={onPick} position={[2.65, 0, 1.75]} rotation={-Math.PI / 2} />
+      <group position={[X1 - 0.38, 0, 0.45]}>
+        <MushroomFloorLamp color={hex('terracotta')} />
       </group>
     </group>
   );
@@ -341,7 +319,7 @@ export default function Room3D({ selected, onPick, names, running, onReady, rese
       dpr={[1, 1.75]}
       frameloop={running ? 'always' : 'never'}
       camera={{ position: [7.4, 6.4, 8.6], fov: 36, near: 0.1, far: 120 }}
-      gl={{ antialias: true, toneMapping: THREE.ACESFilmicToneMapping, toneMappingExposure: 1.0 }}
+      gl={{ antialias: true, toneMapping: THREE.ACESFilmicToneMapping, toneMappingExposure: 1.0, preserveDrawingBuffer: POSTER }}
       onCreated={() => onReady?.()}
       onPointerMissed={() => onPick(null)}
     >

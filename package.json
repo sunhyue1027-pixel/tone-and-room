@@ -8,7 +8,8 @@
     "build": "vite build",
     "preview": "vite preview",
     "render:photos": "node scripts/render-products.mjs",
-    "render:scene": "node scripts/render-scene.mjs"
+    "render:scene": "node scripts/render-scene.mjs",
+    "render:poster": "node scripts/render-tour-poster.mjs"
   },
   "dependencies": {
     "@react-three/drei": "^9.114.0",
