@@ -1,8 +1,9 @@
 // 방 둘러보기: 사방을 꾸민 3D 방을 끌어서 돌려 보며 구경해요 (인형의 집처럼, 카메라 쪽 벽은 자동으로 사라짐).
+// 구역은 헤더 아래 화면 한 장에 딱 맞고, 방 전체가 잘리지 않게 카메라 거리를 자동으로 맞춰요.
 // 가구나 + 표시를 누르면 부분별 컬러가 보여요.
 // 3D 파일(three.js)은 이 구역이 화면 가까이 올 때 불러오고, 그 전에는 같은 방을 찍어 둔 사진(tour-1)을 보여 줘요.
 // 장면 자체는 src/components/three/Room3D.jsx
-import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
+import { Component, lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { photo } from '../data/photos.js';
 import { getColor } from '../data/colors.js';
@@ -22,6 +23,9 @@ const SPOTS = {
   tablelamp: { name: '버섯 테이블 램프', parts: [['몸체', 'rose']] },
   coffeetable: { name: '받침 커피 테이블', parts: [['상판·받침', 'warmwhite']] },
 };
+// 데스크톱에서 왼쪽 안내 상자가 덮는 폭(px): 방은 그 오른쪽 가운데에 그려요
+const PANEL_SPACE = 440;
+
 const NAMES = Object.fromEntries(Object.entries(SPOTS).map(([k, v]) => [k, v.name]));
 
 // WebGL 을 못 쓰는 브라우저면 사진만 보여 줘요
@@ -31,6 +35,17 @@ function canWebGL() {
     return !!(c.getContext('webgl2') || c.getContext('webgl'));
   } catch {
     return false;
+  }
+}
+
+// 3D 에서 오류가 나도 페이지 전체가 멈추지 않게: 사진만 남겨요
+class Fallback extends Component {
+  state = { failed: false };
+  static getDerivedStateFromError() {
+    return { failed: true };
+  }
+  render() {
+    return this.state.failed ? null : this.props.children;
   }
 }
 
@@ -59,14 +74,11 @@ function SpotCard({ id, onClose }) {
 
 export default function RoomTour() {
   const sectionRef = useRef(null);
-  const roomRef = useRef(null);
   const [near, setNear] = useState(false); // 화면 가까이 온 적이 있으면 3D 를 불러와요
   const [inView, setInView] = useState(false); // 화면에 보이는 동안만 그려요
   const [ready, setReady] = useState(false);
   const [gl] = useState(() => typeof window !== 'undefined' && canWebGL());
   const [selected, setSelected] = useState(null);
-  const reduce = typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-  const [spin, setSpin] = useState(!reduce);
 
   useEffect(() => {
     const el = sectionRef.current;
@@ -86,31 +98,23 @@ export default function RoomTour() {
   }, []);
 
   const onPick = useCallback((id) => setSelected(id), []);
-  const onInteract = useCallback(() => setSpin(false), []);
 
   return (
     <section ref={sectionRef} className="tour r3" aria-labelledby="tour-title">
       <div className="r3-stage">
-        <img className={`r3-poster${ready ? ' off' : ''}`} src={photo('tour-1')} alt="" aria-hidden="true" draggable="false" />
-        {gl && near && (
-          <Suspense fallback={null}>
-            <div className={`r3-canvas${ready ? ' on' : ''}`} onPointerDown={onInteract}>
-              <Room3D
-                ref={roomRef}
-                view={0}
-                flyKey={0}
-                selected={selected}
-                onPick={onPick}
-                names={NAMES}
-                autoRotate={spin && !selected}
-                onInteract={onInteract}
-                running={inView}
-                onReady={() => setReady(true)}
-              />
-            </div>
-          </Suspense>
-        )}
-        {gl && near && !ready && <p className="r3-loading">3D 방을 불러오는 중…</p>}
+        <div className="r3-view">
+          <img className={`r3-poster${ready ? ' off' : ''}`} src={photo('tour-1')} alt="" aria-hidden="true" draggable="false" />
+          {gl && near && (
+            <Fallback>
+              <Suspense fallback={null}>
+                <div className={`r3-canvas${ready ? ' on' : ''}`}>
+                  <Room3D selected={selected} onPick={onPick} names={NAMES} running={inView} onReady={() => setReady(true)} reserveLeft={PANEL_SPACE} />
+                </div>
+              </Suspense>
+            </Fallback>
+          )}
+          {gl && near && !ready && <p className="r3-loading">3D 방을 불러오는 중…</p>}
+        </div>
 
         <div className="tour-panel">
           <p className="tour-eyebrow">ROOM TOUR</p>
@@ -129,15 +133,6 @@ export default function RoomTour() {
           {selected && <SpotCard id={selected} onClose={() => setSelected(null)} />}
         </div>
 
-        {gl && (
-          <div className="r3-tools" role="group" aria-label="보기 조절">
-            <button type="button" onClick={() => roomRef.current?.zoom(0.8)} aria-label="가까이">＋</button>
-            <button type="button" onClick={() => roomRef.current?.zoom(1.25)} aria-label="멀리">－</button>
-            <button type="button" className={spin ? 'on' : ''} aria-pressed={spin} onClick={() => setSpin((s) => !s)}>
-              {spin ? '자동 회전 끄기' : '자동 회전'}
-            </button>
-          </div>
-        )}
       </div>
     </section>
   );

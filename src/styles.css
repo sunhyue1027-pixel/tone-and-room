@@ -1030,7 +1030,9 @@ a.card.product-card:hover, .product-card:has(a:hover) { transform: none; box-sha
 
 /* ───── 방 둘러보기: 사방을 꾸민 3D 방을 끌어서 돌려 보기 (인형의 집처럼) ───── */
 .tour { position: relative; background: radial-gradient(ellipse at 50% 40%, #f7f1e8 0%, #ece2d4 70%, #e4d8c7 100%); }
-.r3-stage { position: relative; height: 100vh; height: 100svh; min-height: 620px; max-height: 1000px; overflow: hidden; }
+/* 헤더(띠 32 + 메뉴 68 + 선 1) 아래 화면 한 장에 딱 맞춰요 */
+.r3-stage { --hdr: 101px; position: relative; height: calc(100vh - var(--hdr)); height: calc(100svh - var(--hdr)); min-height: 420px; overflow: hidden; }
+.r3-view { position: absolute; inset: 0; }
 .r3-poster { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; user-select: none; transition: opacity 0.8s ease; }
 .r3-poster.off { opacity: 0; pointer-events: none; }
 .r3-canvas { position: absolute; inset: 0; opacity: 0; transition: opacity 0.8s ease; cursor: grab; }
@@ -1055,8 +1057,8 @@ a.card.product-card:hover, .product-card:has(a:hover) { transform: none; box-sha
 .r3-card a { font-size: 0.82rem; font-weight: 700; color: var(--accent); }
 .r3-card small { font-size: 0.75rem; color: var(--muted); }
 
-/* 왼쪽 위 안내 · 아래 보기 조절 */
-.tour-panel { position: absolute; left: clamp(16px, 4vw, 56px); top: clamp(112px, 14vh, 140px); z-index: 2; width: min(340px, calc(100% - 32px)); padding: 22px 24px; border-radius: 16px; background: rgba(250, 246, 240, 0.9); backdrop-filter: blur(8px); box-shadow: 0 10px 30px rgba(31, 27, 24, 0.12); }
+/* 왼쪽 위 안내 */
+.tour-panel { position: absolute; left: clamp(16px, 4vw, 56px); top: clamp(20px, 5vh, 48px); z-index: 2; width: min(340px, calc(100% - 32px)); padding: 22px 24px; border-radius: 16px; background: rgba(250, 246, 240, 0.9); backdrop-filter: blur(8px); box-shadow: 0 10px 30px rgba(31, 27, 24, 0.12); }
 .tour-eyebrow { margin: 0 0 6px; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.18em; color: var(--muted); }
 .tour-panel h2 { margin: 0 0 14px; font-size: clamp(1.5rem, 2.6vw, 2.1rem); font-weight: 800; letter-spacing: -0.02em; color: var(--ink); }
 .tour-copy { animation: intro-fade 0.5s ease both; }
@@ -1064,23 +1066,17 @@ a.card.product-card:hover, .product-card:has(a:hover) { transform: none; box-sha
 .tour-copy p { margin: 0; font-size: 0.88rem; line-height: 1.6; color: var(--muted); }
 .tour-hint { margin: 14px 0 0; font-size: 0.76rem; line-height: 1.7; color: var(--muted); }
 .tour-hint span { display: inline-grid; place-items: center; width: 18px; height: 18px; border-radius: 50%; background: var(--ink); color: #fff; font-weight: 700; font-size: 0.72rem; }
-.r3-tools { position: absolute; left: 50%; bottom: 24px; transform: translateX(-50%); z-index: 2; display: flex; gap: 6px; padding: 6px; border-radius: 999px; background: rgba(250, 246, 240, 0.9); backdrop-filter: blur(6px); box-shadow: 0 6px 20px rgba(31, 27, 24, 0.12); }
-.r3-tools button { min-width: 38px; height: 38px; padding: 0 14px; border: 0; border-radius: 999px; background: none; color: var(--ink); font-size: 0.84rem; font-weight: 600; cursor: pointer; transition: background 0.2s, color 0.2s; }
-.r3-tools button:hover { background: var(--cream); }
-.r3-tools button.on { background: var(--ink); color: var(--surface); }
 
 @media (max-width: 760px) {
-  /* 모바일: 위는 3D 방, 아래는 안내 상자 (방을 가리지 않게) */
-  .r3-stage { --r3-h: 64svh; height: auto; min-height: 0; max-height: none; padding-top: var(--r3-h); }
-  .r3-poster, .r3-canvas { inset: 0 0 auto 0; height: var(--r3-h); }
-  .r3-loading { top: calc(var(--r3-h) - 50px); bottom: auto; }
-  .tour-panel { position: relative; top: auto; left: auto; width: auto; margin: 0 12px 20px; padding: 16px 18px; }
-  .tour-panel h2 { font-size: 1.3rem; margin-bottom: 8px; }
-  .tour-copy p { font-size: 0.84rem; }
-  .r3-hint { display: block; }
-  .r3-card { margin-top: 12px; padding: 12px 14px; }
-  .r3-tools { top: calc(var(--r3-h) - 56px); bottom: auto; }
-  .r3-tools button { height: 34px; min-width: 34px; padding: 0 10px; font-size: 0.78rem; }
+  /* 모바일: 위는 3D 방, 아래는 안내 상자. 둘을 합쳐 화면 한 장 */
+  .r3-stage { display: flex; flex-direction: column; min-height: 520px; }
+  .r3-view { position: relative; inset: auto; flex: 1; min-height: 0; }
+  .tour-panel { position: relative; top: auto; left: auto; width: auto; flex: none; margin: 0 12px 12px; padding: 14px 16px; }
+  .tour-panel h2 { font-size: 1.2rem; margin-bottom: 6px; }
+  .tour-copy b { font-size: 0.94rem; }
+  .tour-copy p { font-size: 0.82rem; }
+  .tour-hint { margin-top: 8px; }
+  .r3-card { margin-top: 10px; padding: 10px 12px; }
   .r3-spot { width: 26px; height: 26px; font-size: 1rem; }
 }
 @media (prefers-reduced-motion: reduce) {

@@ -1,8 +1,8 @@
 // 방 둘러보기 3D: 사방을 꾸민 방 하나를 인형의 집처럼 바깥에서 돌려 보며 구경해요.
 // - 끌어서 돌리기(OrbitControls), 카메라 쪽 벽은 자동으로 사라져 어느 방향에서든 방 안이 보여요
-// - 가구나 + 표시를 누르면 onPick(id) 으로 알려 줘요
+// - 가구나 + 표시를 누르면 onPick(id) 으로 알려 주고, 방 전체가 화면에 딱 맞게 카메라 거리를 정해요
 // 홈의 RoomTour 에서 화면 가까이 왔을 때만 불러와요 (three.js 덩어리가 커서).
-import { forwardRef, useEffect, useImperativeHandle, useMemo, useRef } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { Environment, Html, Lightformer, OrbitControls } from '@react-three/drei';
 import * as THREE from 'three';
@@ -26,8 +26,6 @@ export const LOOK = {
   lounge: { model: 'chair', size: { w: 62, d: 55, h: 80 }, colors: all({ all: 'mustard', legs: 'walnut' }) },
 };
 
-// 카메라 자리 (한눈에 보기)
-export const VIEWS3D = [{ pos: [7.4, 6.4, 8.6], look: [0, 0.5, 0] }];
 
 // + 표시 자리 (방 좌표)
 const MARKERS = [
@@ -248,51 +246,73 @@ function RoomModel({ onPick }) {
   );
 }
 
-// 카메라를 정해진 자리로 부드럽게 옮겨요. 사람이 직접 돌리기 시작하면 바로 멈춰요.
-// 화면이 좁으면(모바일 세로) 방이 잘리지 않게 그만큼 뒤로 물러나요
-function Flyer({ goal, controls }) {
-  const { camera, size } = useThree();
-  const aspect = size.width / Math.max(size.height, 1);
-  const g = useRef(null);
+// 방 전체(벽 · 바닥판 포함)가 화면 안에 딱 들어오도록 카메라 거리를 정해요.
+// 끌어서 돌려도 잘리지 않게, 돌릴 수 있는 모든 방향 중 가장 크게 보이는 경우에 맞춰요.
+// reserveLeft: 왼쪽 안내 상자가 덮는 폭(px). 그만큼 비우고 나머지 가운데에 방을 놓아요.
+const CORNERS = [];
+for (const x of [X0 - WT, X1 + WT]) for (const y of [-0.18, RH]) for (const z of [Z0 - WT, Z1 + WT]) CORNERS.push(new THREE.Vector3(x, y, z));
+const LOOK_AT = new THREE.Vector3(0, 0.9, 0);
+const POLAR = { min: 0.92, start: 1.02, max: 1.18 };
+const START_AZ = Math.atan2(7.4, 8.6);
+
+function fitDistance(fov, aspect) {
+  const cam = new THREE.PerspectiveCamera(fov, aspect, 0.1, 100);
+  const sph = new THREE.Spherical();
+  const v = new THREE.Vector3();
+  const fits = (d) => {
+    for (const phi of [POLAR.min, POLAR.start, POLAR.max]) {
+      for (let az = 0; az < Math.PI * 2; az += Math.PI / 12) {
+        sph.set(d, phi, az);
+        cam.position.setFromSpherical(sph).add(LOOK_AT);
+        cam.lookAt(LOOK_AT);
+        cam.updateMatrixWorld();
+        for (const c of CORNERS) {
+          v.copy(c).project(cam);
+          if (Math.abs(v.x) > 0.97 || Math.abs(v.y) > 0.95) return false;
+        }
+      }
+    }
+    return true;
+  };
+  let lo = 3, hi = 60;
+  for (let i = 0; i < 30; i++) {
+    const mid = (lo + hi) / 2;
+    if (fits(mid)) hi = mid;
+    else lo = mid;
+  }
+  return hi;
+}
+
+function Fit({ controls, reserveLeft }) {
+  const { camera, size, invalidate } = useThree();
+  const started = useRef(false);
   useEffect(() => {
-    if (!goal) return undefined;
-    const look = new THREE.Vector3(...goal.look);
-    const back = Math.max(1, Math.pow(1.3 / aspect, 0.75));
-    const pos = new THREE.Vector3(...goal.pos).sub(look).multiplyScalar(back).add(look);
-    g.current = { pos, look };
     const c = controls.current;
-    const stop = () => (g.current = null);
-    c?.addEventListener('start', stop);
-    return () => c?.removeEventListener('start', stop);
-  }, [goal, controls, aspect]);
-  useFrame((_, dt) => {
-    const c = controls.current;
-    if (!g.current || !c) return;
-    const k = 1 - Math.exp(-3.2 * dt);
-    camera.position.lerp(g.current.pos, k);
-    c.target.lerp(g.current.look, k);
+    if (!c) return;
+    const W = size.width, H = Math.max(size.height, 1);
+    const left = W > 900 ? Math.min(reserveLeft, W * 0.4) : 0;
+    const d = fitDistance(camera.fov, (W - left) / H);
+    // 지금 보는 방향은 그대로 두고 거리만 맞춰요 (처음엔 비스듬히 내려다보는 방향)
+    const dir = camera.position.clone().sub(c.target);
+    if (dir.lengthSq() < 1e-6 || !started.current) {
+      dir.setFromSpherical(new THREE.Spherical(1, POLAR.start, START_AZ));
+      started.current = true;
+    }
+    c.target.copy(LOOK_AT);
+    camera.position.copy(LOOK_AT).add(dir.setLength(d));
+    c.minDistance = c.maxDistance = d;
+    // 안내 상자를 피해 방을 오른쪽으로 옮겨 그려요
+    if (left) camera.setViewOffset(W, H, -left / 2, 0, W, H);
+    else camera.clearViewOffset();
+    camera.updateProjectionMatrix();
     c.update();
-    if (camera.position.distanceTo(g.current.pos) < 0.01 && c.target.distanceTo(g.current.look) < 0.01) g.current = null;
-  });
+    invalidate();
+  }, [size.width, size.height, reserveLeft, camera, controls, invalidate]);
   return null;
 }
 
-const Room3D = forwardRef(function Room3D({ view, flyKey, selected, onPick, names, autoRotate, onInteract, running, onReady }, ref) {
+export default function Room3D({ selected, onPick, names, running, onReady, reserveLeft = 0 }) {
   const controls = useRef(null);
-  const goal = useMemo(() => ({ ...VIEWS3D[view], k: flyKey }), [view, flyKey]);
-
-  // 바깥 버튼: 가까이 / 멀리
-  useImperativeHandle(ref, () => ({
-    zoom(f) {
-      const c = controls.current;
-      if (!c) return;
-      const cam = c.object;
-      const d = cam.position.clone().sub(c.target);
-      const len = THREE.MathUtils.clamp(d.length() * f, c.minDistance, c.maxDistance);
-      cam.position.copy(c.target).add(d.setLength(len));
-      c.update();
-    },
-  }));
 
   useEffect(() => () => (document.body.style.cursor = ''), []);
 
@@ -301,7 +321,7 @@ const Room3D = forwardRef(function Room3D({ view, flyKey, selected, onPick, name
       shadows
       dpr={[1, 1.75]}
       frameloop={running ? 'always' : 'never'}
-      camera={{ position: VIEWS3D[0].pos, fov: 36, near: 0.1, far: 80 }}
+      camera={{ position: [7.4, 6.4, 8.6], fov: 36, near: 0.1, far: 120 }}
       gl={{ antialias: true, toneMapping: THREE.ACESFilmicToneMapping, toneMappingExposure: 1.0 }}
       onCreated={() => onReady?.()}
       onPointerMissed={() => onPick(null)}
@@ -338,26 +358,19 @@ const Room3D = forwardRef(function Room3D({ view, flyKey, selected, onPick, name
         </Html>
       ))}
 
-      <Flyer goal={goal} controls={controls} />
+      <Fit controls={controls} reserveLeft={reserveLeft} />
       <OrbitControls
         ref={controls}
         makeDefault
-        target={VIEWS3D[0].look}
+        target={[0, 0.9, 0]}
         enablePan={false}
         enableZoom={false}
         enableDamping
         dampingFactor={0.08}
         rotateSpeed={0.7}
-        minPolarAngle={0.25}
-        maxPolarAngle={1.32}
-        minDistance={2.2}
-        maxDistance={16}
-        autoRotate={autoRotate}
-        autoRotateSpeed={0.6}
-        onStart={onInteract}
+        minPolarAngle={POLAR.min}
+        maxPolarAngle={POLAR.max}
       />
     </Canvas>
   );
-});
-
-export default Room3D;
+}
