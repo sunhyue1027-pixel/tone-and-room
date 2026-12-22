@@ -1,6 +1,6 @@
 // 방 둘러보기 3D: 사방을 꾸민 방 하나를 인형의 집처럼 바깥에서 돌려 보며 구경해요.
 // - 끌어서 돌리기(OrbitControls), 카메라 쪽 벽은 자동으로 사라져 어느 방향에서든 방 안이 보여요
-// - 가구나 + 표시를 누르면 onPick(id) 으로 알려 주고, view 가 바뀌면 그 자리로 카메라가 날아가요
+// - 가구나 + 표시를 누르면 onPick(id) 으로 알려 줘요
 // 홈의 RoomTour 에서 화면 가까이 왔을 때만 불러와요 (three.js 덩어리가 커서).
 import { forwardRef, useEffect, useImperativeHandle, useMemo, useRef } from 'react';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
@@ -26,13 +26,8 @@ export const LOOK = {
   lounge: { model: 'chair', size: { w: 62, d: 55, h: 80 }, colors: all({ all: 'mustard', legs: 'walnut' }) },
 };
 
-// 둘러볼 자리: 카메라 위치 · 바라보는 곳
-export const VIEWS3D = [
-  { pos: [7.4, 6.4, 8.6], look: [0, 0.5, 0] },
-  { pos: [1.2, 2.3, 3.9], look: [0.1, 0.7, -1.7] },
-  { pos: [2.6, 2.9, 3.4], look: [-2.8, 0.8, 0.6] },
-  { pos: [-1.9, 2.4, 4.9], look: [1.9, 0.8, 1.2] },
-];
+// 카메라 자리 (한눈에 보기)
+export const VIEWS3D = [{ pos: [7.4, 6.4, 8.6], look: [0, 0.5, 0] }];
 
 // + 표시 자리 (방 좌표)
 const MARKERS = [

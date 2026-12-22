@@ -1,5 +1,5 @@
 // 방 둘러보기: 사방을 꾸민 3D 방을 끌어서 돌려 보며 구경해요 (인형의 집처럼, 카메라 쪽 벽은 자동으로 사라짐).
-// 오른쪽 버튼으로 전체 · 거실 · 서랍장 코너 · 다이닝으로 카메라가 날아가고, 가구나 + 표시를 누르면 부분별 컬러가 보여요.
+// 가구나 + 표시를 누르면 부분별 컬러가 보여요.
 // 3D 파일(three.js)은 이 구역이 화면 가까이 올 때 불러오고, 그 전에는 같은 방을 찍어 둔 사진(tour-1)을 보여 줘요.
 // 장면 자체는 src/components/three/Room3D.jsx
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
@@ -9,12 +9,7 @@ import { getColor } from '../data/colors.js';
 
 const Room3D = lazy(() => import('./three/Room3D.jsx'));
 
-const VIEWS = [
-  { name: '한눈에 보기', t: '사방을 꾸민 방 하나', d: '서랍장 코너, 거실, 다이닝까지. 끌어서 돌려 보면 가구마다 부분별로 다른 색을 고른 게 보여요.' },
-  { name: '거실', t: '네이비 소파에 금색 다리', d: '머스타드 라운지 체어와 버섯 조명, 하늘색 체커 러그가 진한 소파 색을 받쳐 줘요.' },
-  { name: '서랍장 코너', t: '서랍 여섯 칸, 세 가지 색', d: '서랍마다 색을 따로 골라 테라코타 · 더스티 블루 · 머스타드로 엇갈려 칠했어요.' },
-  { name: '다이닝', t: '하늘색 상판, 테라코타 쿠션', d: '식탁은 상판과 다리, 암체어는 쿠션과 프레임 색을 각각 골라요.' },
-];
+const INTRO = { t: '사방을 꾸민 방 하나', d: '서랍장 코너, 거실, 다이닝까지. 끌어서 돌려 보면 가구마다 부분별로 다른 색을 고른 게 보여요.' };
 
 // 가구 정보. parts: [부분, 컬러 id]. to 가 없으면 연출 소품이에요
 const SPOTS = {
@@ -28,8 +23,6 @@ const SPOTS = {
   coffeetable: { name: '받침 커피 테이블', parts: [['상판·받침', 'warmwhite']] },
 };
 const NAMES = Object.fromEntries(Object.entries(SPOTS).map(([k, v]) => [k, v.name]));
-
-const pad = (n) => String(n).padStart(2, '0');
 
 // WebGL 을 못 쓰는 브라우저면 사진만 보여 줘요
 function canWebGL() {
@@ -71,8 +64,6 @@ export default function RoomTour() {
   const [inView, setInView] = useState(false); // 화면에 보이는 동안만 그려요
   const [ready, setReady] = useState(false);
   const [gl] = useState(() => typeof window !== 'undefined' && canWebGL());
-  const [view, setView] = useState(0);
-  const [flyKey, setFlyKey] = useState(0);
   const [selected, setSelected] = useState(null);
   const reduce = typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
   const [spin, setSpin] = useState(!reduce);
@@ -94,15 +85,8 @@ export default function RoomTour() {
     };
   }, []);
 
-  const goView = (i) => {
-    setView(i);
-    setFlyKey((k) => k + 1);
-    setSelected(null);
-    setSpin(false);
-  };
   const onPick = useCallback((id) => setSelected(id), []);
   const onInteract = useCallback(() => setSpin(false), []);
-  const v = VIEWS[view];
 
   return (
     <section ref={sectionRef} className="tour r3" aria-labelledby="tour-title">
@@ -113,8 +97,8 @@ export default function RoomTour() {
             <div className={`r3-canvas${ready ? ' on' : ''}`} onPointerDown={onInteract}>
               <Room3D
                 ref={roomRef}
-                view={view}
-                flyKey={flyKey}
+                view={0}
+                flyKey={0}
                 selected={selected}
                 onPick={onPick}
                 names={NAMES}
@@ -129,11 +113,11 @@ export default function RoomTour() {
         {gl && near && !ready && <p className="r3-loading">3D 방을 불러오는 중…</p>}
 
         <div className="tour-panel">
-          <p className="tour-eyebrow">ROOM TOUR · {pad(view + 1)} / {pad(VIEWS.length)}</p>
+          <p className="tour-eyebrow">ROOM TOUR</p>
           <h2 id="tour-title">방을 둘러보세요</h2>
-          <div className="tour-copy" key={view} aria-live="polite">
-            <b>{v.t}</b>
-            <p>{v.d}</p>
+          <div className="tour-copy">
+            <b>{INTRO.t}</b>
+            <p>{INTRO.d}</p>
           </div>
           {gl ? (
             <p className="tour-hint r3-hint">
@@ -144,17 +128,6 @@ export default function RoomTour() {
           )}
           {selected && <SpotCard id={selected} onClose={() => setSelected(null)} />}
         </div>
-
-        <ol className="tour-steps" aria-label="둘러볼 곳">
-          {VIEWS.map((item, i) => (
-            <li key={item.name}>
-              <button type="button" className={i === view ? 'on' : ''} aria-current={i === view ? 'step' : undefined} onClick={() => goView(i)} disabled={!gl}>
-                <span>{pad(i + 1)}</span>
-                {item.name}
-              </button>
-            </li>
-          ))}
-        </ol>
 
         {gl && (
           <div className="r3-tools" role="group" aria-label="보기 조절">
